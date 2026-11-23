@@ -1,0 +1,237 @@
+"""Run and audit matched stock, beta-zero, and Prescience Twitter simulations.
+
+Offline: python scripts/run_matched_twitter.py --fixture --output-dir uploads/smoke
+Live: python scripts/run_matched_twitter.py --config /path/to/simulation_config.json --output-dir uploads/matched
+
+The live config needs a Prescience readout block, an explicit activation_schedule
+(an array of actor ID arrays, one per round), and a sibling twitter_profiles.csv.
+The output directory must be new. Each condition has its own database and logs.
+"""
+
+import argparse
+import asyncio
+import csv
+import json
+import os
+import random
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+
+def _write_json(path: Path, data) -> None:
+    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def _smoke_inputs() -> tuple[dict, str]:
+    config = {
+        "simulation_id": "matched-smoke",
+        "activation_schedule": [[2, 3], [2, 3]],
+        "event_config": {"initial_posts": [
+            {"poster_agent_id": 0, "source_id": "schedule", "content":
+             "The transit board scheduled a vote on adding two evening bus trips."},
+            {"poster_agent_id": 1, "source_id": "cost", "content":
+             "Staff submitted a separate operating cost estimate for the evening bus pilot."},
+        ]},
+        "prescience": {
+            # The fixed seed puts one draw below 0.20 and one between 0.20 and
+            # the elevated-state threshold, so the fixture exercises both gates.
+            "seed": 1904,
+            "baseline": [0.5] * 7,
+            "source_readouts": {"schedule": [1.0] * 7, "cost": [0.0] * 7},
+            "noise_scale": 0.0,
+            "beta": 1.0,
+        },
+    }
+    profiles = (
+        "username,description,user_char\n"
+        "reporter,Local reporter,Reports public meetings\n"
+        "analyst,Budget analyst,Tracks public spending\n"
+        "rider,Bus rider,Interested in evening service\n"
+        "resident,Local resident,Interested in transit decisions\n"
+    )
+    return config, profiles
+
+
+def _validate_inputs(config: dict, profiles: str) -> None:
+    settings = config.get("prescience")
+    if not isinstance(settings, dict) or type(settings.get("seed")) is not int:
+        raise ValueError("The matched config requires a prescience block with an integer seed")
+    if settings.get("beta", 1.0) == 0:
+        raise ValueError("Set a nonzero beta for the Prescience condition")
+    schedule = config.get("activation_schedule")
+    if not isinstance(schedule, list) or not schedule or not any(schedule):
+        raise ValueError("activation_schedule must contain at least one active round")
+    actor_count = len(list(csv.DictReader(profiles.splitlines())))
+    for round_number, actors in enumerate(schedule):
+        if not isinstance(actors, list) or any(
+            type(actor) is not int or not 0 <= actor < actor_count for actor in actors
+        ) or len(set(actors)) != len(actors):
+            raise ValueError(f"Invalid actors in activation_schedule round {round_number}")
+    initial_posts = config.get("event_config", {}).get("initial_posts", [])
+    posters = [post.get("poster_agent_id", 0) for post in initial_posts]
+    if any(type(actor) is not int or not 0 <= actor < actor_count for actor in posters):
+        raise ValueError("An initial post uses an unknown actor ID")
+    if len(set(posters)) != len(posters):
+        raise ValueError("The Twitter runner takes one initial post per actor")
+    time_config = config.get("time_config", {})
+    rounds = time_config.get("total_simulation_hours", 72) * 60 // time_config.get("minutes_per_round", 30)
+    if len(schedule) > rounds:
+        raise ValueError("activation_schedule exceeds the rounds available in time_config")
+
+
+def _install_fixture(runner) -> None:
+    """Use fixed recommendations and a scripted CAMEL model with real tools."""
+    from camel.models.stub_model import StubModel
+    from camel.types import ModelType
+    from oasis import Platform
+    from openai.types.chat import ChatCompletionMessageToolCall
+
+    class FixtureModel(StubModel):
+        def __init__(self):
+            super().__init__(ModelType.STUB)
+            self.stock_reposted = False
+            self.quoted = False
+
+        async def _arun(self, messages, response_format=None, tools=None):
+            response = await super()._arun(messages, response_format, tools)
+            if messages[-1]["role"] != "user":
+                return response
+            content = messages[-1]["content"]
+            marker = "After refreshing, you see some posts "
+            if marker not in content:
+                return response
+            posts, _ = json.JSONDecoder().raw_decode(content.split(marker, 1)[1])
+            available = {tool["function"]["name"] for tool in tools or []}
+            name, args = "do_nothing", {}
+            if posts and "repost" in available and not self.stock_reposted:
+                name, args = "repost", {"post_id": posts[0]["post_id"]}
+                self.stock_reposted = True
+            elif posts and "quote_post" in available and not self.quoted:
+                name = "quote_post"
+                args = {"post_id": posts[0]["post_id"], "quote_content": "The vote is still pending."}
+                self.quoted = True
+            choice = response.choices[0]
+            choice.finish_reason = "tool_calls"
+            choice.message.content = None
+            choice.message.tool_calls = [ChatCompletionMessageToolCall(
+                id=f"fixture-{name}", type="function",
+                function={"name": name, "arguments": json.dumps(args)},
+            )]
+            return response
+
+    async def update_recommendations(platform):
+        db = platform.db
+        db.execute("DELETE FROM rec")
+        source = db.execute("SELECT post_id FROM post WHERE user_id = 0 AND original_post_id IS NULL").fetchone()
+        if source:
+            copies = dict(db.execute(
+                "SELECT user_id, post_id FROM post WHERE original_post_id = ? AND quote_content IS NULL",
+                source,
+            ))
+            db.executemany("INSERT INTO rec (user_id, post_id) VALUES (?, ?)", [
+                (2, copies.get(3, source[0])), (3, copies.get(2, source[0])),
+            ])
+        db.commit()
+
+    runner._create_model = FixtureModel
+    Platform.update_rec_table = update_recommendations
+
+
+async def _run_case(run_dir: Path, seed: int, fixture: bool) -> None:
+    from run_twitter_simulation import TwitterSimulationRunner, setup_oasis_logging
+
+    class ScheduledTwitterRunner(TwitterSimulationRunner):
+        def __init__(self):
+            super().__init__(str(run_dir / "simulation_config.json"), wait_for_commands=False)
+            self.activations = []
+
+        def _get_active_agents_for_round(self, env, current_hour, round_num):
+            actor_ids = self.config["activation_schedule"][round_num]
+            self.activations.append({
+                "round_number": round_num, "step": env.platform.sandbox_clock.time_step,
+                "actor_ids": actor_ids,
+            })
+            return [(actor_id, env.agent_graph.get_agent(actor_id)) for actor_id in actor_ids]
+
+    random.seed(seed)
+    setup_oasis_logging(str(run_dir / "log"))
+    runner = ScheduledTwitterRunner()
+    if fixture:
+        _install_fixture(runner)
+    try:
+        await runner.run(max_rounds=len(runner.config["activation_schedule"]))
+    finally:
+        _write_json(run_dir / "activations.json", runner.activations)
+
+
+def _run_matched(output_dir: Path, config: dict, profiles: str, fixture: bool) -> bool:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from app.prescience.twitter_audit import audit_run
+
+    _validate_inputs(config, profiles)
+    output_dir.mkdir(parents=True, exist_ok=False)
+    shared = {key: value for key, value in config.items() if key != "prescience"}
+    settings = config["prescience"]
+    conditions = {
+        "stock": shared,
+        "beta-zero": {**shared, "prescience": {**settings, "beta": 0.0}},
+        "prescience": {**shared, "prescience": settings},
+    }
+    report = {
+        "input_mode": "offline_fixture" if fixture else "live",
+        "seed": settings["seed"],
+        "activation_schedule": config["activation_schedule"],
+        "conditions": {},
+    }
+    for name, run_config in conditions.items():
+        run_dir = output_dir / name
+        run_dir.mkdir()
+        _write_json(run_dir / "simulation_config.json", run_config)
+        (run_dir / "twitter_profiles.csv").write_text(profiles, encoding="utf-8")
+        command = [sys.executable, str(Path(__file__).resolve()), "--worker", "--output-dir", str(run_dir),
+                   "--seed", str(settings["seed"])]
+        if fixture:
+            command.append("--fixture")
+        env = {**os.environ, "OASIS_DB_PATH": str(run_dir / "twitter_simulation.db")}
+        with (run_dir / "runner.log").open("w", encoding="utf-8") as log:
+            result = subprocess.run(command, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            if result.returncode != 0:
+                raise RuntimeError(f"Runner exited {result.returncode}; see {run_dir / 'runner.log'}")
+            counts = audit_run(run_dir, run_config)
+            report["conditions"][name] = {"passed": True, **counts}
+            print(f"{name}: {counts['activations']} activations, {counts['observed_reposts']} observed native reposts")
+        except (RuntimeError, ValueError, OSError, KeyError, sqlite3.Error) as error:
+            report["conditions"][name] = {"passed": False, "error": str(error)}
+            print(f"{name}: {error}", file=sys.stderr)
+    _write_json(output_dir / "report.json", report)
+    return all(case["passed"] for case in report["conditions"].values())
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    input_mode = parser.add_mutually_exclusive_group()
+    input_mode.add_argument("--fixture", action="store_true", help="Use an offline fixture with synthetic readouts")
+    input_mode.add_argument("--config", type=Path, help="Run live with this config and its sibling Twitter profiles")
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--seed", type=int, help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    output_dir = args.output_dir.resolve()
+    if args.worker:
+        asyncio.run(_run_case(output_dir, args.seed, args.fixture))
+        return 0
+    if args.fixture:
+        config, profiles = _smoke_inputs()
+    elif args.config:
+        config = json.loads(args.config.read_text(encoding="utf-8"))
+        profiles = args.config.with_name("twitter_profiles.csv").read_text(encoding="utf-8")
+    else:
+        parser.error("choose --fixture or --config")
+    return 0 if _run_matched(output_dir, config, profiles, args.fixture) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

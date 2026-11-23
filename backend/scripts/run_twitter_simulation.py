@@ -20,6 +20,11 @@ Use measured baseline/readout values in state_engine.EMOTIONS order. Tag each
 source's event_config.initial_posts entry with "source_id" and assign it to an
 actor with only one initial post. Set beta to 0 for the neutral controller.
 Omit "prescience" for the stock baseline. Controlled runs write prescience_actions.jsonl.
+
+Add a "forecast" object to either mode to collect ballots before and after discussion:
+    {"question": "Will the proposal pass?", "settlement_rule": "Yes if the recorded vote passes it.",
+     "seed": 17}
+Ballots and verified source observations are saved in forecast_ballots.json.
 """
 
 import argparse
@@ -139,6 +144,9 @@ except ImportError as e:
     print(f"错误: 缺少依赖 {e}")
     print("请先安装: pip install oasis-ai camel-ai")
     sys.exit(1)
+
+from app.prescience.forecast import BALLOT_FILE, ForecastBallots, ForecastConfig
+from app.utils.openai_chat_compat import create_chat_completion
 
 
 # IPC相关常量
@@ -422,6 +430,10 @@ class TwitterSimulationRunner:
             self.prescience = PrescienceTwitterConfig.from_simulation_config(self.config)
         self.simulation_dir = os.path.dirname(config_path)
         self.wait_for_commands = wait_for_commands
+        self.forecast_settings = (
+            ForecastConfig.from_simulation_config(self.config) if "forecast" in self.config else None
+        )
+        self.forecast_ballots = None
         self.env = None
         self.agent_graph = None
         self.ipc_handler = None
@@ -438,6 +450,9 @@ class TwitterSimulationRunner:
     def _get_db_path(self) -> str:
         """获取数据库路径"""
         return os.path.join(self.simulation_dir, "twitter_simulation.db")
+
+    def _model_name(self) -> str:
+        return os.environ.get("LLM_MODEL_NAME") or self.config.get("llm_model", "gpt-4o-mini")
     
     def _create_model(self):
         """
@@ -451,11 +466,7 @@ class TwitterSimulationRunner:
         # 优先从 .env 读取配置
         llm_api_key = os.environ.get("LLM_API_KEY", "")
         llm_base_url = os.environ.get("LLM_BASE_URL", "")
-        llm_model = os.environ.get("LLM_MODEL_NAME", "")
-        
-        # 如果 .env 中没有，则使用 config 作为备用
-        if not llm_model:
-            llm_model = self.config.get("llm_model", "gpt-4o-mini")
+        llm_model = self._model_name()
         
         # 设置 camel-ai 所需的环境变量
         if llm_api_key:
@@ -473,6 +484,23 @@ class TwitterSimulationRunner:
             model_platform=ModelPlatformType.OPENAI,
             model_type=llm_model,
         )
+
+    def _create_forecast_client(self):
+        from openai import AsyncOpenAI
+
+        return AsyncOpenAI(base_url=os.environ.get("OPENAI_API_BASE_URL") or None)
+
+    async def _collect_forecast(self, phase: str) -> None:
+        async with self._create_forecast_client() as client:
+            async def complete(messages, seed):
+                return await create_chat_completion(
+                    client, model=self._model_name(), messages=messages, seed=seed, max_tokens=1024,
+                )
+
+            platform = self.env.platform
+            await self.forecast_ballots.collect(
+                phase, self.agent_graph, platform.db, platform.sandbox_clock.time_step, complete,
+            )
     
     def _get_active_agents_for_round(
         self, 
@@ -544,6 +572,18 @@ class TwitterSimulationRunner:
         return active_agents
     
     async def run(self, max_rounds: int = None):
+        if self.forecast_settings is not None:
+            self.forecast_ballots = ForecastBallots(
+                self.forecast_settings, Path(self.simulation_dir) / BALLOT_FILE,
+            )
+        try:
+            await self._run(max_rounds)
+        except (Exception, asyncio.CancelledError) as error:
+            if self.forecast_ballots is not None:
+                self.forecast_ballots.fail(error)
+            raise
+
+    async def _run(self, max_rounds: int | None):
         """运行Twitter模拟
         
         Args:
@@ -587,6 +627,8 @@ class TwitterSimulationRunner:
         print("加载Agent Profile...")
         profile_path = self._get_profile_path()
         if not os.path.exists(profile_path):
+            if self.forecast_ballots is not None:
+                raise FileNotFoundError(profile_path)
             print(f"错误: Profile文件不存在: {profile_path}")
             return
         
@@ -671,6 +713,9 @@ class TwitterSimulationRunner:
                 print(f"  已发布 {len(initial_actions)} 条初始帖子")
         if self.prescience is not None:
             self.env.record_initial_sources()
+
+        if self.forecast_ballots is not None:
+            await self._collect_forecast("pre_discussion")
         
         # 主模拟循环
         print("\n开始模拟循环...")
@@ -712,6 +757,8 @@ class TwitterSimulationRunner:
                       f"- elapsed: {elapsed:.1f}s")
         
         total_elapsed = (datetime.now() - start_time).total_seconds()
+        if self.forecast_ballots is not None:
+            await self._collect_forecast("post_discussion")
         print(f"\n模拟循环完成!")
         print(f"  - 总耗时: {total_elapsed:.1f}秒")
         print(f"  - 数据库: {db_path}")

@@ -2,6 +2,7 @@ import json
 import sqlite3
 from dataclasses import replace
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -26,7 +27,7 @@ def twitter_run(tmp_path, monkeypatch):
             self.calls.append((messages, {tool["function"]["name"] for tool in tools or []}))
             return await super()._arun(messages, response_format, tools)
 
-    def make(*, controlled=True, draw=0.0, schedule=((2,),), recommend=None):
+    def make(*, controlled=True, draw=0.0, schedule=((2,),), recommend=None, forecast=False, beta=1.0):
         config = {
             "event_config": {
                 "initial_posts": [
@@ -41,6 +42,13 @@ def twitter_run(tmp_path, monkeypatch):
                 "baseline": [0.5] * 7,
                 "source_readouts": {"a": [1.0] * 7, "b": [0.0] * 7},
                 "noise_scale": 0.0,
+                "beta": beta,
+            }
+        if forecast:
+            config["forecast"] = {
+                "question": "Will the ballot fixture pass?",
+                "settlement_rule": "Yes if the vote is recorded as approved.",
+                "seed": 47,
             }
         config_path = tmp_path / "simulation_config.json"
         config_path.write_text(json.dumps(config), encoding="utf-8")
@@ -79,6 +87,132 @@ def twitter_run(tmp_path, monkeypatch):
         return runner, model
 
     return make
+
+
+def _mock_forecast_client(monkeypatch, runner, reply):
+    class Client:
+        def __init__(self):
+            self.create = AsyncMock(side_effect=reply)
+            self.chat = SimpleNamespace(completions=self)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            pass
+
+    client = Client()
+    monkeypatch.setattr(runner, "_create_forecast_client", lambda: client)
+    return client.create
+
+
+def _forecast_reply(probability=0.75, citations=()):
+    raw = json.dumps({"probability_yes": probability, "supporting_observation_ids": list(citations)})
+    return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=raw))])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("controlled", [False, True], ids=["stock", "beta-zero"])
+async def test_forecast_repair_stays_actor_local_and_does_not_change_simulation(twitter_run, tmp_path, monkeypatch, controlled):
+    runner, action_model = twitter_run(controlled=controlled, beta=0.0, draw=0.99, forecast=True)
+    attempted = False
+
+    def reply(*, messages, **kwargs):
+        nonlocal attempted
+        context = json.loads(messages[1]["content"])
+        actor = context["persona"]
+        sources = [source["observation_id"] for source in context["observed_sources"]]
+        if "chris" in actor.lower():
+            assert "Hidden article B" not in json.dumps(context)
+            if not attempted:
+                attempted = True
+                assert not sources
+                return _forecast_reply(citations=["b"])
+        return _forecast_reply(0.75 if sources else 0.25, sources)
+
+    calls = _mock_forecast_client(monkeypatch, runner, reply)
+    await runner.run(max_rounds=1)
+
+    report = json.loads((tmp_path / "forecast_ballots.json").read_text(encoding="utf-8"))
+    before = report["phases"]["pre_discussion"]
+    after = report["phases"]["post_discussion"]
+    assert report["status"] == "completed"
+    assert (before["probability_yes"], after["probability_yes"]) == (0.5, 0.625)
+    before_chris, after_chris = before["ballots"][2], after["ballots"][2]
+    assert before_chris["prior_only"] and before_chris["probability_no"] == 0.75
+    assert after_chris["supporting_observation_ids"] == ["a"]
+    assert after["ballots"][3]["prior_only"]
+    assert "had not observed" in before_chris["attempts"][0]["error"]
+    assert "error" not in before_chris["attempts"][1]
+    assert calls.await_count == 9
+    first, repair = (calls.await_args_list[index].kwargs for index in (2, 3))
+    assert repair["messages"][:2] == first["messages"]
+    assert first["seed"] != repair["seed"]
+    assert all("tools" not in entry.kwargs for entry in calls.await_args_list)
+    assert len(action_model.calls) == 1
+    messages, tools = action_model.calls[0]
+    assert ("repost" in tools) is not controlled
+    assert runner.forecast_settings.question not in json.dumps(messages)
+    for _, agent in runner.agent_graph.get_agents():
+        memory, _ = agent.memory.get_context()
+        assert runner.forecast_settings.question not in json.dumps(memory)
+        assert "supporting_observation_ids" not in json.dumps(memory)
+    with sqlite3.connect(tmp_path / "twitter_simulation.db") as db:
+        assert db.execute("SELECT user_id FROM trace WHERE action = 'refresh'").fetchall() == [(2,)]
+        assert db.execute("SELECT COUNT(*) FROM trace WHERE action = 'interview'").fetchone() == (0,)
+    assert runner.env.platform.sandbox_clock.time_step == 2
+
+
+@pytest.mark.asyncio
+async def test_forecast_recognizes_a_source_first_seen_as_a_native_repost(twitter_run, tmp_path, monkeypatch):
+    def recommend(db, originals):
+        copy = db.execute("SELECT post_id FROM post WHERE user_id = 2 AND original_post_id IS NOT NULL").fetchone()
+        return [(3, copy[0])] if copy else [(2, originals[0])]
+
+    runner, _ = twitter_run(beta=0.0, schedule=((2,), (3,)), recommend=recommend, forecast=True)
+
+    def reply(*, messages, **kwargs):
+        observations = json.loads(messages[1]["content"])["observed_sources"]
+        return _forecast_reply(citations=[item["observation_id"] for item in observations])
+
+    _mock_forecast_client(monkeypatch, runner, reply)
+    await runner.run(max_rounds=2)
+
+    with sqlite3.connect(tmp_path / "twitter_simulation.db") as db:
+        (repost_id,) = db.execute("SELECT post_id FROM post WHERE user_id = 2").fetchone()
+    report = json.loads((tmp_path / "forecast_ballots.json").read_text(encoding="utf-8"))
+    assert report["phases"]["pre_discussion"]["ballots"][3]["prior_only"]
+    ballot = report["phases"]["post_discussion"]["ballots"][3]
+    assert ballot["supporting_observation_ids"] == ["a"]
+    [source] = ballot["observed_sources"]
+    assert (source["post_id"], source["kind"], source["step"]) == (repost_id, "feed", 2)
+    assert "Article A" in source["content"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("bad_value", [True, -0.01, float("nan"), 1.01], ids=["boolean", "negative", "nan", "too-large"])
+async def test_unrepairable_ballot_fails_the_run_and_suppresses_the_phase_average(
+    twitter_run, tmp_path, monkeypatch, bad_value,
+):
+    runner, action_model = twitter_run(controlled=False, forecast=True)
+
+    def reply(*, messages, **kwargs):
+        persona = json.loads(messages[1]["content"])["persona"]
+        return _forecast_reply(bad_value if "chris" in persona.lower() else 0.5)
+
+    _mock_forecast_client(monkeypatch, runner, reply)
+    with pytest.raises(ValueError, match=r"Invalid pre_discussion forecast ballots after repair for actors \[2\]"):
+        await runner.run(max_rounds=1)
+
+    report = json.loads((tmp_path / "forecast_ballots.json").read_text(encoding="utf-8"))
+    assert report["status"] == "failed"
+    assert "post_discussion" not in report["phases"]
+    phase = report["phases"]["pre_discussion"]
+    assert "probability_yes" not in phase
+    assert len(phase["ballots"]) == 4
+    assert len(phase["ballots"][2]["attempts"]) == 2
+    assert "probability_yes" not in phase["ballots"][2]
+    assert not action_model.calls
 
 
 def _read_trace(tmp_path):
@@ -150,6 +284,7 @@ async def test_fallback_reuses_feed_and_only_controlled_mode_hides_repost(twitte
     assert refreshes == [(2,)]
     assert not reposts
     assert runner.env.platform.sandbox_clock.time_step == 2  # Initial posts and one round.
+    assert not (tmp_path / "forecast_ballots.json").exists()
     if controlled:
         record = _read_trace(tmp_path)[-1]
         assert record["action"] == "llm_fallback"

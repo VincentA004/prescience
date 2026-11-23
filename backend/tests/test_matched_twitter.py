@@ -43,6 +43,57 @@ def test_matched_fixture_runs_three_policies_and_exercises_native_rejection(matc
     assert neutral["llm_fallbacks"] == 2
 
 
+@pytest.mark.parametrize("condition", ["stock", "beta-zero"])
+def test_matched_forecast_uses_actor_local_evidence_in_both_phases(matched_run, condition):
+    run_dir = matched_run / condition
+    report = json.loads((run_dir / "forecast_ballots.json").read_text(encoding="utf-8"))
+    assert report["status"] == "completed"
+    before = report["phases"]["pre_discussion"]
+    after = report["phases"]["post_discussion"]
+    assert (before["step"], after["step"]) == (1, 3)
+    assert (before["probability_yes"], after["probability_yes"]) == (0.5, 0.75)
+    assert (before["prior_only_count"], after["prior_only_count"]) == (2, 0)
+    assert [row["supporting_observation_ids"] for row in before["ballots"]] == [["schedule"], ["cost"], [], []]
+    assert [row["supporting_observation_ids"] for row in after["ballots"]] == [
+        ["schedule"], ["cost"], ["schedule"], ["schedule"],
+    ]
+    assert [row["actor_id"] for row in after["ballots"]] == [0, 1, 2, 3]
+    assert [source["kind"] for row in after["ballots"] for source in row["observed_sources"]] == [
+        "initial_post", "initial_post", "feed", "feed",
+    ]
+    other = "stock" if condition == "beta-zero" else "beta-zero"
+    other_report = json.loads((matched_run / other / "forecast_ballots.json").read_text(encoding="utf-8"))
+    for phase in report["phases"]:
+        assert [row["attempts"][0]["seed"] for row in report["phases"][phase]["ballots"]] == [
+            row["attempts"][0]["seed"] for row in other_report["phases"][phase]["ballots"]
+        ]
+
+
+@pytest.mark.parametrize("condition", ["stock", "beta-zero"])
+@pytest.mark.parametrize("corruption", ["foreign_citation", "future_citation", "aggregate"])
+def test_audit_rejects_tampered_forecast(matched_run, tmp_path, condition, corruption):
+    run_dir = tmp_path / "tampered"
+    shutil.copytree(matched_run / condition, run_dir)
+    path = run_dir / "forecast_ballots.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    after = report["phases"]["post_discussion"]
+    if corruption in {"foreign_citation", "future_citation"}:
+        ballot = (after if corruption == "foreign_citation" else report["phases"]["pre_discussion"])["ballots"][2]
+        citations = ["cost"] if corruption == "foreign_citation" else ["schedule"]
+        ballot["supporting_observation_ids"] = citations
+        ballot["attempts"][0]["raw"] = json.dumps({
+            "probability_yes": ballot["probability_yes"], "supporting_observation_ids": citations,
+        })
+        message = "Cited a source that this actor had not observed"
+    else:
+        after["probability_yes"] = 0.1
+        message = "Forecast aggregate disagrees with the ballots"
+    path.write_text(json.dumps(report), encoding="utf-8")
+
+    with pytest.raises(ValueError, match=message):
+        audit_run(run_dir, _config(run_dir))
+
+
 @pytest.mark.parametrize("corruption", ["unseen_target", "repeated_outcome"])
 def test_controller_audit_rejects_corrupt_records(matched_run, tmp_path, corruption):
     run_dir = tmp_path / "corrupt"

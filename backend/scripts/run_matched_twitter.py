@@ -6,6 +6,7 @@ Live: python scripts/run_matched_twitter.py --config /path/to/simulation_config.
 The live config needs a Prescience readout block, an explicit activation_schedule
 (an array of actor ID arrays, one per round), and a sibling twitter_profiles.csv.
 The output directory must be new. Each condition has its own database and logs.
+An optional forecast object enables ballot measurement in every condition.
 """
 
 import argparse
@@ -18,6 +19,7 @@ import sqlite3
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 
 def _write_json(path: Path, data) -> None:
@@ -28,6 +30,11 @@ def _smoke_inputs() -> tuple[dict, str]:
     config = {
         "simulation_id": "matched-smoke",
         "activation_schedule": [[2, 3], [2, 3]],
+        "forecast": {
+            "question": "Will the transit board approve the two evening bus trips?",
+            "settlement_rule": "Yes if the recorded board vote approves both trips at its next meeting.",
+            "seed": 1904,
+        },
         "event_config": {"initial_posts": [
             {"poster_agent_id": 0, "source_id": "schedule", "content":
              "The transit board scheduled a vote on adding two evening bus trips."},
@@ -121,6 +128,27 @@ def _install_fixture(runner) -> None:
             )]
             return response
 
+    class FixtureForecastClient:
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=self)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc_value, traceback):
+            pass
+
+        async def create(self, *, model, messages, seed, **token_limit):
+            if set(token_limit) not in ({"max_tokens"}, {"max_completion_tokens"}):
+                raise ValueError("Fixture ballots must use tool-free completions with an output limit")
+            context = json.loads(messages[1]["content"])
+            citations = [post["observation_id"] for post in context["observed_sources"]]
+            raw = json.dumps({
+                "probability_yes": 0.75 if citations else 0.25,
+                "supporting_observation_ids": citations,
+            })
+            return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=raw))])
+
     async def update_recommendations(platform):
         db = platform.db
         db.execute("DELETE FROM rec")
@@ -136,6 +164,7 @@ def _install_fixture(runner) -> None:
         db.commit()
 
     runner._create_model = FixtureModel
+    runner._create_forecast_client = FixtureForecastClient
     Platform.update_rec_table = update_recommendations
 
 

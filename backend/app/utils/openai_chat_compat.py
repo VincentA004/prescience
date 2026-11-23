@@ -25,6 +25,7 @@ def create_chat_completion(
     temperature: Optional[float] = None,
     max_tokens: Optional[int] = None,
     response_format: Optional[Dict[str, Any]] = None,
+    seed: Optional[int] = None,
 ) -> Any:
     """
     Create a chat completion with model-specific request parameters.
@@ -42,6 +43,9 @@ def create_chat_completion(
 
     if response_format is not None:
         kwargs["response_format"] = response_format
+
+    if seed is not None:
+        kwargs["seed"] = seed
 
     gpt5_family = is_gpt5_family(model)
 

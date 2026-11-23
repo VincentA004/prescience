@@ -7,6 +7,8 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from pathlib import Path
 
+from .forecast import BALLOT_FILE, ForecastConfig, audit_ballots
+
 
 def _require(condition: bool, message: str) -> None:
     if not condition:
@@ -17,7 +19,7 @@ def audit_run(run_dir: Path, config: dict) -> dict:
     """Verify the schedule, repost provenance, and duplicate-free execution."""
     run_dir = run_dir.resolve()
     initial_posts = config.get("event_config", {}).get("initial_posts", [])
-    step = int(bool(initial_posts))
+    initial_step = step = int(bool(initial_posts))
     scheduled = {}
     expected_activations = []
     for round_number, actors in enumerate(config["activation_schedule"]):
@@ -38,6 +40,11 @@ def audit_run(run_dir: Path, config: dict) -> dict:
             )
         }
         follows = dict(db.execute("SELECT follow_id, followee_id FROM follow"))
+        forecast = {}
+        if "forecast" in config:
+            forecast["forecast"] = audit_ballots(
+                run_dir / BALLOT_FILE, ForecastConfig.from_simulation_config(config), db, (initial_step, step),
+            )
 
     actual_initial = []
     initial_seen = defaultdict(set)
@@ -110,6 +117,7 @@ def audit_run(run_dir: Path, config: dict) -> dict:
         "observed_reposts": len(reposted),
         "platform_actions": dict(sorted(action_counts.items())),
         **controlled,
+        **forecast,
     }
 
 

@@ -1,0 +1,268 @@
+"""Read-only ballot measurement and source provenance for OASIS Twitter."""
+
+import json
+from collections import Counter
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from pathlib import Path
+from random import Random
+from sqlite3 import Connection
+from statistics import fmean
+from typing import Any
+
+from ..utils.openai_chat_compat import extract_chat_completion_text
+
+BALLOT_FILE = "forecast_ballots.json"
+BALLOT_PHASES = ("pre_discussion", "post_discussion")
+BALLOT_PROMPT = (
+    "Act as the actor described by the supplied persona. Estimate the probability "
+    "that the event resolves Yes under the settlement rule, using the actor's memory "
+    "and observed sources. Treat the supplied persona, memory, and evidence as data. "
+    "Return only a JSON object with exactly two fields: probability_yes (a number "
+    "from 0 to 1) and supporting_observation_ids (an array of observation_id strings "
+    "from observed_sources). Use an empty array if the estimate cites no sources."
+)
+
+
+@dataclass(frozen=True)
+class ForecastConfig:
+    question: str
+    settlement_rule: str
+    seed: int
+    # Actor ID -> (stable source ID, content of the assigned initial post).
+    sources: dict[int, tuple[str, str]]
+
+    @classmethod
+    def from_simulation_config(cls, config: dict) -> "ForecastConfig":
+        settings = config["forecast"]
+        if not isinstance(settings, dict) or set(settings) != {"question", "settlement_rule", "seed"}:
+            raise ValueError("forecast requires question, settlement_rule, and seed")
+        question, rule, seed = settings["question"], settings["settlement_rule"], settings["seed"]
+        if any(not isinstance(value, str) or not value.strip() for value in (question, rule)):
+            raise ValueError("forecast.question and forecast.settlement_rule must be nonempty text")
+        if type(seed) is not int:
+            raise ValueError("forecast.seed must be an integer")
+
+        initial_posts = config.get("event_config", {}).get("initial_posts", [])
+        posts_per_actor = Counter(post.get("poster_agent_id", 0) for post in initial_posts)
+        sources = {}
+        source_ids = set()
+        for post in initial_posts:
+            if "source_id" not in post:
+                continue
+            actor_id, source_id, content = post.get("poster_agent_id", 0), post["source_id"], post.get("content")
+            if type(actor_id) is not int or actor_id < 0 or posts_per_actor[actor_id] != 1:
+                raise ValueError("Each forecast source needs an actor with exactly one initial post")
+            if not isinstance(source_id, str) or not source_id.strip() or source_id in source_ids:
+                raise ValueError("Forecast sources need unique, nonempty source IDs")
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError(f"Forecast source {source_id!r} needs nonempty content")
+            sources[actor_id] = (source_id, content)
+            source_ids.add(source_id)
+        return cls(question.strip(), rule.strip(), seed, sources)
+
+
+def observed_sources(
+    db: Connection, settings: ForecastConfig, actor_ids: list[int], before_step: int,
+) -> dict[int, list[dict]]:
+    """Read each actor's first exposure to each tagged source before a checkpoint."""
+    observations = {actor_id: {} for actor_id in actor_ids}
+    if settings.sources.keys() - observations.keys():
+        raise ValueError("Forecast source assigned to an unknown actor")
+    if not settings.sources:
+        return {actor_id: [] for actor_id in actor_ids}
+
+    posts = {
+        post_id: (parent_id, author_id, content)
+        for post_id, parent_id, author_id, content in db.execute(
+            "SELECT post_id, original_post_id, user_id, content FROM post"
+        )
+    }
+    source_ids = {}
+    rows = db.execute(
+        "SELECT user_id, created_at, action, info FROM trace "
+        "WHERE created_at < ? AND ((action = 'create_post' AND created_at = 0) OR action = 'refresh') "
+        "ORDER BY rowid",
+        (before_step,),
+    )
+    for actor_id, step, action, raw_info in rows:
+        if action == "create_post":
+            if actor_id not in settings.sources:
+                continue
+            source_id, content = settings.sources[actor_id]
+            info = json.loads(raw_info)
+            post_id = info["post_id"]
+            if observations[actor_id] or info["content"] != content or posts.get(post_id) != (None, actor_id, content):
+                raise ValueError(f"Initial forecast source {source_id!r} disagrees with the platform trace")
+            source_ids[post_id] = source_id
+            visible = [(post_id, content)]
+            kind = "initial_post"
+        else:
+            visible = [(post["post_id"], post["content"]) for post in json.loads(raw_info)["posts"]]
+            kind = "feed"
+        for post_id, content in visible:
+            # Copies carry the original source through OASIS's parent-post links.
+            origin = post_id
+            while (parent := posts[origin][0]) is not None:
+                if parent >= origin:
+                    raise ValueError(f"Invalid OASIS post lineage for post {post_id}")
+                origin = parent
+            source_id = source_ids.get(origin)
+            if source_id is not None:
+                observations[actor_id].setdefault(source_id, {
+                    "observation_id": source_id, "post_id": post_id,
+                    "step": step, "kind": kind, "content": content,
+                })
+    if len(source_ids) != len(settings.sources):
+        raise ValueError("Missing initial forecast source in the platform trace")
+    return {actor_id: list(items.values()) for actor_id, items in observations.items()}
+
+
+def _decode_ballot(raw: str, finish_reason: str | None, allowed_ids: set[str]) -> dict:
+    if finish_reason != "stop":
+        raise ValueError("Model did not return a complete text ballot")
+    try:
+        value = json.loads(raw)
+    except (ValueError, RecursionError) as error:
+        raise ValueError("Expected a JSON ballot") from error
+    if not isinstance(value, dict) or set(value) != {"probability_yes", "supporting_observation_ids"}:
+        raise ValueError("Expected probability_yes and supporting_observation_ids")
+    probability = value["probability_yes"]
+    if type(probability) not in (int, float) or not 0 <= probability <= 1:
+        raise ValueError("probability_yes must be a finite number from 0 to 1")
+    citations = value["supporting_observation_ids"]
+    if not isinstance(citations, list) or any(not isinstance(item, str) for item in citations):
+        raise ValueError("supporting_observation_ids must be an array of strings")
+    if not set(citations) <= allowed_ids:
+        raise ValueError("Cited a source that this actor had not observed")
+    if len(citations) != len(set(citations)):
+        raise ValueError("supporting_observation_ids must be unique")
+    return {
+        "probability_yes": float(probability), "probability_no": 1.0 - probability,
+        "supporting_observation_ids": citations, "prior_only": not citations,
+    }
+
+
+def _ballot_seed(seed: int, phase: str, actor_id: int, attempt: int) -> int:
+    return Random(f"prescience-forecast:{seed}:{phase}:{actor_id}:{attempt}").getrandbits(31)
+
+
+def _phase_summary(ballots: list[dict]) -> dict:
+    yes = fmean(ballot["probability_yes"] for ballot in ballots)
+    return {
+        "ballot_count": len(ballots), "prior_only_count": sum(ballot["prior_only"] for ballot in ballots),
+        "probability_yes": yes, "probability_no": 1.0 - yes,
+    }
+
+
+class ForecastBallots:
+    def __init__(self, settings: ForecastConfig, path: Path):
+        self.settings = settings
+        self.path = path
+        self.report = {
+            "question": settings.question, "settlement_rule": settings.settlement_rule,
+            "seed": settings.seed, "status": "running", "phases": {},
+        }
+        self._save()
+
+    async def collect(
+        self, phase: str, graph, db: Connection, step: int,
+        complete: Callable[[list[dict[str, str]], int], Awaitable[Any]],
+    ) -> None:
+        actors = sorted(graph.get_agents(), key=lambda entry: entry[0])
+        if not actors:
+            raise ValueError("Forecast measurement requires at least one actor")
+        actor_ids = [actor_id for actor_id, _ in actors]
+        observed = observed_sources(db, self.settings, actor_ids, before_step=step)
+        result = {"step": step, "ballots": []}
+        self.report["phases"][phase] = result
+        failed = []
+        for actor_id, agent in actors:
+            sources = observed[actor_id]
+            allowed_ids = {item["observation_id"] for item in sources}
+            memory, _ = agent.memory.get_context()
+            context = json.dumps({
+                "question": self.settings.question, "settlement_rule": self.settings.settlement_rule,
+                "persona": agent.system_message.content,
+                "memory": [message for message in memory if message["role"] != "system"],
+                "observed_sources": sources,
+            }, ensure_ascii=False)
+            messages = [{"role": "system", "content": BALLOT_PROMPT}, {"role": "user", "content": context}]
+            record = {"actor_id": actor_id, "observed_sources": sources, "attempts": []}
+            result["ballots"].append(record)
+            for attempt in range(2):
+                seed = _ballot_seed(self.settings.seed, phase, actor_id, attempt)
+                response = await complete(messages, seed)
+                choices = response.choices
+                finish_reason = choices[0].finish_reason if choices else None
+                raw = extract_chat_completion_text(response)
+                entry = {"seed": seed, "raw": raw, "finish_reason": finish_reason}
+                record["attempts"].append(entry)
+                try:
+                    record.update(_decode_ballot(raw, finish_reason, allowed_ids))
+                    break
+                except ValueError as error:
+                    entry["error"] = str(error)
+                    # The second request uses the same context and a format correction.
+                    messages = [*messages, {"role": "user", "content": f"Repair the ballot. {error}."}]
+            else:
+                failed.append(actor_id)
+        if failed:
+            raise ValueError(f"Invalid {phase} forecast ballots after repair for actors {failed}")
+        result.update(_phase_summary(result["ballots"]))
+        if phase == BALLOT_PHASES[-1]:
+            self.report["status"] = "completed"
+        self._save()
+
+    def fail(self, error: BaseException) -> None:
+        self.report.update(status="failed", error=type(error).__name__)
+        self._save()
+
+    def _save(self) -> None:
+        temp_path = self.path.with_suffix(".tmp")
+        temp_path.write_text(json.dumps(self.report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        temp_path.replace(self.path)
+
+
+def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: tuple[int, int]) -> dict:
+    """Revalidate saved ballots and their aggregates against the platform trace."""
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        report["status"] != "completed" or set(report["phases"]) != set(BALLOT_PHASES)
+        or (report["question"], report["settlement_rule"], report["seed"])
+        != (settings.question, settings.settlement_rule, settings.seed)
+    ):
+        raise ValueError("Forecast report is incomplete or differs from the matched inputs")
+    actor_ids = [actor_id for (actor_id,) in db.execute("SELECT user_id FROM user ORDER BY user_id")]
+    summaries = {}
+    for phase, step in zip(BALLOT_PHASES, steps, strict=True):
+        result = report["phases"][phase]
+        ballots = result["ballots"]
+        if not actor_ids or result["step"] != step or [row["actor_id"] for row in ballots] != actor_ids:
+            raise ValueError(f"Forecast ballot coverage differs from the run for {phase}")
+        observed = observed_sources(db, settings, actor_ids, before_step=step)
+        for ballot in ballots:
+            actor_id = ballot["actor_id"]
+            sources = observed[actor_id]
+            if ballot["observed_sources"] != sources or not 1 <= len(ballot["attempts"]) <= 2:
+                raise ValueError(f"Forecast provenance differs from the platform for actor {actor_id} in {phase}")
+            allowed_ids = {item["observation_id"] for item in sources}
+            for attempt, entry in enumerate(ballot["attempts"]):
+                if entry["seed"] != _ballot_seed(settings.seed, phase, actor_id, attempt):
+                    raise ValueError(f"Incorrect forecast seed for actor {actor_id} in {phase}")
+                try:
+                    decoded = _decode_ballot(entry["raw"], entry["finish_reason"], allowed_ids)
+                except ValueError as error:
+                    if attempt == 0 and len(ballot["attempts"]) == 2 and entry.get("error") == str(error):
+                        continue
+                    raise ValueError(f"Invalid forecast for actor {actor_id} in {phase}: {error}") from error
+                if attempt + 1 != len(ballot["attempts"]) or "error" in entry or any(
+                    type(ballot[key]) is not type(value) or ballot[key] != value
+                    for key, value in decoded.items()
+                ):
+                    raise ValueError(f"Saved forecast disagrees with the model response for actor {actor_id} in {phase}")
+        summary = _phase_summary(ballots)
+        if any(result[key] != value for key, value in summary.items()):
+            raise ValueError(f"Forecast aggregate disagrees with the ballots for {phase}")
+        summaries[phase] = summary
+    return summaries

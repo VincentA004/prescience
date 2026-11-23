@@ -49,6 +49,8 @@ else:
 
 import re
 
+from app.openrouter import OpenRouterAdapter, OpenRouterSettings, openrouter_enabled
+
 
 class UnicodeFormatter(logging.Formatter):
     """自定义格式化器，将 Unicode 转义序列转换为可读字符"""
@@ -441,6 +443,11 @@ class RedditSimulationRunner:
         - LLM_MODEL_NAME: 模型名称
         """
         # 优先从 .env 读取配置
+        if openrouter_enabled():
+            settings = OpenRouterSettings.from_env()
+            print(f"LLM provider: OpenRouter, model: {settings.model}")
+            return OpenRouterAdapter(settings).camel_model()
+
         llm_api_key = os.environ.get("LLM_API_KEY", "")
         llm_base_url = os.environ.get("LLM_BASE_URL", "")
         llm_model = os.environ.get("LLM_MODEL_NAME", "")

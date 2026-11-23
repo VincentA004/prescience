@@ -3,6 +3,8 @@
 import os
 from dotenv import load_dotenv
 
+from .openrouter import BASE_URL as OPENROUTER_BASE_URL, DEFAULT_MODEL, OpenRouterSettings, openrouter_enabled
+
 # 加载项目根目录的 .env 文件
 # 路径: MiroFish/.env (相对于 backend/app/config.py)
 project_root_env = os.path.join(os.path.dirname(__file__), '../../.env')
@@ -28,6 +30,10 @@ class Config:
     LLM_API_KEY = os.environ.get('LLM_API_KEY')
     LLM_BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.openai.com/v1')
     LLM_MODEL_NAME = os.environ.get('LLM_MODEL_NAME', 'gpt-4o-mini')
+    if openrouter_enabled():
+        LLM_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip() or None
+        LLM_BASE_URL = OPENROUTER_BASE_URL
+        LLM_MODEL_NAME = os.environ.get("OPENROUTER_MODEL", "").strip() or DEFAULT_MODEL
     
     # Zep配置
     ZEP_API_KEY = os.environ.get('ZEP_API_KEY')
@@ -64,7 +70,12 @@ class Config:
     def validate(cls) -> list[str]:
         """验证必要配置"""
         errors: list[str] = []
-        if not cls.LLM_API_KEY:
+        if openrouter_enabled():
+            try:
+                OpenRouterSettings.from_env()
+            except ValueError as error:
+                errors.append(str(error))
+        elif not cls.LLM_API_KEY:
             errors.append("LLM_API_KEY 未配置")
         if not cls.ZEP_API_KEY:
             errors.append("ZEP_API_KEY 未配置")

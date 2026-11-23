@@ -1,3 +1,4 @@
+import asyncio
 import json
 import sqlite3
 from dataclasses import replace
@@ -109,6 +110,89 @@ def _mock_forecast_client(monkeypatch, runner, reply):
 def _forecast_reply(probability=0.75, citations=()):
     raw = json.dumps({"probability_yes": probability, "supporting_observation_ids": list(citations)})
     return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=raw))])
+
+
+def test_fenced_ballot_accepts_exact_json_and_keeps_citation_validation():
+    from app.prescience.forecast import _decode_ballot
+
+    raw = '```json\n{"probability_yes": 0.4, "supporting_observation_ids": ["budget"]}\n```'
+    assert _decode_ballot(raw, "stop", {"budget"}, allow_json_fence=True)["probability_yes"] == 0.4
+    with pytest.raises(ValueError, match="had not observed"):
+        _decode_ballot(raw, "stop", {"agenda"}, allow_json_fence=True)
+    with pytest.raises(ValueError, match="Expected a JSON ballot"):
+        _decode_ballot("Ballot follows\n" + raw, "stop", {"budget"}, allow_json_fence=True)
+    with pytest.raises(ValueError, match="Expected a JSON ballot"):
+        _decode_ballot(raw, "stop", {"budget"})
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("controlled", [False, True], ids=["stock", "beta-zero"])
+async def test_openrouter_runs_actions_and_parallel_ballots_through_oasis(twitter_run, tmp_path, monkeypatch, controlled):
+    import httpx
+    from camel.models import openai_compatible_model
+    from camel.models.stub_model import StubTokenCounter
+    from openai import AsyncOpenAI
+
+    from app import openrouter
+
+    runner, _ = twitter_run(controlled=controlled, beta=0.0, draw=0.99, schedule=((2, 3),), forecast=True)
+    monkeypatch.setattr(runner, "_create_model", type(runner)._create_model.__get__(runner))
+    monkeypatch.setenv("LLM_PROVIDER", "openrouter")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "mock-key")
+    monkeypatch.setenv("OPENROUTER_MODEL", openrouter.DEFAULT_MODEL)
+    monkeypatch.setenv("OPENROUTER_MAX_CONCURRENCY", "2")
+    monkeypatch.setenv("OPENROUTER_REQUESTS_PER_MINUTE", "20")
+    budget = openrouter._RequestStarts(20)
+    monkeypatch.setattr(openrouter, "_request_starts", lambda _: budget)
+    action_tools = []
+    ballot_seeds = []
+    active = peak = 0
+
+    async def complete(request):
+        nonlocal active, peak
+        body = json.loads(request.content)
+        assert body["model"] == openrouter.DEFAULT_MODEL
+        if tools := body.get("tools"):
+            action_tools.append({tool["function"]["name"] for tool in tools})
+            message = {"role": "assistant", "content": None, "tool_calls": [{
+                "id": f"call-{len(action_tools)}", "type": "function",
+                "function": {"name": "do_nothing", "arguments": "{}"},
+            }]}
+            finish = "tool_calls"
+        else:
+            ballot_seeds.append(body["seed"])
+            active += 1
+            peak = max(peak, active)
+            try:
+                await asyncio.sleep(0.01)
+            finally:
+                active -= 1
+            message = {"role": "assistant", "content": '{"probability_yes":0.5,"supporting_observation_ids":[]}'}
+            finish = "stop"
+        return httpx.Response(200, json={
+            "id": "completion-1", "object": "chat.completion", "created": 0, "model": body["model"],
+            "choices": [{"index": 0, "finish_reason": finish, "message": message}],
+            "usage": {"prompt_tokens": 5, "completion_tokens": 2, "total_tokens": 7},
+        })
+
+    def client(**kwargs):
+        return AsyncOpenAI(http_client=httpx.AsyncClient(transport=httpx.MockTransport(complete)), **kwargs)
+
+    monkeypatch.setattr(openai_compatible_model, "AsyncOpenAI", client)
+    monkeypatch.setattr(openai_compatible_model, "OpenAITokenCounter", lambda _: StubTokenCounter())
+    monkeypatch.setattr(openrouter, "AsyncOpenAI", client)
+
+    await runner.run(max_rounds=1)
+
+    assert peak == 2
+    assert len(action_tools) == 2
+    assert all(("repost" in tools) is not controlled for tools in action_tools)
+    report = json.loads((tmp_path / "forecast_ballots.json").read_text(encoding="utf-8"))
+    assert report["status"] == "completed"
+    assert len(set(ballot_seeds)) == 8
+    assert all([ballot["actor_id"] for ballot in phase["ballots"]] == [0, 1, 2, 3] for phase in report["phases"].values())
+    with sqlite3.connect(tmp_path / "twitter_simulation.db") as db:
+        assert db.execute("SELECT COUNT(*) FROM trace WHERE action = 'do_nothing'").fetchone() == (2,)
 
 
 @pytest.mark.asyncio

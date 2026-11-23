@@ -147,6 +147,7 @@ except ImportError as e:
 
 from app.prescience.forecast import BALLOT_FILE, ForecastBallots, ForecastConfig
 from app.utils.openai_chat_compat import create_chat_completion
+from app.openrouter import OpenRouterAdapter, OpenRouterSettings, openrouter_enabled
 
 
 # IPC相关常量
@@ -434,6 +435,7 @@ class TwitterSimulationRunner:
             ForecastConfig.from_simulation_config(self.config) if "forecast" in self.config else None
         )
         self.forecast_ballots = None
+        self.openrouter = None
         self.env = None
         self.agent_graph = None
         self.ipc_handler = None
@@ -452,6 +454,8 @@ class TwitterSimulationRunner:
         return os.path.join(self.simulation_dir, "twitter_simulation.db")
 
     def _model_name(self) -> str:
+        if self.openrouter is not None:
+            return self.openrouter.settings.model
         return os.environ.get("LLM_MODEL_NAME") or self.config.get("llm_model", "gpt-4o-mini")
     
     def _create_model(self):
@@ -463,6 +467,11 @@ class TwitterSimulationRunner:
         - LLM_BASE_URL: API基础URL
         - LLM_MODEL_NAME: 模型名称
         """
+        if openrouter_enabled():
+            self.openrouter = OpenRouterAdapter(OpenRouterSettings.from_env())
+            print(f"LLM provider: OpenRouter, model: {self._model_name()}")
+            return self.openrouter.camel_model()
+
         # 优先从 .env 读取配置
         llm_api_key = os.environ.get("LLM_API_KEY", "")
         llm_base_url = os.environ.get("LLM_BASE_URL", "")
@@ -486,6 +495,8 @@ class TwitterSimulationRunner:
         )
 
     def _create_forecast_client(self):
+        if self.openrouter is not None:
+            return self.openrouter.client()
         from openai import AsyncOpenAI
 
         return AsyncOpenAI(base_url=os.environ.get("OPENAI_API_BASE_URL") or None)
@@ -493,6 +504,8 @@ class TwitterSimulationRunner:
     async def _collect_forecast(self, phase: str) -> None:
         async with self._create_forecast_client() as client:
             async def complete(messages, seed):
+                if self.openrouter is not None:
+                    return await self.openrouter.complete(client, messages=messages, seed=seed)
                 return await create_chat_completion(
                     client, model=self._model_name(), messages=messages, seed=seed, max_tokens=1024,
                 )
@@ -500,6 +513,7 @@ class TwitterSimulationRunner:
             platform = self.env.platform
             await self.forecast_ballots.collect(
                 phase, self.agent_graph, platform.db, platform.sandbox_clock.time_step, complete,
+                parallel=self.openrouter is not None,
             )
     
     def _get_active_agents_for_round(
@@ -678,6 +692,8 @@ class TwitterSimulationRunner:
             await self._run_simulation(total_rounds, minutes_per_round, db_path)
         finally:
             await self.env.close()
+            if self.openrouter is not None:
+                await model.aclose()
             if self.ipc_handler is not None:
                 self.ipc_handler.update_status("stopped")
 

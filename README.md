@@ -127,6 +127,18 @@ LLM_MODEL_NAME=qwen-plus
 ZEP_API_KEY=your_zep_api_key
 ```
 
+To use OpenRouter free inference for simulations and reports, set these in `.env`:
+
+```env
+LLM_PROVIDER=openrouter
+OPENROUTER_API_KEY=your_openrouter_api_key
+OPENROUTER_MODEL=nvidia/nemotron-3.5-lightning:free
+OPENROUTER_MAX_CONCURRENCY=3
+OPENROUTER_REQUESTS_PER_MINUTE=20
+```
+
+From the `backend` directory, run `uv run python scripts/smoke_openrouter.py --try-fallback` to check concurrent text, tool, and ballot JSON requests. The fallback candidate is `inclusionai/ling-3.2-flash:free`. Set the model before starting a matched run so all conditions use the same model. The adapter limits request starts per process. OpenRouter applies its free-tier quota across the account.
+
 #### 2. Install Dependencies
 
 ```bash

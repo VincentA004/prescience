@@ -231,7 +231,10 @@ def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 
 
 
 def _run_matched(output_dir: Path, config: dict, profiles: str, fixture: bool) -> bool:
+    from app.openrouter import OpenRouterSettings, openrouter_enabled
+
     _validate_inputs(config, profiles)
+    router = OpenRouterSettings.from_env() if not fixture and openrouter_enabled() else None
     output_dir.mkdir(parents=True, exist_ok=False)
     shared = {key: value for key, value in config.items() if key != "prescience"}
     settings = config["prescience"]
@@ -246,6 +249,8 @@ def _run_matched(output_dir: Path, config: dict, profiles: str, fixture: bool) -
         "activation_schedule": config["activation_schedule"],
         "conditions": {},
     }
+    if router is not None:
+        report["llm"] = {"provider": "openrouter", "model": router.model}
     for name, run_config in conditions.items():
         run_dir = output_dir / name
         run_dir.mkdir()
@@ -275,6 +280,11 @@ def _report_saved(output_dir: Path) -> bool:
 
 
 def main() -> int:
+    from dotenv import load_dotenv
+
+    backend_dir = Path(__file__).resolve().parents[1]
+    project_env = backend_dir.parent / ".env"
+    load_dotenv(project_env if project_env.is_file() else backend_dir / ".env")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-dir", required=True, type=Path)
     input_mode = parser.add_mutually_exclusive_group()
@@ -288,7 +298,7 @@ def main() -> int:
     if args.worker:
         asyncio.run(_run_case(output_dir, args.seed, args.fixture))
         return 0
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(backend_dir))
     if args.report_only:
         return 0 if _report_saved(output_dir) else 1
     if args.fixture:

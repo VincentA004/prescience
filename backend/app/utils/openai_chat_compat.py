@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from ..openrouter import BASE_URL, complete_openrouter, openrouter_enabled
+
 
 def is_gpt5_family(model: Optional[str]) -> bool:
     """Return True when model belongs to GPT-5 family aliases/snapshots."""
@@ -58,6 +60,8 @@ def create_chat_completion(
         else:
             kwargs["max_tokens"] = max_tokens
 
+    if openrouter_enabled() and str(getattr(client, "base_url", "")).rstrip("/") == BASE_URL:
+        return complete_openrouter(client, **kwargs)
     return client.chat.completions.create(**kwargs)
 
 

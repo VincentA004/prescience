@@ -1,6 +1,8 @@
 """Read-only ballot measurement and source provenance for OASIS Twitter."""
 
+import asyncio
 import json
+import re
 from collections import Counter
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -14,6 +16,8 @@ from ..utils.openai_chat_compat import extract_chat_completion_text
 
 BALLOT_FILE = "forecast_ballots.json"
 BALLOT_PHASES = ("pre_discussion", "post_discussion")
+BALLOT_FORMAT_VERSION = 2
+JSON_FENCE = re.compile(r"\s*```(?:json)?[ \t]*\r?\n(.*?)\r?\n```[ \t]*\s*", re.IGNORECASE | re.DOTALL)
 BALLOT_PROMPT = (
     "Act as the actor described by the supplied persona. Estimate the probability "
     "that the event resolves Yes under the settlement rule, using the actor's memory "
@@ -118,9 +122,11 @@ def observed_sources(
     return {actor_id: list(items.values()) for actor_id, items in observations.items()}
 
 
-def _decode_ballot(raw: str, finish_reason: str | None, allowed_ids: set[str]) -> dict:
+def _decode_ballot(raw: str, finish_reason: str | None, allowed_ids: set[str], *, allow_json_fence: bool = False) -> dict:
     if finish_reason != "stop":
         raise ValueError("Model did not return a complete text ballot")
+    if allow_json_fence and (fence := JSON_FENCE.fullmatch(raw)):
+        raw = fence[1]
     try:
         value = json.loads(raw)
     except (ValueError, RecursionError) as error:
@@ -161,13 +167,14 @@ class ForecastBallots:
         self.path = path
         self.report = {
             "question": settings.question, "settlement_rule": settings.settlement_rule,
-            "seed": settings.seed, "status": "running", "phases": {},
+            "seed": settings.seed, "status": "running", "phases": {}, "ballot_format_version": BALLOT_FORMAT_VERSION,
         }
         self._save()
 
     async def collect(
         self, phase: str, graph, db: Connection, step: int,
         complete: Callable[[list[dict[str, str]], int], Awaitable[Any]],
+        *, parallel: bool = False,
     ) -> None:
         actors = sorted(graph.get_agents(), key=lambda entry: entry[0])
         if not actors:
@@ -176,10 +183,29 @@ class ForecastBallots:
         observed = observed_sources(db, self.settings, actor_ids, before_step=step)
         result = {"step": step, "ballots": []}
         self.report["phases"][phase] = result
-        failed = []
+        async def measure(record, messages):
+            actor_id = record["actor_id"]
+            allowed_ids = {item["observation_id"] for item in record["observed_sources"]}
+            for attempt in range(2):
+                seed = _ballot_seed(self.settings.seed, phase, actor_id, attempt)
+                response = await complete(messages, seed)
+                choices = response.choices
+                finish_reason = choices[0].finish_reason if choices else None
+                raw = extract_chat_completion_text(response)
+                entry = {"seed": seed, "raw": raw, "finish_reason": finish_reason}
+                record["attempts"].append(entry)
+                try:
+                    record.update(_decode_ballot(raw, finish_reason, allowed_ids, allow_json_fence=True))
+                    return None
+                except ValueError as error:
+                    entry["error"] = str(error)
+                    # The second request uses the same context and a format correction.
+                    messages = [*messages, {"role": "user", "content": f"Repair the ballot. {error}."}]
+            return actor_id
+
+        requests = []
         for actor_id, agent in actors:
             sources = observed[actor_id]
-            allowed_ids = {item["observation_id"] for item in sources}
             memory, _ = agent.memory.get_context()
             context = json.dumps({
                 "question": self.settings.question, "settlement_rule": self.settings.settlement_rule,
@@ -190,23 +216,20 @@ class ForecastBallots:
             messages = [{"role": "system", "content": BALLOT_PROMPT}, {"role": "user", "content": context}]
             record = {"actor_id": actor_id, "observed_sources": sources, "attempts": []}
             result["ballots"].append(record)
-            for attempt in range(2):
-                seed = _ballot_seed(self.settings.seed, phase, actor_id, attempt)
-                response = await complete(messages, seed)
-                choices = response.choices
-                finish_reason = choices[0].finish_reason if choices else None
-                raw = extract_chat_completion_text(response)
-                entry = {"seed": seed, "raw": raw, "finish_reason": finish_reason}
-                record["attempts"].append(entry)
-                try:
-                    record.update(_decode_ballot(raw, finish_reason, allowed_ids))
-                    break
-                except ValueError as error:
-                    entry["error"] = str(error)
-                    # The second request uses the same context and a format correction.
-                    messages = [*messages, {"role": "user", "content": f"Repair the ballot. {error}."}]
-            else:
-                failed.append(actor_id)
+            requests.append((record, messages))
+
+        if parallel:
+            tasks = [asyncio.create_task(measure(*request)) for request in requests]
+            try:
+                results = await asyncio.gather(*tasks)
+            except BaseException:
+                for task in tasks:
+                    task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+                raise
+        else:
+            results = [await measure(*request) for request in requests]
+        failed = [actor_id for actor_id in results if actor_id is not None]
         if failed:
             raise ValueError(f"Invalid {phase} forecast ballots after repair for actors {failed}")
         result.update(summarize_ballots(result["ballots"]))
@@ -227,6 +250,9 @@ class ForecastBallots:
 def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: tuple[int, int]) -> dict:
     """Revalidate saved ballots and their aggregates against the platform trace."""
     report = json.loads(path.read_text(encoding="utf-8"))
+    version = report.get("ballot_format_version", 1)
+    if type(version) is not int or version not in (1, BALLOT_FORMAT_VERSION):
+        raise ValueError("Unsupported forecast ballot format version")
     if (
         report["status"] != "completed" or set(report["phases"]) != set(BALLOT_PHASES)
         or (report["question"], report["settlement_rule"], report["seed"])
@@ -251,7 +277,9 @@ def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: t
                 if entry["seed"] != _ballot_seed(settings.seed, phase, actor_id, attempt):
                     raise ValueError(f"Incorrect forecast seed for actor {actor_id} in {phase}")
                 try:
-                    decoded = _decode_ballot(entry["raw"], entry["finish_reason"], allowed_ids)
+                    decoded = _decode_ballot(
+                        entry["raw"], entry["finish_reason"], allowed_ids, allow_json_fence=version >= 2,
+                    )
                 except ValueError as error:
                     if attempt == 0 and len(ballot["attempts"]) == 2 and entry.get("error") == str(error):
                         continue

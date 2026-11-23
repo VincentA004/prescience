@@ -11,6 +11,15 @@ OASIS Twitter模拟预设脚本
 使用方式:
     python run_twitter_simulation.py --config /path/to/simulation_config.json
     python run_twitter_simulation.py --config /path/to/simulation_config.json --no-wait  # 完成后立即关闭
+
+Prescience is opt-in via the simulation config's "prescience" object:
+    {"seed": 17, "baseline": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+     "source_readouts": {"article-1": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]},
+     "beta": 1.0, "noise_scale": 0.05}
+Use measured baseline/readout values in state_engine.EMOTIONS order. Tag each
+source's event_config.initial_posts entry with "source_id" and assign it to an
+actor with only one initial post. Set beta to 0 for the neutral controller.
+Omit "prescience" for the stock baseline. Controlled runs write prescience_actions.jsonl.
 """
 
 import argparse
@@ -23,6 +32,7 @@ import signal
 import sys
 import sqlite3
 from datetime import datetime
+from pathlib import Path
 from typing import Dict, Any, List, Optional
 
 # 全局变量：用于信号处理
@@ -405,6 +415,11 @@ class TwitterSimulationRunner:
         """
         self.config_path = config_path
         self.config = self._load_config()
+        self.prescience = None
+        if "prescience" in self.config:
+            from app.prescience.twitter import PrescienceTwitterConfig
+
+            self.prescience = PrescienceTwitterConfig.from_simulation_config(self.config)
         self.simulation_dir = os.path.dirname(config_path)
         self.wait_for_commands = wait_for_commands
         self.env = None
@@ -575,11 +590,19 @@ class TwitterSimulationRunner:
             print(f"错误: Profile文件不存在: {profile_path}")
             return
         
+        available_actions = self.AVAILABLE_ACTIONS
+        if self.prescience is not None:
+            available_actions = [action for action in available_actions if action != ActionType.REPOST]
         self.agent_graph = await generate_twitter_agent_graph(
             profile_path=profile_path,
             model=model,
-            available_actions=self.AVAILABLE_ACTIONS,
+            available_actions=available_actions,
         )
+        if self.prescience is not None:
+            agent_ids = {agent_id for agent_id, _ in self.agent_graph.get_agents()}
+            unknown_actors = self.prescience.source_assignments.keys() - agent_ids
+            if unknown_actors:
+                raise ValueError(f"Initial sources assigned to unknown actors: {sorted(unknown_actors)}")
         
         # 数据库路径
         db_path = self._get_db_path()
@@ -589,16 +612,37 @@ class TwitterSimulationRunner:
         
         # 创建环境
         print("创建OASIS环境...")
-        self.env = oasis.make(
+        env_options = dict(
             agent_graph=self.agent_graph,
             platform=oasis.DefaultPlatformType.TWITTER,
             database_path=db_path,
             semaphore=30,  # 限制最大并发 LLM 请求数，防止 API 过载
         )
+        if self.prescience is None:
+            self.env = oasis.make(**env_options)
+        else:
+            from app.prescience.twitter import PrescienceTwitterEnv
+
+            self.env = PrescienceTwitterEnv(
+                settings=self.prescience,
+                trace_path=Path(self.simulation_dir) / "prescience_actions.jsonl",
+                **env_options,
+            )
         
         await self.env.reset()
         print("环境初始化完成\n")
-        
+
+        try:
+            await self._run_simulation(total_rounds, minutes_per_round, db_path)
+        finally:
+            await self.env.close()
+            if self.ipc_handler is not None:
+                self.ipc_handler.update_status("stopped")
+
+        print("环境已关闭")
+        print("=" * 60)
+
+    async def _run_simulation(self, total_rounds: int, minutes_per_round: int, db_path: str):
         # 初始化IPC处理器
         self.ipc_handler = IPCHandler(self.simulation_dir, self.env, self.agent_graph)
         self.ipc_handler.update_status("running")
@@ -625,6 +669,8 @@ class TwitterSimulationRunner:
             if initial_actions:
                 await self.env.step(initial_actions)
                 print(f"  已发布 {len(initial_actions)} 条初始帖子")
+        if self.prescience is not None:
+            self.env.record_initial_sources()
         
         # 主模拟循环
         print("\n开始模拟循环...")
@@ -651,7 +697,10 @@ class TwitterSimulationRunner:
             }
             
             # 执行动作
-            await self.env.step(actions)
+            if self.prescience is None:
+                await self.env.step(actions)
+            else:
+                await self.env.step(actions, round_number=round_num)
             
             # 打印进度
             if (round_num + 1) % 10 == 0 or round_num == 0:
@@ -695,13 +744,6 @@ class TwitterSimulationRunner:
                 print(f"\n命令处理出错: {e}")
             
             print("\n关闭环境...")
-        
-        # 关闭环境
-        self.ipc_handler.update_status("stopped")
-        await self.env.close()
-        
-        print("环境已关闭")
-        print("=" * 60)
 
 
 async def main():

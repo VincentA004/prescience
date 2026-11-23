@@ -37,7 +37,8 @@ class StateUpdate:
     state_after: EmotionVector
 
 
-def _bounded_vector(values: Iterable[float], name: str) -> EmotionVector:
+def validate_emotion_vector(values: Iterable[float], name: str) -> EmotionVector:
+    """Return seven bounded scores in EMOTIONS order."""
     vector = tuple(float(value) for value in values)
     if len(vector) != len(EMOTIONS) or not all(0.0 <= value <= 1.0 for value in vector):
         raise ValueError(f"{name} must contain seven finite scores between 0 and 1")
@@ -59,7 +60,7 @@ class ActorState:
         seed: int,
         noise_scale: float = DEFAULT_NOISE_SCALE,
     ) -> None:
-        self._baseline = _bounded_vector(baseline, "baseline")
+        self._baseline = validate_emotion_vector(baseline, "baseline")
         if not math.isfinite(noise_scale) or noise_scale < 0.0:
             raise ValueError("noise_scale must be finite and nonnegative")
 
@@ -94,7 +95,7 @@ class ActorState:
                 raise ValueError("source_id must be a nonempty string")
             observed_source_ids.append(source_id)
             if source_id not in self._seen_source_ids and source_id not in new_sources:
-                new_sources[source_id] = _bounded_vector(readout, "source readout")
+                new_sources[source_id] = validate_emotion_vector(readout, "source readout")
 
         elapsed_rounds = round_number - self._last_round
         state_before = self._state

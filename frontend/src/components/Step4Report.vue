@@ -16,6 +16,36 @@
             <div class="header-divider"></div>
           </div>
 
+          <section v-if="forecast" class="forecast-section">
+            <h2 class="section-title">{{ $t('step4.forecast.title') }}</h2>
+            <template v-if="forecast.status === 'completed'">
+              <p>{{ forecast.question }}</p>
+              <p><strong>{{ $t('step4.forecast.settlementRule') }}</strong> {{ forecast.settlement_rule }}</p>
+              <p><strong>{{ $t('step4.forecast.outcome') }}</strong> {{ $t(`step4.forecast.${outcomeLabel}`) }}</p>
+              <div class="forecast-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ $t('step4.forecast.phase') }}</th>
+                      <th scope="col">{{ $t('step4.forecast.probabilityYes') }}</th>
+                      <th scope="col">{{ $t('step4.forecast.probabilityNo') }}</th>
+                      <th scope="col">{{ $t('step4.forecast.brier') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="phase in ['pre_discussion', 'post_discussion']" :key="phase">
+                      <th scope="row">{{ $t(`step4.forecast.${phase}`) }}</th>
+                      <td>{{ forecast.phases[phase].probability_yes }}</td>
+                      <td>{{ forecast.phases[phase].probability_no }}</td>
+                      <td>{{ formatBrier(forecast.phases[phase].brier_score) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+            <p v-else>{{ $t('step4.forecast.unavailable') }}</p>
+          </section>
+
           <!-- Sections List -->
           <div class="sections-list">
             <div 
@@ -401,6 +431,7 @@ const { t } = useI18n()
 const props = defineProps({
   reportId: String,
   simulationId: String,
+  forecast: Object,
   systemLogs: Array
 })
 
@@ -430,6 +461,13 @@ const leftPanel = ref(null)
 const rightPanel = ref(null)
 const logContent = ref(null)
 const showRawResult = reactive({})
+
+const outcomeLabel = computed(() => {
+  const resolution = props.forecast?.resolution
+  if (resolution?.status === 'resolved') return resolution.outcome === 1 ? 'yes' : 'no'
+  return resolution?.status ?? 'pending'
+})
+const formatBrier = score => score == null ? '—' : Number(score.toPrecision(6))
 
 // Toggle functions
 const toggleRawResult = (timestamp, event) => {
@@ -2208,6 +2246,32 @@ watch(() => props.reportId, (newId) => {
 </script>
 
 <style scoped>
+.forecast-section {
+  margin-bottom: 24px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.forecast-table {
+  overflow-x: auto;
+}
+
+.forecast-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.forecast-table :is(th, td) {
+  padding: 8px 10px;
+  border-bottom: 1px solid #EAEAEA;
+  text-align: right;
+}
+
+.forecast-table th:first-child {
+  text-align: left;
+}
+
 .report-panel {
   height: 100%;
   display: flex;

@@ -208,6 +208,22 @@
     "generatingReportBtn": "启动中..."
   },
   "step4": {
+    "forecast": {
+      "title": "已保存的预测",
+      "settlementRule": "结算规则",
+      "outcome": "事件结果",
+      "phase": "投票阶段",
+      "probabilityYes": "是的概率",
+      "probabilityNo": "否的概率",
+      "brier": "布赖尔分数",
+      "pre_discussion": "讨论前",
+      "post_discussion": "讨论后",
+      "yes": "是",
+      "no": "否",
+      "pending": "待结算",
+      "invalid": "结果记录无效",
+      "unavailable": "没有完整的已保存预测。"
+    },
     "generatingSection": "正在生成{title}...",
     "goToInteraction": "进入深度互动",
     "waitingForReportAgent": "Waiting for Report Agent...",

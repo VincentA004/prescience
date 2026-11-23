@@ -6,6 +6,7 @@ Report API路由
 import os
 import traceback
 import threading
+from io import BytesIO
 from flask import request, jsonify, send_file
 
 from . import report_bp
@@ -269,7 +270,6 @@ def generate_report():
                         progress_callback=progress_callback,
                         report_id=report_id
                     )
-                    ReportManager.save_report(report)
 
                     if report.status == ReportStatus.COMPLETED:
                         task_manager.complete_task(
@@ -423,7 +423,7 @@ def get_report(report_id: str):
         
         return jsonify({
             "success": True,
-            "data": report.to_dict()
+            "data": report.to_dict(published=True)
         })
         
     except Exception as e:
@@ -461,7 +461,7 @@ def get_report_by_simulation(simulation_id: str):
         
         return jsonify({
             "success": True,
-            "data": report.to_dict(),
+            "data": report.to_dict(published=True),
             "has_report": True
         })
         
@@ -501,7 +501,7 @@ def list_reports():
         
         return jsonify({
             "success": True,
-            "data": [r.to_dict() for r in reports],
+            "data": [r.to_dict(published=True) for r in reports],
             "count": len(reports)
         })
         
@@ -529,6 +529,15 @@ def download_report(report_id: str):
                 "success": False,
                 "error": t('api.reportNotFound', id=report_id)
             }), 404
+
+        if report.forecast is not None:
+            markdown = report.published_markdown(report.published_forecast())
+            return send_file(
+                BytesIO(markdown.encode("utf-8")),
+                mimetype="text/markdown",
+                as_attachment=True,
+                download_name=f"{report_id}.md",
+            )
         
         md_path = ReportManager._get_report_markdown_path(report_id)
         

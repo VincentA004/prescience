@@ -17,8 +17,10 @@ from typing import Dict, Any, List, Optional, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
+from pathlib import Path
 
 from ..config import Config
+from ..prescience.forecast_report import OUTCOME_FILE, forecast_markdown, load_forecast, score_forecast
 from ..utils.llm_client import LLMClient
 from ..utils.logger import get_logger
 from ..utils.locale import get_language_instruction, t
@@ -451,9 +453,10 @@ class Report:
     created_at: str = ""
     completed_at: str = ""
     error: Optional[str] = None
+    forecast: Optional[Dict[str, Any]] = None
     
-    def to_dict(self) -> Dict[str, Any]:
-        return {
+    def to_dict(self, *, published: bool = False) -> Dict[str, Any]:
+        data = {
             "report_id": self.report_id,
             "simulation_id": self.simulation_id,
             "graph_id": self.graph_id,
@@ -465,6 +468,20 @@ class Report:
             "completed_at": self.completed_at,
             "error": self.error
         }
+        if self.forecast is not None:
+            data["forecast"] = self.forecast
+            if published:
+                forecast = self.published_forecast()
+                data["forecast"] = forecast
+                data["markdown_content"] = self.published_markdown(forecast)
+        return data
+
+    def published_forecast(self) -> Dict[str, Any]:
+        outcome = Path(Config.OASIS_SIMULATION_DATA_DIR) / self.simulation_id / OUTCOME_FILE
+        return score_forecast(self.forecast, outcome)
+
+    def published_markdown(self, forecast: Dict[str, Any]) -> str:
+        return f"{self.markdown_content.rstrip()}\n\n{forecast_markdown(forecast)}"
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -1749,21 +1766,22 @@ class ReportAgent:
             
             # 使用ReportManager组装完整报告
             report.markdown_content = ReportManager.assemble_full_report(report_id, outline)
+            report.forecast = load_forecast(Path(Config.OASIS_SIMULATION_DATA_DIR) / self.simulation_id)
             report.status = ReportStatus.COMPLETED
             report.completed_at = datetime.now().isoformat()
             
             # 计算总耗时
             total_time_seconds = (datetime.now() - start_time).total_seconds()
             
-            # 记录报告完成日志
+            ReportManager.save_report(report)
+
+            # Publish the saved report before notifying the UI.
             if self.report_logger:
                 self.report_logger.log_report_complete(
                     total_sections=total_sections,
                     total_time_seconds=total_time_seconds
                 )
             
-            # 保存最终报告
-            ReportManager.save_report(report)
             ReportManager.update_progress(
                 report_id, "completed", 100, t('progress.reportComplete'),
                 completed_sections=completed_section_titles
@@ -2485,8 +2503,11 @@ class ReportManager:
         
         # 保存完整Markdown报告
         if report.markdown_content:
+            markdown = report.markdown_content
+            if report.forecast is not None:
+                markdown = report.published_markdown(report.published_forecast())
             with open(cls._get_report_markdown_path(report.report_id), 'w', encoding='utf-8') as f:
-                f.write(report.markdown_content)
+                f.write(markdown)
         
         logger.info(t('report.reportSaved', reportId=report.report_id))
     
@@ -2540,7 +2561,8 @@ class ReportManager:
             markdown_content=markdown_content,
             created_at=data.get('created_at', ''),
             completed_at=data.get('completed_at', ''),
-            error=data.get('error')
+            error=data.get('error'),
+            forecast=data.get('forecast'),
         )
     
     @classmethod

@@ -208,6 +208,22 @@
     "generatingReportBtn": "Starting..."
   },
   "step4": {
+    "forecast": {
+      "title": "Saved forecast",
+      "settlementRule": "Settlement rule",
+      "outcome": "Outcome",
+      "phase": "Ballot phase",
+      "probabilityYes": "P(Yes)",
+      "probabilityNo": "P(No)",
+      "brier": "Brier score",
+      "pre_discussion": "Before discussion",
+      "post_discussion": "After discussion",
+      "yes": "Yes",
+      "no": "No",
+      "pending": "Pending",
+      "invalid": "Invalid outcome record",
+      "unavailable": "A complete saved forecast is unavailable."
+    },
     "generatingSection": "Generating {title}...",
     "goToInteraction": "Enter Deep Interaction",
     "waitingForReportAgent": "Waiting for Report Agent...",

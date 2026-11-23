@@ -147,7 +147,7 @@ def _ballot_seed(seed: int, phase: str, actor_id: int, attempt: int) -> int:
     return Random(f"prescience-forecast:{seed}:{phase}:{actor_id}:{attempt}").getrandbits(31)
 
 
-def _phase_summary(ballots: list[dict]) -> dict:
+def summarize_ballots(ballots: list[dict]) -> dict:
     yes = fmean(ballot["probability_yes"] for ballot in ballots)
     return {
         "ballot_count": len(ballots), "prior_only_count": sum(ballot["prior_only"] for ballot in ballots),
@@ -209,7 +209,7 @@ class ForecastBallots:
                 failed.append(actor_id)
         if failed:
             raise ValueError(f"Invalid {phase} forecast ballots after repair for actors {failed}")
-        result.update(_phase_summary(result["ballots"]))
+        result.update(summarize_ballots(result["ballots"]))
         if phase == BALLOT_PHASES[-1]:
             self.report["status"] = "completed"
         self._save()
@@ -261,7 +261,7 @@ def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: t
                     for key, value in decoded.items()
                 ):
                     raise ValueError(f"Saved forecast disagrees with the model response for actor {actor_id} in {phase}")
-        summary = _phase_summary(ballots)
+        summary = summarize_ballots(ballots)
         if any(result[key] != value for key, value in summary.items()):
             raise ValueError(f"Forecast aggregate disagrees with the ballots for {phase}")
         summaries[phase] = summary

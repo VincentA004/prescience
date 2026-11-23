@@ -6,8 +6,14 @@ import sys
 from pathlib import Path
 
 import pytest
+from flask import Flask
 
+from app.api import report_bp
+from app.config import Config
+from app.prescience.forecast import BALLOT_FILE
+from app.prescience.forecast_report import OUTCOME_FILE, load_forecast, score_forecast
 from app.prescience.twitter_audit import audit_run
+from app.services.report_agent import ReportAgent, ReportManager, ReportOutline, ReportSection, ReportStatus
 
 
 @pytest.fixture(scope="module")
@@ -67,6 +73,96 @@ def test_matched_forecast_uses_actor_local_evidence_in_both_phases(matched_run, 
         assert [row["attempts"][0]["seed"] for row in report["phases"][phase]["ballots"]] == [
             row["attempts"][0]["seed"] for row in other_report["phases"][phase]["ballots"]
         ]
+
+
+@pytest.mark.parametrize(
+    ("condition", "outcome", "label", "post_brier"),
+    [("stock", 1, "Yes", 0.0625), ("beta-zero", 0, "No", 0.5625)],
+)
+def test_report_publishes_saved_forecasts_and_scores_after_resolution(
+    matched_run, tmp_path, monkeypatch, condition, outcome, label, post_brier,
+):
+    simulation_dir = tmp_path / "simulations"
+    run_dir = simulation_dir / condition
+    shutil.copytree(matched_run / condition, run_dir)
+    monkeypatch.setattr(Config, "OASIS_SIMULATION_DATA_DIR", str(simulation_dir))
+    monkeypatch.setattr(ReportManager, "REPORTS_DIR", str(tmp_path / "reports"))
+    app = Flask(__name__)
+    app.register_blueprint(report_bp, url_prefix="/api/report")
+    agent = ReportAgent("graph", condition, "Analyze the board meeting", llm_client=object(), zep_tools=object())
+    monkeypatch.setattr(agent, "plan_outline", lambda **_: ReportOutline("Transit", "Board meeting", [ReportSection("Discussion")]))
+    monkeypatch.setattr(agent, "_generate_section_react", lambda **_: "The board discussed the evening bus trips.")
+    with app.test_request_context(headers={"Accept-Language": "en"}):
+        report = agent.generate_report(report_id="report-test")
+    assert report.status == ReportStatus.COMPLETED
+
+    client = app.test_client()
+    headers = {"Accept-Language": "en"}
+    url = "/api/report/report-test"
+    pending = client.get(url, headers=headers).get_json()["data"]
+    forecast = pending["forecast"]
+    assert forecast["resolution"] == {"status": "pending", "outcome": None}
+    assert [(phase["probability_yes"], phase["probability_no"], phase["brier_score"])
+            for phase in (forecast["phases"]["pre_discussion"], forecast["phases"]["post_discussion"])] == [
+        (0.5, 0.5, None), (0.75, 0.25, None),
+    ]
+    assert "**Outcome** Pending" in pending["markdown_content"]
+    assert "## Saved forecast" in (tmp_path / "reports/report-test/full_report.md").read_text(encoding="utf-8")
+
+    (run_dir / OUTCOME_FILE).write_text(json.dumps({
+        "question": forecast["question"], "settlement_rule": forecast["settlement_rule"], "outcome": outcome,
+    }), encoding="utf-8")
+    # The report keeps the ballots from generation even after a run is archived.
+    (run_dir / BALLOT_FILE).unlink()
+    resolved = client.get(url, headers=headers).get_json()["data"]
+    assert resolved["forecast"]["resolution"] == {"status": "resolved", "outcome": outcome}
+    assert resolved["forecast"]["phases"]["pre_discussion"]["brier_score"] == 0.25
+    assert resolved["forecast"]["phases"]["post_discussion"]["brier_score"] == post_brier
+    assert "The board discussed the evening bus trips." in resolved["markdown_content"]
+    assert f"**Outcome** {label}" in resolved["markdown_content"]
+    assert f"| After discussion | 0.75 | 0.25 | {post_brier} |" in resolved["markdown_content"]
+    download = client.get(f"{url}/download", headers=headers)
+    assert download.status_code == 200
+    assert download.get_data(as_text=True) == resolved["markdown_content"]
+
+
+@pytest.mark.parametrize("override", [{"outcome": True}, {"outcome": 2}, {"question": "Another event"}, {"settlement_rule": "Other rule"}])
+def test_invalid_or_mismatched_outcomes_stay_unscored(matched_run, tmp_path, override):
+    forecast = load_forecast(matched_run / "stock")
+    path = tmp_path / OUTCOME_FILE
+    path.write_text(json.dumps({
+        "question": forecast["question"], "settlement_rule": forecast["settlement_rule"], "outcome": 1, **override,
+    }), encoding="utf-8")
+    scored = score_forecast(forecast, path)
+    assert scored["resolution"] == {"status": "invalid", "outcome": None}
+    assert all(row["brier_score"] is None for row in scored["phases"].values())
+
+
+def test_matched_report_only_scores_saved_runs_without_replaying_workers(matched_run, tmp_path):
+    output = tmp_path / "resolved"
+    shutil.copytree(matched_run, output)
+    forecast = load_forecast(output / "stock")
+    (output / OUTCOME_FILE).write_text(json.dumps({
+        "question": forecast["question"], "settlement_rule": forecast["settlement_rule"], "outcome": 1,
+    }), encoding="utf-8")
+    conditions = ("stock", "beta-zero")
+    saved_ballots = {name: (output / name / BALLOT_FILE).read_bytes() for name in conditions}
+    for name in conditions:
+        (output / name / "runner.log").write_text("Completed simulation\n", encoding="utf-8")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "run_matched_twitter.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--report-only", "--output-dir", str(output)],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    for name, original in saved_ballots.items():
+        assert (output / name / BALLOT_FILE).read_bytes() == original
+        assert (output / name / "runner.log").read_text(encoding="utf-8") == "Completed simulation\n"
+        forecast = report["conditions"][name]["forecast"]
+        assert forecast["resolution"] == {"status": "resolved", "outcome": 1}
+        assert forecast["pre_discussion"]["brier_score"] == 0.25
+        assert forecast["post_discussion"]["brier_score"] == 0.0625
 
 
 @pytest.mark.parametrize("condition", ["stock", "beta-zero"])

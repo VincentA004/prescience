@@ -2,11 +2,14 @@
 
 Offline: python scripts/run_matched_twitter.py --fixture --output-dir uploads/smoke
 Live: python scripts/run_matched_twitter.py --config /path/to/simulation_config.json --output-dir uploads/matched
+Rescore: python scripts/run_matched_twitter.py --report-only --output-dir uploads/matched
 
 The live config needs a Prescience readout block, an explicit activation_schedule
 (an array of actor ID arrays, one per round), and a sibling twitter_profiles.csv.
 The output directory must be new. Each condition has its own database and logs.
 An optional forecast object enables ballot measurement in every condition.
+After resolution, place forecast_outcome.json in the output directory with
+the saved question, settlement_rule, and an integer outcome (0 or 1).
 """
 
 import argparse
@@ -19,11 +22,19 @@ import sqlite3
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from types import SimpleNamespace
 
 
 def _write_json(path: Path, data) -> None:
-    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    with NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as handle:
+        temp_path = Path(handle.name)
+        try:
+            handle.write(json.dumps(data, indent=2, allow_nan=False) + "\n")
+            handle.close()
+            temp_path.replace(path)
+        finally:
+            temp_path.unlink(missing_ok=True)
 
 
 def _smoke_inputs() -> tuple[dict, str]:
@@ -195,10 +206,31 @@ async def _run_case(run_dir: Path, seed: int, fixture: bool) -> None:
         _write_json(run_dir / "activations.json", runner.activations)
 
 
-def _run_matched(output_dir: Path, config: dict, profiles: str, fixture: bool) -> bool:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 0) -> dict:
+    from app.prescience.forecast import ForecastConfig
+    from app.prescience.forecast_report import OUTCOME_FILE, score_forecast
     from app.prescience.twitter_audit import audit_run
 
+    run_dir = output_dir / name
+    try:
+        if exit_code:
+            raise RuntimeError(f"Runner exited {exit_code}; see {run_dir / 'runner.log'}")
+        counts = audit_run(run_dir, run_config)
+        if "forecast" in counts:
+            settings = ForecastConfig.from_simulation_config(run_config)
+            forecast = score_forecast({
+                "status": "completed", "question": settings.question,
+                "settlement_rule": settings.settlement_rule, "phases": counts["forecast"],
+            }, output_dir / OUTCOME_FILE)
+            counts["forecast"] = {**forecast["phases"], "resolution": forecast["resolution"]}
+        print(f"{name}: {counts['activations']} activations, {counts['observed_reposts']} observed native reposts")
+        return {"passed": True, **counts}
+    except (RuntimeError, ValueError, OSError, KeyError, sqlite3.Error) as error:
+        print(f"{name}: {error}", file=sys.stderr)
+        return {"passed": False, "error": str(error)}
+
+
+def _run_matched(output_dir: Path, config: dict, profiles: str, fixture: bool) -> bool:
     _validate_inputs(config, profiles)
     output_dir.mkdir(parents=True, exist_ok=False)
     shared = {key: value for key, value in config.items() if key != "prescience"}
@@ -226,16 +258,19 @@ def _run_matched(output_dir: Path, config: dict, profiles: str, fixture: bool) -
         env = {**os.environ, "OASIS_DB_PATH": str(run_dir / "twitter_simulation.db")}
         with (run_dir / "runner.log").open("w", encoding="utf-8") as log:
             result = subprocess.run(command, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
-        try:
-            if result.returncode != 0:
-                raise RuntimeError(f"Runner exited {result.returncode}; see {run_dir / 'runner.log'}")
-            counts = audit_run(run_dir, run_config)
-            report["conditions"][name] = {"passed": True, **counts}
-            print(f"{name}: {counts['activations']} activations, {counts['observed_reposts']} observed native reposts")
-        except (RuntimeError, ValueError, OSError, KeyError, sqlite3.Error) as error:
-            report["conditions"][name] = {"passed": False, "error": str(error)}
-            print(f"{name}: {error}", file=sys.stderr)
+        report["conditions"][name] = _audit_case(output_dir, name, run_config, result.returncode)
     _write_json(output_dir / "report.json", report)
+    return all(case["passed"] for case in report["conditions"].values())
+
+
+def _report_saved(output_dir: Path) -> bool:
+    path = output_dir / "report.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    for name, case in report["conditions"].items():
+        if case["passed"]:
+            config = output_dir / name / "simulation_config.json"
+            report["conditions"][name] = _audit_case(output_dir, name, json.loads(config.read_text(encoding="utf-8")))
+    _write_json(path, report)
     return all(case["passed"] for case in report["conditions"].values())
 
 
@@ -245,6 +280,7 @@ def main() -> int:
     input_mode = parser.add_mutually_exclusive_group()
     input_mode.add_argument("--fixture", action="store_true", help="Use an offline fixture with synthetic readouts")
     input_mode.add_argument("--config", type=Path, help="Run live with this config and its sibling Twitter profiles")
+    input_mode.add_argument("--report-only", action="store_true", help="Score an existing run using its outcome record")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--seed", type=int, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -252,13 +288,16 @@ def main() -> int:
     if args.worker:
         asyncio.run(_run_case(output_dir, args.seed, args.fixture))
         return 0
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    if args.report_only:
+        return 0 if _report_saved(output_dir) else 1
     if args.fixture:
         config, profiles = _smoke_inputs()
     elif args.config:
         config = json.loads(args.config.read_text(encoding="utf-8"))
         profiles = args.config.with_name("twitter_profiles.csv").read_text(encoding="utf-8")
     else:
-        parser.error("choose --fixture or --config")
+        parser.error("choose --fixture, --config, or --report-only")
     return 0 if _run_matched(output_dir, config, profiles, args.fixture) else 1
 
 

@@ -54,6 +54,7 @@
         <Step4Report
           :reportId="currentReportId"
           :simulationId="simulationId"
+          :forecast="forecast"
           :systemLogs="systemLogs"
           @add-log="addLog"
           @update-status="updateStatus"
@@ -89,6 +90,7 @@ const viewMode = ref('workbench')
 // Data State
 const currentReportId = ref(route.params.reportId)
 const simulationId = ref(null)
+const forecast = ref(null)
 const projectData = ref(null)
 const graphData = ref(null)
 const graphLoading = ref(false)
@@ -128,8 +130,19 @@ const addLog = (msg) => {
   }
 }
 
-const updateStatus = (status) => {
+const updateStatus = async (status) => {
   currentStatus.value = status
+  if (status !== 'completed') return
+
+  const id = currentReportId.value
+  try {
+    const res = await getReport(id)
+    if (currentReportId.value === id && res.success) {
+      forecast.value = res.data.forecast ?? null
+    }
+  } catch (err) {
+    addLog(t('log.loadException', { error: err.message }))
+  }
 }
 
 // --- Layout Methods ---
@@ -143,13 +156,16 @@ const toggleMaximize = (target) => {
 
 // --- Data Logic ---
 const loadReportData = async () => {
+  const id = currentReportId.value
   try {
-    addLog(t('log.loadReportData', { id: currentReportId.value }))
+    addLog(t('log.loadReportData', { id }))
 
     // 获取 report 信息以获取 simulation_id
-    const reportRes = await getReport(currentReportId.value)
+    const reportRes = await getReport(id)
+    if (currentReportId.value !== id) return
     if (reportRes.success && reportRes.data) {
       const reportData = reportRes.data
+      if (reportData.status === 'completed') forecast.value = reportData.forecast ?? null
       simulationId.value = reportData.simulation_id
 
       if (simulationId.value) {
@@ -207,6 +223,7 @@ const refreshGraph = () => {
 watch(() => route.params.reportId, (newId) => {
   if (newId && newId !== currentReportId.value) {
     currentReportId.value = newId
+    forecast.value = null
     loadReportData()
   }
 }, { immediate: true })

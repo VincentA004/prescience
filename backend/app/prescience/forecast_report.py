@@ -54,27 +54,38 @@ def load_forecast(run_dir: Path) -> dict | None:
         return {"status": "unavailable"}
 
 
-def score_forecast(forecast: dict, outcome_path: Path) -> dict:
-    """Add binary Brier scores on the 0–1 convention, using the saved Yes probabilities."""
-    if forecast["status"] != "completed":
-        return forecast
+def read_resolution(outcome_path: Path, *, question: str, settlement_rule: str) -> dict:
+    """Load a separate outcome record bound to the forecast's question and rule."""
     resolution = {"status": "pending", "outcome": None}
     try:
         record = json.loads(outcome_path.read_text(encoding="utf-8"))
         outcome = record["outcome"]
         if type(outcome) is not int or outcome not in (0, 1):
             raise ValueError("Outcome must be the integer 0 or 1")
-        if any(record[key] != forecast[key] for key in ("question", "settlement_rule")):
+        if (record["question"], record["settlement_rule"]) != (question, settlement_rule):
             raise ValueError("Outcome record refers to a different forecast question or settlement rule")
         resolution = {"status": "resolved", "outcome": outcome}
     except FileNotFoundError:
         pass
     except (OSError, ValueError, TypeError, KeyError, RecursionError):
         resolution["status"] = "invalid"
+    return resolution
 
+
+def binary_brier(probability_yes: float, outcome: int) -> float:
+    return (probability_yes - outcome) ** 2
+
+
+def score_forecast(forecast: dict, outcome_path: Path) -> dict:
+    """Add binary Brier scores on the 0–1 convention, using the saved Yes probabilities."""
+    if forecast["status"] != "completed":
+        return forecast
+    resolution = read_resolution(
+        outcome_path, question=forecast["question"], settlement_rule=forecast["settlement_rule"],
+    )
     outcome = resolution["outcome"]
     phases = {
-        phase: {**summary, "brier_score": None if outcome is None else (summary["probability_yes"] - outcome)**2}
+        phase: {**summary, "brier_score": None if outcome is None else binary_brier(summary["probability_yes"], outcome)}
         for phase, summary in forecast["phases"].items()
     }
     return {**forecast, "resolution": resolution, "phases": phases}

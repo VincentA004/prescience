@@ -1,0 +1,294 @@
+{
+  "sources": [
+    {
+      "source_id": "pce-sep",
+      "published_on": "2026-10-29",
+      "publisher": "BEA",
+      "title": "September 2026 personal income and outlays",
+      "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026",
+      "content": "September PCE prices rose 0.5% month over month. Core PCE rose 0.3% for a second month. Real spending was close to flat, while real disposable income fell 0.3%."
+    },
+    {
+      "source_id": "gdp-q3",
+      "published_on": "2026-10-29",
+      "publisher": "BEA",
+      "title": "Advance estimate of third-quarter GDP",
+      "url": "https://www.bea.gov/news/2026/gdp-advance-estimate-3rd-quarter-2026",
+      "content": "The advance estimate put Q3 real GDP growth at a 3.4% annualized rate versus 2.2% in Q2, with contributions from investment and consumer spending. Real final sales to private domestic purchasers grew 4.9%."
+    },
+    {
+      "source_id": "cpi-oct",
+      "published_on": "2026-11-10",
+      "publisher": "BLS",
+      "title": "October 2026 consumer price index",
+      "url": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+      "content": "Seasonally adjusted headline CPI rose 0.4% in October after a 0.6% rise in September. Shelter contributed more than 30% of the October increase, and both food and energy prices rose."
+    },
+    {
+      "source_id": "ppi-oct",
+      "published_on": "2026-11-13",
+      "publisher": "BLS",
+      "title": "October 2026 producer price index",
+      "url": "https://www.bls.gov/news.release/archives/ppi_11132026.htm",
+      "content": "In October final-demand goods prices rose 0.5% and services rose 0.2%. Final demand excluding food, energy and trade services rose 0.5%, a second month at that pace."
+    },
+    {
+      "source_id": "trade-oct",
+      "published_on": "2026-11-17",
+      "publisher": "BLS",
+      "title": "October 2026 import and export prices",
+      "url": "https://www.bls.gov/news.release/archives/ximpim_11172026.htm",
+      "content": "U.S. import prices rose 1.1% in October. Import prices measure prices at the border, an upstream source of pressure distinct from U.S. consumer and producer price indexes."
+    },
+    {
+      "source_id": "jobs-oct",
+      "published_on": "2026-11-06",
+      "publisher": "BLS",
+      "title": "October 2026 employment situation",
+      "url": "https://www.bls.gov/news.release/archives/empsit_11062026.htm",
+      "content": "Employers added 165,000 nonfarm payroll jobs in October. The household survey's unemployment rate was 4.1%. Professional and business services, health care, and transportation and warehousing gained jobs."
+    },
+    {
+      "source_id": "jolts-sep",
+      "published_on": "2026-11-03",
+      "publisher": "BLS",
+      "title": "September 2026 job openings and labor turnover",
+      "url": "https://www.bls.gov/news.release/archives/jolts_11032026.htm",
+      "content": "September JOLTS reported about 7.5 million openings, 5.4 million hires and 5.3 million separations. Quits increased to 3.4 million while layoffs and discharges remained near 1.6 million."
+    },
+    {
+      "source_id": "state-jobs-oct",
+      "published_on": "2026-11-20",
+      "publisher": "BLS",
+      "title": "October 2026 state employment and unemployment",
+      "url": "https://www.bls.gov/news.release/archives/laus_11202026.htm",
+      "content": "The October state release gives state-level labor force and payroll estimates. National unemployment was 4.1%. State figures use related surveys, so they are context for the national labor picture."
+    },
+    {
+      "source_id": "claims-nov19",
+      "published_on": "2026-11-19",
+      "publisher": "U.S. Department of Labor",
+      "title": "Weekly unemployment insurance claims released November 19",
+      "url": "https://www.dol.gov/index.php/newsroom/releases?agency=39&page=0&state=All&topic=All&year=all",
+      "content": "The November 19 release put advance seasonally adjusted initial claims at 203,000 for the week ending November 14. The prior week was revised to 202,000. The four-week average was 197,750."
+    },
+    {
+      "source_id": "retail-oct",
+      "published_on": "2026-11-17",
+      "publisher": "U.S. Census Bureau",
+      "title": "October 2026 advance monthly retail trade",
+      "url": "https://www.census.gov/retail/sales.html",
+      "content": "October retail and food-service sales were estimated at $748.2 billion, up 0.2% from September and 6.8% from a year earlier. These sales are in current dollars. The monthly change has a reported uncertainty of 0.4 percentage points."
+    },
+    {
+      "source_id": "housing-oct",
+      "published_on": "2026-11-18",
+      "publisher": "U.S. Census Bureau",
+      "title": "October 2026 new residential construction",
+      "url": "https://www.census.gov/construction/nrc/pdf/newresconst_202610.pdf",
+      "content": "The October new residential construction release showed 1.309 million privately owned housing starts at a seasonally adjusted annual rate. Starts are a count of units on an annualized basis, distinct from building permits and completions."
+    },
+    {
+      "source_id": "fed-oct",
+      "published_on": "2026-10-28",
+      "publisher": "Federal Reserve",
+      "title": "October 28 FOMC policy statement",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+      "content": "The FOMC kept the target range at 3.75%–4.00%, with two voters preferring a quarter-point increase. The statement described resilient spending and elevated inflation and said the committee would assess further evidence."
+    },
+    {
+      "source_id": "fed-minutes",
+      "published_on": "2026-11-18",
+      "publisher": "Federal Reserve",
+      "title": "Minutes of the October 27–28 FOMC meeting",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm",
+      "content": "The October meeting minutes document the decision to leave the range unchanged, with inflation still above the committee's objective and two dissents favoring an increase."
+    },
+    {
+      "source_id": "fed-projections",
+      "published_on": "2026-09-16",
+      "publisher": "Federal Reserve",
+      "title": "September 2026 FOMC economic projections",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm",
+      "content": "The September projections present individual policymakers' paths for growth, unemployment, inflation and the policy rate under their assumed appropriate policy. The year-end rate projections are conditional assessments."
+    },
+    {
+      "source_id": "fed-presser",
+      "published_on": "2026-10-28",
+      "publisher": "Federal Reserve",
+      "title": "October 28 press conference",
+      "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261028.pdf",
+      "content": "The October press conference discussed the committee's recent decision and the outlook. It also announced plans for a 2027 strategy-focused meeting with no expected policy vote, alongside regular rate-setting meetings."
+    },
+    {
+      "source_id": "boc-oct",
+      "published_on": "2026-10-28",
+      "publisher": "Bank of Canada",
+      "title": "October 28 policy rate decision",
+      "url": "https://www.bankofcanada.ca/2026/10/fad-press-release-2026-10-28/",
+      "content": "The Bank of Canada raised its overnight target by 25 basis points to 2.50%. It cited persistently elevated energy costs among the global pressures. The next rate announcement was scheduled for December 9."
+    },
+    {
+      "source_id": "boc-minutes",
+      "published_on": "2026-11-10",
+      "publisher": "Bank of Canada",
+      "title": "October Governing Council deliberations",
+      "url": "https://www.bankofcanada.ca/2026/11/summary-of-governing-council-deliberations-fixed-announcement-date-of-october-28-2026/",
+      "content": "Council saw trade friction with the U.S. as a drag on fourth-quarter growth. Members raised the target to reduce the chance that persistently expensive energy would spread to wider prices and wages."
+    },
+    {
+      "source_id": "ca-cpi",
+      "published_on": "2026-11-16",
+      "publisher": "Statistics Canada",
+      "title": "October 2026 Canadian consumer price index",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261116/dq261116a-eng.htm",
+      "content": "Canada's all-items CPI increased 3.1% over the year to October, the same as in September. Natural gas, gasoline, groceries and clothing contributed upward pressure, with slower rent growth partly offsetting it."
+    },
+    {
+      "source_id": "ca-jobs",
+      "published_on": "2026-11-06",
+      "publisher": "Statistics Canada",
+      "title": "October 2026 Canadian Labour Force Survey",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261106/dq261106a-eng.htm",
+      "content": "Canada's October survey showed a mixed regional picture. Employment fell by 24,000 in Alberta and rose by 12,000 in British Columbia. The unemployment rate among ages 15 to 24 rose to 13.7%."
+    },
+    {
+      "source_id": "boe-nov",
+      "published_on": "2026-11-05",
+      "publisher": "Bank of England",
+      "title": "November Monetary Policy Committee statement",
+      "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/november-2026",
+      "content": "The MPC increased Bank Rate by 25 basis points to 4.00% in an 8–1 vote. The dissenting member wanted a 50-basis-point increase. The committee cited stronger activity and pressure from global energy prices."
+    },
+    {
+      "source_id": "boe-outlook",
+      "published_on": "2026-11-05",
+      "publisher": "Bank of England",
+      "title": "November 2026 monetary policy report",
+      "url": "https://www.bankofengland.co.uk/monetary-policy-report/2026/november-2026",
+      "content": "The Bank's November projections weighed persistent energy price pressures against downside risks to UK output. Its market participant survey median pointed to 4.25% in February, after 4% in November."
+    },
+    {
+      "source_id": "boe-survey",
+      "published_on": "2026-11-06",
+      "publisher": "Bank of England",
+      "title": "November market participants survey",
+      "url": "https://www.bankofengland.co.uk/markets/market-intelligence/survey-results/2026/market-participants-survey-results-november-2026",
+      "content": "The Bank received 80 responses from market participants between October 21 and 23. The published survey shows expectations across future Bank Rate decisions. Respondents are market participants and their answers do not represent committee decisions."
+    },
+    {
+      "source_id": "uk-cpi",
+      "published_on": "2026-11-18",
+      "publisher": "ONS",
+      "title": "October 2026 UK consumer price inflation",
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2026",
+      "content": "October UK CPI inflation rose to 3.6% year on year, from 3.5% in September. The index rose 0.5% month to month. Transport, especially motor fuels, provided the largest upward contribution to the change in the annual rate."
+    },
+    {
+      "source_id": "boj-sep",
+      "published_on": "2026-11-06",
+      "publisher": "Bank of Japan",
+      "title": "Minutes of the September 17–18 policy meeting",
+      "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g260918.pdf",
+      "content": "The September Board adopted a guideline to keep the overnight call rate around 1.25%, on a 7–2 vote. The minutes record members' views and the applicable implementation dates."
+    },
+    {
+      "source_id": "boj-outlook",
+      "published_on": "2026-10-30",
+      "publisher": "Bank of Japan",
+      "title": "October economic activity and prices outlook",
+      "url": "https://www.boj.or.jp/en/mopo/outlook/highlight/ten202610.htm",
+      "content": "The October outlook anticipates continued moderate growth despite pressure from energy and raw material costs. It describes future rate increases as conditional on activity, prices and financial conditions."
+    },
+    {
+      "source_id": "boj-opinions",
+      "published_on": "2026-11-10",
+      "publisher": "Bank of Japan",
+      "title": "Opinions at the October 29–30 policy meeting",
+      "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
+      "content": "The October meeting opinions discuss growth support from AI demand and government measures as well as the drag from more expensive energy and raw materials. The document collects members' views."
+    },
+    {
+      "source_id": "boj-ueda",
+      "published_on": "2026-11-19",
+      "publisher": "Bank of Japan",
+      "title": "Governor Ueda's November 19 Diet statement",
+      "url": "https://www.boj.or.jp/en/mopo/diet/d_state/dst261119a.htm",
+      "content": "Governor Ueda told the Diet that rising commodity prices could slow the economy. He also pointed to government measures, supportive finance and AI-related demand as sources of support."
+    }
+  ],
+  "families": {
+    "us-pce": [
+      "pce-sep",
+      "cpi-oct",
+      "ppi-oct",
+      "retail-oct"
+    ],
+    "us-claims": [
+      "claims-nov19",
+      "jobs-oct",
+      "jolts-sep",
+      "state-jobs-oct"
+    ],
+    "us-jobs": [
+      "jobs-oct",
+      "claims-nov19",
+      "jolts-sep",
+      "state-jobs-oct"
+    ],
+    "us-cpi": [
+      "cpi-oct",
+      "ppi-oct",
+      "trade-oct",
+      "pce-sep"
+    ],
+    "us-ppi": [
+      "ppi-oct",
+      "trade-oct",
+      "cpi-oct",
+      "gdp-q3"
+    ],
+    "us-gdp": [
+      "gdp-q3",
+      "retail-oct",
+      "pce-sep",
+      "housing-oct"
+    ],
+    "us-retail": [
+      "retail-oct",
+      "pce-sep",
+      "cpi-oct",
+      "jobs-oct"
+    ],
+    "us-housing": [
+      "housing-oct",
+      "cpi-oct",
+      "fed-oct",
+      "gdp-q3"
+    ],
+    "fomc": [
+      "fed-oct",
+      "fed-minutes",
+      "fed-projections",
+      "fed-presser"
+    ],
+    "ca-bank": [
+      "boc-oct",
+      "boc-minutes",
+      "ca-cpi",
+      "ca-jobs"
+    ],
+    "uk-bank": [
+      "boe-nov",
+      "boe-outlook",
+      "boe-survey",
+      "uk-cpi"
+    ],
+    "jp-bank": [
+      "boj-sep",
+      "boj-outlook",
+      "boj-opinions",
+      "boj-ueda"
+    ]
+  }
+}

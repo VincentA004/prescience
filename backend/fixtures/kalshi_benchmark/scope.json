@@ -1,0 +1,57 @@
+{
+  "scope": "Scheduled releases by U.S. federal economic agencies and monetary policy decisions by central banks in the U.S., UK, Canada, Japan and euro area.",
+  "min_lead_hours": 24,
+  "groups": {
+    "fomc": [
+      "KXFEDDECISION"
+    ],
+    "us-jobs": [
+      "KXU3",
+      "KXUSNFP",
+      "KXPAYROLLS",
+      "KXJOBADDS"
+    ],
+    "us-claims": [
+      "KXJOBLESSCLAIMS"
+    ],
+    "us-cpi": [
+      "KXCPI",
+      "KXCPIYOY",
+      "KXCPICOREYOY",
+      "KXECONSTATCPICORE"
+    ],
+    "us-ppi": [
+      "KXUSPPI",
+      "KXUSPPIYOY"
+    ],
+    "us-gdp": [
+      "KXGDP"
+    ],
+    "us-pce": [
+      "KXPCEHEAD",
+      "KXPCECORE"
+    ],
+    "us-retail": [
+      "KXUSRETAIL",
+      "KXRETAIL"
+    ],
+    "us-housing": [
+      "KXHOUSINGSTART"
+    ],
+    "uk-bank": [
+      "KXCBDECISIONENGLAND"
+    ],
+    "ca-bank": [
+      "KXCBDECISIONCANADA"
+    ],
+    "jp-bank": [
+      "KXCBDECISIONJAPAN"
+    ],
+    "eu-bank": [
+      "KXECB",
+      "KXCBDECISIONEURO",
+      "KXCBDECISIONECB"
+    ]
+  },
+  "horizon_days": 150
+}

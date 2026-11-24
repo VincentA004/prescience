@@ -1,0 +1,416 @@
+{
+  "sources": [
+    {
+      "source_id": "jobs-aug",
+      "published_on": "2026-09-04",
+      "publisher": "BLS",
+      "title": "August 2026 employment situation",
+      "url": "https://www.bls.gov/news.release/archives/empsit_09042026.htm",
+      "content": "Nonfarm payrolls increased by 162,000 in August. The unemployment rate was 4.1% and little changed. Food services and local government education added jobs while information employment fell."
+    },
+    {
+      "source_id": "jobs-sep",
+      "published_on": "2026-10-02",
+      "publisher": "BLS",
+      "title": "September 2026 employment situation",
+      "url": "https://www.bls.gov/news.release/archives/empsit_10022026.htm",
+      "content": "September payrolls rose by 29,000 and unemployment was 4.2%. Unemployment had been between 4.1% and 4.3% since March. Across major industries, September employment saw little change."
+    },
+    {
+      "source_id": "jolts-aug",
+      "published_on": "2026-09-29",
+      "publisher": "BLS",
+      "title": "August 2026 job openings and labor turnover",
+      "url": "https://www.bls.gov/news.release/archives/jolts_09292026.htm",
+      "content": "There were approximately 7.1 million openings and 5.2 million hires in August. Layoffs and discharges were around 1.6 million, close to the previous reading."
+    },
+    {
+      "source_id": "state-jobs-sep",
+      "published_on": "2026-10-20",
+      "publisher": "BLS",
+      "title": "September 2026 state employment and unemployment",
+      "url": "https://www.bls.gov/news.release/archives/laus_10202026.htm",
+      "content": "The release reports September unemployment and payroll figures by state. The national unemployment rate was 4.2%. State labor data give geographic context for the aggregate measures."
+    },
+    {
+      "source_id": "claims-oct22",
+      "published_on": "2026-10-22",
+      "publisher": "U.S. Department of Labor",
+      "title": "October 22 weekly unemployment insurance claims",
+      "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261613.pdf",
+      "content": "The advance count for the week ending October 17 was 194,000, seasonally adjusted. The prior week was revised to 200,000. The four-week average declined to 197,750."
+    },
+    {
+      "source_id": "claims-nov05",
+      "published_on": "2026-11-05",
+      "publisher": "U.S. Department of Labor",
+      "title": "November 5 weekly unemployment insurance claims",
+      "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261680.pdf",
+      "content": "The advance count for the week ending October 31 was 189,000, seasonally adjusted. The prior week's figure was revised to 195,000. The four-week average fell to 194,750."
+    },
+    {
+      "source_id": "claims-nov12",
+      "published_on": "2026-11-12",
+      "publisher": "U.S. Department of Labor",
+      "title": "November 12 weekly unemployment insurance claims",
+      "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261694.pdf",
+      "content": "The advance count for the week ending November 7 was 200,000, up from a revised 191,000 the prior week. The four-week average remained 195,250."
+    },
+    {
+      "source_id": "cpi-aug",
+      "published_on": "2026-09-11",
+      "publisher": "BLS",
+      "title": "August 2026 consumer price index",
+      "url": "https://www.bls.gov/news.release/archives/cpi_09112026.htm",
+      "content": "Headline CPI rose 0.4% in August after 0.1% in July. Gasoline and shelter prices contributed to the monthly increase. CPI excluding food and energy rose 0.3%."
+    },
+    {
+      "source_id": "cpi-sep",
+      "published_on": "2026-10-14",
+      "publisher": "BLS",
+      "title": "September 2026 consumer price index",
+      "url": "https://www.bls.gov/news.release/archives/cpi_10142026.htm",
+      "content": "Headline CPI increased 0.6% in September. A 9.1% gasoline rise accounted for over half of the increase. CPI excluding food and energy rose 0.3% month to month and 2.6% year to year."
+    },
+    {
+      "source_id": "ppi-sep",
+      "published_on": "2026-10-15",
+      "publisher": "BLS",
+      "title": "September 2026 producer price index",
+      "url": "https://www.bls.gov/news.release/archives/ppi_10152026.htm",
+      "content": "Final-demand producer prices climbed a seasonally adjusted 1.3% in September and 6.3% from a year earlier. Goods prices increased 2.6% and services prices increased 0.8% during the month."
+    },
+    {
+      "source_id": "trade-sep",
+      "published_on": "2026-10-16",
+      "publisher": "BLS",
+      "title": "September 2026 import and export prices",
+      "url": "https://www.bls.gov/news.release/archives/ximpim_10162026.htm",
+      "content": "Import prices increased 1.1% in September, following a 0.5% increase in August. Import fuel prices rose 4.8% during September, and export prices rose 2.2%."
+    },
+    {
+      "source_id": "pce-aug",
+      "published_on": "2026-09-30",
+      "publisher": "BEA",
+      "title": "August 2026 personal income and outlays",
+      "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-august-2026",
+      "content": "In the September 30 release vintage, August PCE price inflation was 0.3% month to month and core PCE was 0.2%. Real consumer spending increased 0.6%, while real disposable income was flat."
+    },
+    {
+      "source_id": "gdp-q2",
+      "published_on": "2026-09-30",
+      "publisher": "BEA",
+      "title": "Third estimate of second-quarter GDP",
+      "url": "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-2nd",
+      "content": "BEA revised second-quarter real GDP growth to 2.2% annualized, up 0.7 percentage point from the prior estimate. It attributed the revision mainly to investment, consumer spending and government spending."
+    },
+    {
+      "source_id": "retail-sep",
+      "published_on": "2026-10-15",
+      "publisher": "U.S. Census Bureau",
+      "title": "September 2026 advance monthly retail trade",
+      "url": "https://www.census.gov/retail/sales.html?release=20261015",
+      "content": "In the October 15 release, September retail and food-service sales were estimated at $745.0 billion, up 0.8% from August and 6.3% from a year earlier. The estimate was not adjusted for price changes."
+    },
+    {
+      "source_id": "fed-sep",
+      "published_on": "2026-09-16",
+      "publisher": "Federal Reserve",
+      "title": "September 16 FOMC policy statement",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+      "content": "The FOMC raised the federal funds target range by 25 basis points to 3.75%–4.00%. Its statement described solid economic activity and inflation above its objective."
+    },
+    {
+      "source_id": "fed-minutes-sep",
+      "published_on": "2026-10-07",
+      "publisher": "Federal Reserve",
+      "title": "Minutes of the September FOMC meeting",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260916.htm",
+      "content": "The September meeting minutes describe persistent inflation alongside resilient activity. Policy discussion weighed higher energy costs and a solid economy. The earlier quarter-point increase received unanimous support."
+    },
+    {
+      "source_id": "boc-sep",
+      "published_on": "2026-09-02",
+      "publisher": "Bank of Canada",
+      "title": "September 2 policy rate decision",
+      "url": "https://www.bankofcanada.ca/2026/09/fad-press-release-2026-09-02/",
+      "content": "The Bank maintained its overnight target at 2.25%. The statement said the Governing Council would watch the durability of the rebound and the inflation outlook. It scheduled the next rate decision for October 28."
+    },
+    {
+      "source_id": "boc-jul",
+      "published_on": "2026-07-15",
+      "publisher": "Bank of Canada",
+      "title": "July 2026 monetary policy report",
+      "url": "https://www.bankofcanada.ca/publications/mpr/mpr-2026-07-15/",
+      "content": "The July report presents the Bank's baseline Canadian growth and inflation projections and assesses how global energy prices and trade uncertainty affect the outlook."
+    },
+    {
+      "source_id": "ca-cpi-sep",
+      "published_on": "2026-10-19",
+      "publisher": "Statistics Canada",
+      "title": "September 2026 Canadian CPI",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261019/dq261019a-eng.htm",
+      "content": "Annual CPI increased from 3.0% in August to 3.1% in September. Gasoline prices were a major driver. CPI excluding gasoline rose 2.2% year on year, down from 2.4%."
+    },
+    {
+      "source_id": "ca-jobs-sep",
+      "published_on": "2026-10-09",
+      "publisher": "Statistics Canada",
+      "title": "September 2026 labour force survey",
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261009/dq261009a-eng.htm",
+      "content": "The September Labour Force Survey measures conditions in the September 13–19 reference week and reports employment and unemployment across provinces. Statistics Canada scheduled the next national labor report for November 6."
+    },
+    {
+      "source_id": "boe-sep",
+      "published_on": "2026-09-17",
+      "publisher": "Bank of England",
+      "title": "September Monetary Policy Committee statement",
+      "url": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/september-2026",
+      "content": "The MPC held Bank Rate at 3.75% by a 6–3 vote. The remaining members favored a quarter-point increase. The committee saw upside risks to inflation from higher energy prices."
+    },
+    {
+      "source_id": "boe-jul",
+      "published_on": "2026-07-30",
+      "publisher": "Bank of England",
+      "title": "July 2026 monetary policy report",
+      "url": "https://www.bankofengland.co.uk/monetary-policy-report/2026/july-2026",
+      "content": "The July report analyzed household price pressure from the energy shock and the effect of higher borrowing costs on demand. The July vote held Bank Rate at 3.75%."
+    },
+    {
+      "source_id": "uk-cpi-sep",
+      "published_on": "2026-10-21",
+      "publisher": "ONS",
+      "title": "September 2026 UK consumer price inflation",
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026",
+      "content": "UK CPI increased 3.5% year over year in September, compared with 3.1% in August. The release also provides the goods, services and housing contributions to the inflation rate."
+    },
+    {
+      "source_id": "uk-cpi-aug",
+      "published_on": "2026-09-16",
+      "publisher": "ONS",
+      "title": "August 2026 UK consumer price inflation",
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2026",
+      "content": "August headline CPI inflation was 3.1% year over year. The release separates price movements in consumer goods from services and distinguishes CPI from the owner-occupier measure."
+    },
+    {
+      "source_id": "boj-rate-sep",
+      "published_on": "2026-09-18",
+      "publisher": "Bank of Japan",
+      "title": "September 18 statement on monetary policy",
+      "url": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf",
+      "content": "The Policy Board set a guideline for the overnight call rate around 1.25%. The statement discussed underlying inflation moving toward its 2% target and the prospect of adjusting accommodation as conditions evolve."
+    },
+    {
+      "source_id": "boj-opinions-sep",
+      "published_on": "2026-10-01",
+      "publisher": "Bank of Japan",
+      "title": "September 17–18 policy meeting opinions",
+      "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260918.pdf",
+      "content": "September views described weak private consumption and rising prices alongside interest rates that were still accommodative. Several comments focused on the upside inflation risk and the rationale for a rate increase."
+    },
+    {
+      "source_id": "boj-jul",
+      "published_on": "2026-07-31",
+      "publisher": "Bank of Japan",
+      "title": "July outlook for economic activity and prices",
+      "url": "https://www.boj.or.jp/en/mopo/outlook/gor2607b.pdf",
+      "content": "The July outlook discussed domestic growth and prices under alternative paths for energy and external demand. It described monetary accommodation as conditional on growth and inflation."
+    },
+    {
+      "source_id": "boj-himino",
+      "published_on": "2026-08-27",
+      "publisher": "Bank of Japan",
+      "title": "Deputy Governor Himino on Japan's economy and policy",
+      "url": "https://www.boj.or.jp/en/about/press/koen_2026/ko260827a.htm",
+      "content": "Himino discussed the risk of rising input costs and inflation, the yen, and the need to reassess Japan's economic and financial conditions at coming policy meetings."
+    },
+    {
+      "source_id": "pce-sep",
+      "published_on": "2026-10-29",
+      "publisher": "BEA",
+      "title": "September 2026 personal income and outlays",
+      "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026",
+      "content": "September PCE prices rose 0.5% month over month. Core PCE rose 0.3% for a second month. Real spending was close to flat, while real disposable income fell 0.3%."
+    },
+    {
+      "source_id": "gdp-q3",
+      "published_on": "2026-10-29",
+      "publisher": "BEA",
+      "title": "Advance estimate of third-quarter GDP",
+      "url": "https://www.bea.gov/news/2026/gdp-advance-estimate-3rd-quarter-2026",
+      "content": "The advance estimate put Q3 real GDP growth at a 3.4% annualized rate versus 2.2% in Q2, with contributions from investment and consumer spending. Real final sales to private domestic purchasers grew 4.9%."
+    },
+    {
+      "source_id": "cpi-oct",
+      "published_on": "2026-11-10",
+      "publisher": "BLS",
+      "title": "October 2026 consumer price index",
+      "url": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+      "content": "Seasonally adjusted headline CPI rose 0.4% in October after a 0.6% rise in September. Shelter contributed more than 30% of the October increase, and both food and energy prices rose."
+    },
+    {
+      "source_id": "jobs-oct",
+      "published_on": "2026-11-06",
+      "publisher": "BLS",
+      "title": "October 2026 employment situation",
+      "url": "https://www.bls.gov/news.release/archives/empsit_11062026.htm",
+      "content": "Employers added 165,000 nonfarm payroll jobs in October. The household survey's unemployment rate was 4.1%. Professional and business services, health care, and transportation and warehousing gained jobs."
+    },
+    {
+      "source_id": "jolts-sep",
+      "published_on": "2026-11-03",
+      "publisher": "BLS",
+      "title": "September 2026 job openings and labor turnover",
+      "url": "https://www.bls.gov/news.release/archives/jolts_11032026.htm",
+      "content": "September JOLTS reported about 7.5 million openings, 5.4 million hires and 5.3 million separations. Quits increased to 3.4 million while layoffs and discharges remained near 1.6 million."
+    },
+    {
+      "source_id": "state-jobs-oct",
+      "published_on": "2026-11-20",
+      "publisher": "BLS",
+      "title": "October 2026 state employment and unemployment",
+      "url": "https://www.bls.gov/news.release/archives/laus_11202026.htm",
+      "content": "The October state release gives state-level labor force and payroll estimates. National unemployment was 4.1%. State figures use related surveys, so they are context for the national labor picture."
+    },
+    {
+      "source_id": "fed-oct",
+      "published_on": "2026-10-28",
+      "publisher": "Federal Reserve",
+      "title": "October 28 FOMC policy statement",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+      "content": "The FOMC kept the target range at 3.75%–4.00%, with two voters preferring a quarter-point increase. The statement described resilient spending and elevated inflation and said the committee would assess further evidence."
+    },
+    {
+      "source_id": "fed-projections",
+      "published_on": "2026-09-16",
+      "publisher": "Federal Reserve",
+      "title": "September 2026 FOMC economic projections",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20260916.htm",
+      "content": "The September projections present individual policymakers' paths for growth, unemployment, inflation and the policy rate under their assumed appropriate policy. The year-end rate projections are conditional assessments."
+    },
+    {
+      "source_id": "claims-oct15",
+      "published_on": "2026-10-15",
+      "publisher": "U.S. Department of Labor",
+      "title": "Weekly unemployment insurance claims for the 2026-10-15 release",
+      "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261599.pdf",
+      "content": "The advance seasonally adjusted count for the week ending October 10 was 199,000. The prior week was revised to 198,000, and the four-week average moved up slightly to 198,500."
+    },
+    {
+      "source_id": "claims-oct29",
+      "published_on": "2026-10-29",
+      "publisher": "U.S. Department of Labor",
+      "title": "Weekly unemployment insurance claims for the 2026-10-29 release",
+      "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261624.pdf",
+      "content": "The advance seasonally adjusted count for the week ending October 24 was 194,000. The previous week was revised up to 195,000, and the four-week average fell to 196,750."
+    }
+  ],
+  "families": {
+    "fomc": [
+      "fed-sep",
+      "fed-minutes-sep",
+      "fed-projections",
+      "cpi-sep",
+      "jobs-sep"
+    ],
+    "us-jobs": [
+      "jobs-aug",
+      "jobs-sep",
+      "jolts-aug",
+      "jolts-sep",
+      "state-jobs-sep",
+      "pce-aug",
+      "fed-sep",
+      "claims-oct22",
+      "claims-nov05"
+    ],
+    "us-claims": [
+      "jobs-aug",
+      "jobs-sep",
+      "jobs-oct",
+      "jolts-aug",
+      "jolts-sep",
+      "state-jobs-sep",
+      "state-jobs-oct",
+      "pce-aug",
+      "claims-oct22",
+      "claims-nov05",
+      "claims-nov12",
+      "claims-oct15",
+      "claims-oct29"
+    ],
+    "us-cpi": [
+      "cpi-aug",
+      "cpi-sep",
+      "pce-aug",
+      "pce-sep",
+      "jobs-sep",
+      "fed-sep",
+      "ppi-sep",
+      "trade-sep"
+    ],
+    "us-ppi": [
+      "ppi-sep",
+      "trade-sep",
+      "cpi-sep",
+      "cpi-oct",
+      "pce-sep",
+      "pce-aug",
+      "cpi-aug",
+      "jobs-sep"
+    ],
+    "us-pce": [
+      "pce-aug",
+      "cpi-sep",
+      "ppi-sep",
+      "retail-sep",
+      "trade-sep",
+      "cpi-aug"
+    ],
+    "us-gdp": [
+      "gdp-q2",
+      "pce-aug",
+      "retail-sep",
+      "jobs-sep",
+      "trade-sep"
+    ],
+    "us-retail": [
+      "retail-sep",
+      "pce-aug",
+      "pce-sep",
+      "cpi-aug",
+      "cpi-sep",
+      "cpi-oct",
+      "jobs-sep",
+      "jobs-oct"
+    ],
+    "us-housing": [
+      "cpi-aug",
+      "cpi-sep",
+      "cpi-oct",
+      "fed-sep",
+      "fed-oct",
+      "gdp-q2",
+      "gdp-q3",
+      "retail-sep"
+    ],
+    "ca-bank": [
+      "boc-sep",
+      "boc-jul",
+      "ca-cpi-sep",
+      "ca-jobs-sep"
+    ],
+    "uk-bank": [
+      "boe-sep",
+      "boe-jul",
+      "uk-cpi-sep",
+      "uk-cpi-aug"
+    ],
+    "jp-bank": [
+      "boj-rate-sep",
+      "boj-opinions-sep",
+      "boj-jul",
+      "boj-himino"
+    ]
+  }
+}

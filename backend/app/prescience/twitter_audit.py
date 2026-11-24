@@ -124,6 +124,9 @@ def audit_run(run_dir: Path, config: dict, *, include_replay: bool = False) -> d
 
     expected_initial = [(post.get("poster_agent_id", 0), post.get("content", "")) for post in initial_posts]
     _require(sorted(actual_initial) == sorted(expected_initial), "OASIS initial posts differ from matched inputs")
+    if any(key in config for key in ("prospective_benchmark", "retrospective_benchmark")):
+        missing = sorted(scheduled.keys() - feeds.keys())
+        _require(not missing, f"Missing benchmark feed receipts for (step, actor) {missing}")
     _require(repost_post_ids == {post_id for post_id, (_, parent, quote) in posts.items()
                                 if parent is not None and quote is None},
              "OASIS contains a native repost missing from the execution trace")

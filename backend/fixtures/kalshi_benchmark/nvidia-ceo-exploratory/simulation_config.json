@@ -1,0 +1,112 @@
+{
+  "simulation_id": "KXNVDACEO-29JAN-JENS",
+  "retrospective_benchmark": {
+    "forecast_deadline_at": "2026-11-23T05:00:00Z",
+    "model": "nvidia/nemotron-3.5-lightning-20260807:free",
+    "source_sha256": {
+      "trump-tim-cook": "b2c7d7d749a048bb27f02edc9d4ee465073a8605796077ac4637c1e1068dbe26",
+      "nvda-chair-earnings": "9d0c831650d9932813ed078ac04184f94d22a734679da8c6e80426e3805d28f7",
+      "huang-return-statement": "585d32eb70f3d0be359a3c52364233bedbfc9c22d29d65919cc751531abb0160",
+      "trump-rehire-huang": "56f290a106c13ef6654fa9a97e28fe297325d494da86aae4a6494974d228b995"
+    }
+  },
+  "activation_schedule": [
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    [
+      1,
+      2,
+      3,
+      4,
+      5,
+      0
+    ]
+  ],
+  "forecast": {
+    "question": "Who will be the next CEO of NVIDIA? (Yes selection: Jensen Huang)",
+    "settlement_rule": "If Jensen Huang is appointed, elected, named, designated, or succeeded to the position as CEO for NVIDIA before Jan 1, 2029, then the market resolves to Yes.\n\nAn official announcement by NVIDIA is sufficient to resolve the market. The person need not begin the CEO position. Interim or acting appointments do not qualify. The full NEWROLE rules govern resolution.",
+    "seed": 1904
+  },
+  "event_config": {
+    "initial_posts": [
+      {
+        "poster_agent_id": 0,
+        "source_id": "trump-tim-cook",
+        "content": "Donald Trump on Truth Social • 2026-11-12 • Trump suggests Tim Cook as Nvidia's next CEO\nAfter Jensen Huang resigned, Trump praised Huang's time at NVIDIA and publicly proposed Apple CEO Tim Cook as the person to take over."
+      },
+      {
+        "poster_agent_id": 1,
+        "source_id": "nvda-chair-earnings",
+        "content": "NVIDIA earnings call • 2026-11-17 • Board chair addresses the CEO search on the earnings call\nNVIDIA board chair Harvey Jones said the board unanimously accepted Huang's resignation, appointed CFO Colette Kress as interim CEO and did not intend to reinstate Huang. Jones said the board retained Heidrick & Struggles to lead its search for a permanent chief executive."
+      },
+      {
+        "poster_agent_id": 2,
+        "source_id": "huang-return-statement",
+        "content": "Reuters reporting Huang's public statement • 2026-11-17 • Huang says he is willing to return if the board asks\nHuang thanked people who urged him to return and said he would be willing to come back as CEO if the board decided it was in NVIDIA's best interests. Supporters were publicly campaigning for the board to reconsider."
+      },
+      {
+        "poster_agent_id": 3,
+        "source_id": "trump-rehire-huang",
+        "content": "Donald Trump on Truth Social • 2026-11-22 • Trump calls for Nvidia to rehire Jensen Huang\nIn a Sunday evening post, Trump urged NVIDIA's board to rehire Jensen Huang. He said that bringing Huang back would be good for both NVIDIA and the United States."
+      }
+    ]
+  },
+  "prescience": {
+    "seed": 1904,
+    "beta": 0.0,
+    "noise_scale": 0.0,
+    "baseline": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "source_readouts": {
+      "trump-tim-cook": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "nvda-chair-earnings": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "huang-return-statement": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "trump-rehire-huang": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

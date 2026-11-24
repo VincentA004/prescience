@@ -1,6 +1,26 @@
 """Quote feed compatibility for the pinned camel-oasis 0.2.5."""
 
 from copy import copy
+from pathlib import Path
+
+
+def use_recommender_snapshot(snapshot: Path) -> None:
+    """Keep the stock OASIS recommender and load its exact model files."""
+    from oasis.social_platform import recsys
+    from transformers import AutoModel, AutoTokenizer
+
+    def load_tokenizer():
+        if recsys.twhin_tokenizer is None:
+            recsys.twhin_tokenizer = AutoTokenizer.from_pretrained(str(snapshot), local_files_only=True)
+        return recsys.twhin_tokenizer
+
+    def load_model(device):
+        if recsys.twhin_model is None:
+            recsys.twhin_model = AutoModel.from_pretrained(str(snapshot), local_files_only=True).to(device)
+        return recsys.twhin_model
+
+    recsys.get_twhin_tokenizer = load_tokenizer
+    recsys.get_twhin_model = load_model
 
 
 def fix_quote_feed_renderer(platform) -> None:

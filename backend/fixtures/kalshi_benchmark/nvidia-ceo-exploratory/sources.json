@@ -1,0 +1,45 @@
+{
+  "purpose": "Exploratory historical case, separate from the frozen economic and central-bank cohorts.",
+  "event_id": "KXNVDACEO-29JAN-JENS",
+  "market_url": "https://kalshi.com/markets/kxnvdaceo/next-nvidia-ceo/kxnvdaceo-29jan",
+  "source_cutoff_at": "2026-11-23T05:00:00Z",
+  "sources": [
+    {
+      "source_id": "trump-tim-cook",
+      "title": "Trump suggests Tim Cook as Nvidia's next CEO",
+      "publisher": "Donald Trump on Truth Social",
+      "url": "https://www.trumpstruth.org/statuses/43560",
+      "published_on": "2026-11-12",
+      "sha256": "b2c7d7d749a048bb27f02edc9d4ee465073a8605796077ac4637c1e1068dbe26",
+      "original_url": "https://truthsocial.com/@realDonaldTrump/117604177898784579",
+      "published_at": "2026-11-12T10:29:00-05:00"
+    },
+    {
+      "source_id": "nvda-chair-earnings",
+      "title": "Board chair addresses the CEO search on the earnings call",
+      "publisher": "NVIDIA earnings call",
+      "url": "https://s201.q4cdn.com/141608511/files/content_files/NVDA-3Q27-Earnings-Transcript.pdf",
+      "published_on": "2026-11-17",
+      "sha256": "9d0c831650d9932813ed078ac04184f94d22a734679da8c6e80426e3805d28f7"
+    },
+    {
+      "source_id": "huang-return-statement",
+      "title": "Huang says he is willing to return if the board asks",
+      "publisher": "Reuters reporting Huang's public statement",
+      "url": "https://www.fidelity.com/news/article/default/202611171928RTRSNEWSCOMBINED_KCN3WS2SI-OUSTP_1",
+      "published_on": "2026-11-17",
+      "sha256": "585d32eb70f3d0be359a3c52364233bedbfc9c22d29d65919cc751531abb0160",
+      "original_url": "https://x.com/JensenHuang/status/2122726005219737649"
+    },
+    {
+      "source_id": "trump-rehire-huang",
+      "title": "Trump calls for Nvidia to rehire Jensen Huang",
+      "publisher": "Donald Trump on Truth Social",
+      "url": "https://www.trumpstruth.org/statuses/43709",
+      "published_on": "2026-11-22",
+      "sha256": "56f290a106c13ef6654fa9a97e28fe297325d494da86aae4a6494974d228b995",
+      "original_url": "https://truthsocial.com/@realDonaldTrump/117663497310955803",
+      "published_at": "2026-11-22T21:54:00-05:00"
+    }
+  ]
+}

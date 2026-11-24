@@ -195,6 +195,59 @@ The evaluator saves `paired-evaluation.json` with both map differences for every
 
 The [held-out narrated clip set](backend/fixtures/clip_readout_validation/held-out.json) used three fresh pairs per emotion. The full variant had 13 of 18 target signs and 10 of 18 neutral signs in the expected direction, with a negative mean target difference for anger. The audio-and-language variant had 12 of 18 target signs and 11 of 18 neutral signs, with a negative mean for fear. Both variants fell short of the gate for nonzero-β forecasting.
 
+**Prospective Kalshi benchmark**
+
+The November 23, 2026 [market snapshot](backend/fixtures/kalshi_benchmark/market-capture-2026-11-23.json.gz) and [dated evidence](backend/fixtures/kalshi_benchmark/evidence-2026-11-23.json) reproduce four development events and 12 held-out events. The scope covers scheduled U.S. economic releases and central-bank decisions. Selection orders unresolved binary markets by close time and ticker and assigns at most one contract to each release or meeting. Evidence appears as four frozen, hashed source posts per event. The benchmark uses a dated free Nemotron endpoint and the cached stock recommendation model at a fixed revision.
+
+```bash
+uv run python scripts/enroll_kalshi.py \
+  --capture fixtures/kalshi_benchmark/market-capture-2026-11-23.json.gz \
+  --evidence fixtures/kalshi_benchmark/evidence-2026-11-23.json --output /path/to/benchmark
+```
+
+The command produces both event manifests, a selection ledger and three prepared configurations per event. `scripts/capture_kalshi.py` can collect a new snapshot using `fixtures/kalshi_benchmark/scope.json`. Run the stock and β=0 development comparison from the same prepared configuration. In a fresh environment, first cache the recommender with `hf download Twitter/twhin-bert-base --revision 82ac392ce81f94560c391311ee2ddd024c5ac1fc`.
+
+```bash
+export OPENROUTER_MODEL=nvidia/nemotron-3.5-lightning-20260807:free
+uv run python scripts/run_matched_twitter.py --conditions stock beta-zero \
+  --config /path/to/benchmark/inputs/KXPCECORE-26OCT-T0.0/repeat-1/simulation_config.json \
+  --output-dir /path/to/benchmark/runs/KXPCECORE-26OCT-T0.0/repeat-1
+```
+
+Live runs verify the four post hashes, model ID, forecast deadline, and an OASIS feed receipt for each activation. The prepared β=0 runs use neutral readouts. Evaluation of the nonzero-β condition requires a validated neural readout. After close, `scripts/record_kalshi_outcomes.py --manifest /path/to/benchmark/development.json --outcomes-dir /path/to/benchmark/outcomes` records finalized Yes/No settlements for the event evaluator.
+
+**Retrospective Kalshi benchmark**
+
+The [settled market snapshot](backend/fixtures/kalshi_benchmark/retrospective-market-capture-2026-11-23.json.gz) covers releases and decisions that closed from October 1 through November 22, 2026. Use it with the [historical evidence](backend/fixtures/kalshi_benchmark/retrospective-evidence-2026-11-23.json) and `enroll_kalshi.py` to generate a retrospective benchmark directory. Enrollment takes the highest-volume eligible contract per release, selects 16 by contract volume, and assigns the earliest four of those to development. Each event uses its four latest verified documents published before the closing date.
+
+The runner verifies the evidence hashes and dates the retrospective ballot prompt at the archived close. Record finalized Yes/No labels with `record_kalshi_outcomes.py` in the matching benchmark's `outcomes` directory. The event evaluator checks that each saved run belongs to the same benchmark design. Historical scores measure performance with reconstructed evidence and carry hindsight risk.
+
+**Event-level forecast evaluation**
+
+List each event once in an evaluation manifest. Give each event three distinct matched-run directories, relative to the manifest. Use `null` for a replicate that has yet to run. Each directory contains the matched runner's `report.json` and the saved ballots for each condition.
+
+```json
+{
+  "conditions": ["stock", "beta-zero", "prescience"],
+  "events": [{
+    "event_id": "sample-event",
+    "question": "Will the board approve the pilot?",
+    "settlement_rule": "Yes if the recorded vote approves the pilot.",
+    "matched_runs": ["sample/run-1", "sample/run-2", null]
+  }]
+}
+```
+
+Store resolutions in a separate directory. For a resolved event, `sample-event.json` contains the same `question` and `settlement_rule`, plus `"outcome": 1` for Yes or `"outcome": 0` for No. An absent record stays pending.
+
+```bash
+cd backend
+uv run python scripts/evaluate_events.py --manifest /path/to/events.json \
+  --outcomes-dir /path/to/outcomes --output /path/to/evaluation.json
+```
+
+The evaluator saves JSON and prints the Markdown comparison. It averages the six actor ballots per phase for each run, then averages three audited run forecasts before computing event Brier scores. Accuracy uses a Yes threshold of 0.5. Full-set bounds include every enrolled event, including pending events.
+
 **Offline controller replay and β sweep**
 
 From the backend directory, pass the saved controlled condition directories and choose a new report path.

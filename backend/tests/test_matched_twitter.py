@@ -266,3 +266,13 @@ def test_platform_audit_rejects_duplicate_native_repost(matched_run, tmp_path):
 
     with pytest.raises(ValueError, match="Duplicate native repost"):
         audit_run(run_dir, _config(run_dir))
+
+
+def test_prospective_audit_rejects_missing_feed_receipts(matched_run, tmp_path):
+    run_dir = tmp_path / "missing-feed"
+    shutil.copytree(matched_run / "stock", run_dir)
+    with sqlite3.connect(run_dir / "twitter_simulation.db") as db:
+        db.execute("DELETE FROM trace WHERE action = 'refresh' AND user_id = 2 AND created_at = 2")
+    config = {**_config(run_dir), "prospective_benchmark": {}}
+    with pytest.raises(ValueError, match="Missing benchmark feed receipts"):
+        audit_run(run_dir, config)

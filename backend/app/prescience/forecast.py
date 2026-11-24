@@ -13,6 +13,7 @@ from statistics import fmean
 from typing import Any
 
 from ..utils.openai_chat_compat import extract_chat_completion_text
+from .kalshi_benchmark import utc_time
 
 BALLOT_FILE = "forecast_ballots.json"
 BALLOT_PHASES = ("pre_discussion", "post_discussion")
@@ -35,6 +36,7 @@ class ForecastConfig:
     seed: int
     # Actor ID -> (stable source ID, content of the assigned initial post).
     sources: dict[int, tuple[str, str]]
+    as_of: str | None = None
 
     @classmethod
     def from_simulation_config(cls, config: dict) -> "ForecastConfig":
@@ -63,7 +65,11 @@ class ForecastConfig:
                 raise ValueError(f"Forecast source {source_id!r} needs nonempty content")
             sources[actor_id] = (source_id, content)
             source_ids.add(source_id)
-        return cls(question.strip(), rule.strip(), seed, sources)
+        retrospective = config.get("retrospective_benchmark")
+        as_of = retrospective["forecast_deadline_at"] if retrospective is not None else None
+        if as_of is not None:
+            utc_time(as_of)
+        return cls(question.strip(), rule.strip(), seed, sources, as_of)
 
 
 def observed_sources(
@@ -169,6 +175,8 @@ class ForecastBallots:
             "question": settings.question, "settlement_rule": settings.settlement_rule,
             "seed": settings.seed, "status": "running", "phases": {}, "ballot_format_version": BALLOT_FORMAT_VERSION,
         }
+        if settings.as_of is not None:
+            self.report["as_of"] = settings.as_of
         self._save()
 
     async def collect(
@@ -207,13 +215,20 @@ class ForecastBallots:
         for actor_id, agent in actors:
             sources = observed[actor_id]
             memory, _ = agent.memory.get_context()
-            context = json.dumps({
+            context = {
                 "question": self.settings.question, "settlement_rule": self.settings.settlement_rule,
                 "persona": agent.system_message.content,
                 "memory": [message for message in memory if message["role"] != "system"],
                 "observed_sources": sources,
-            }, ensure_ascii=False)
-            messages = [{"role": "system", "content": BALLOT_PROMPT}, {"role": "user", "content": context}]
+            }
+            prompt = BALLOT_PROMPT
+            if self.settings.as_of is not None:
+                context["as_of"] = self.settings.as_of
+                prompt += " Treat this as a forecast made at the supplied as_of time, using information available by then."
+            messages = [
+                {"role": "system", "content": prompt},
+                {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
+            ]
             record = {"actor_id": actor_id, "observed_sources": sources, "attempts": []}
             result["ballots"].append(record)
             requests.append((record, messages))
@@ -257,6 +272,7 @@ def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: t
         report["status"] != "completed" or set(report["phases"]) != set(BALLOT_PHASES)
         or (report["question"], report["settlement_rule"], report["seed"])
         != (settings.question, settings.settlement_rule, settings.seed)
+        or report.get("as_of") != settings.as_of
     ):
         raise ValueError("Forecast report is incomplete or differs from the matched inputs")
     actor_ids = [actor_id for (actor_id,) in db.execute("SELECT user_id FROM user ORDER BY user_id")]

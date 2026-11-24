@@ -21,6 +21,7 @@ import random
 import sqlite3
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from types import SimpleNamespace
@@ -99,6 +100,32 @@ def _validate_inputs(config: dict, profiles: str, policies: tuple[str, ...] = PO
     rounds = time_config.get("total_simulation_hours", 72) * 60 // time_config.get("minutes_per_round", 30)
     if len(schedule) > rounds:
         raise ValueError("activation_schedule exceeds the rounds available in time_config")
+
+
+def _forecast_deadline(config: dict, router, fixture: bool) -> datetime | None:
+    from app.prescience.kalshi_benchmark import benchmark_source_hashes, utc_time
+
+    prospective = config.get("prospective_benchmark")
+    retrospective = config.get("retrospective_benchmark")
+    if prospective is not None and retrospective is not None:
+        raise ValueError("Choose one benchmark design")
+    benchmark = prospective if prospective is not None else retrospective
+    if benchmark is None:
+        return None
+    if benchmark_source_hashes(config) != benchmark["source_sha256"]:
+        raise ValueError("Initial posts differ from the frozen benchmark evidence")
+    if fixture:
+        return None
+    if router is None or router.model != benchmark["model"]:
+        raise ValueError("Live benchmark runs require the frozen OpenRouter model")
+    deadline = utc_time(benchmark["forecast_deadline_at"])
+    if retrospective is not None:
+        if datetime.now(timezone.utc) <= deadline:
+            raise ValueError("Retrospective benchmarks require a past evidence cutoff")
+        return None
+    if datetime.now(timezone.utc) >= deadline:
+        raise ValueError("The prospective forecast deadline has passed")
+    return deadline
 
 
 def _install_fixture(runner) -> None:
@@ -200,6 +227,14 @@ async def _run_case(run_dir: Path, seed: int, fixture: bool) -> None:
     random.seed(seed)
     setup_oasis_logging(str(run_dir / "log"))
     runner = ScheduledTwitterRunner()
+    if any(key in runner.config for key in ("prospective_benchmark", "retrospective_benchmark")) and not fixture:
+        from huggingface_hub import snapshot_download
+
+        from app.prescience.kalshi_benchmark import RECOMMENDER_MODEL, RECOMMENDER_REVISION
+        from app.prescience.oasis_compat import use_recommender_snapshot
+
+        snapshot = snapshot_download(RECOMMENDER_MODEL, revision=RECOMMENDER_REVISION, local_files_only=True)
+        use_recommender_snapshot(Path(snapshot))
     if fixture:
         _install_fixture(runner)
     try:
@@ -241,6 +276,22 @@ def _run_matched(
 
     _validate_inputs(config, profiles, policies)
     router = OpenRouterSettings.from_env() if not fixture and openrouter_enabled() else None
+    deadline = _forecast_deadline(config, router, fixture)
+    benchmark_design = next((key for key in ("prospective", "retrospective") if f"{key}_benchmark" in config), None)
+    recommender = None
+    if benchmark_design is not None and not fixture:
+        from huggingface_hub import snapshot_download
+
+        from app.prescience.kalshi_benchmark import (
+            RECOMMENDER_AS_OF, RECOMMENDER_EVIDENCE, RECOMMENDER_MODEL, RECOMMENDER_REVISION,
+        )
+
+        snapshot = Path(snapshot_download(RECOMMENDER_MODEL, revision=RECOMMENDER_REVISION, local_files_only=True))
+        revision = snapshot.name
+        if revision != RECOMMENDER_REVISION:
+            raise ValueError(f"Cache {RECOMMENDER_MODEL} at the frozen revision {RECOMMENDER_REVISION}")
+        recommender = {"id": RECOMMENDER_MODEL, "revision": revision,
+                       "available_by": RECOMMENDER_AS_OF, "evidence": RECOMMENDER_EVIDENCE}
     clip_readouts = load_clip_readouts(config, config_dir)
     output_dir.mkdir(parents=True, exist_ok=False)
     if clip_readouts is not None:
@@ -263,10 +314,18 @@ def _run_matched(
     }
     if router is not None:
         report["llm"] = {"provider": "openrouter", "model": router.model}
+    if recommender is not None:
+        report["recommender"] = recommender
+    if benchmark_design == "retrospective":
+        report["benchmark_design"] = benchmark_design
     if clip_readouts is not None:
         report["multimodal_readouts"] = {**config["multimodal_readouts"], "file": CACHE_FILE}
     for name in policies:
         run_config = conditions[name]
+        started_at = datetime.now(timezone.utc)
+        if deadline is not None and started_at >= deadline:
+            report["conditions"][name] = {"passed": False, "error": "Forecast deadline passed before this condition"}
+            continue
         run_dir = output_dir / name
         run_dir.mkdir()
         _write_json(run_dir / "simulation_config.json", run_config)
@@ -276,9 +335,18 @@ def _run_matched(
         if fixture:
             command.append("--fixture")
         env = {**os.environ, "OASIS_DB_PATH": str(run_dir / "twitter_simulation.db")}
+        if recommender is not None:
+            env["HF_HUB_OFFLINE"] = "1"
         with (run_dir / "runner.log").open("w", encoding="utf-8") as log:
             result = subprocess.run(command, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
-        report["conditions"][name] = _audit_case(output_dir, name, run_config, result.returncode)
+        finished_at = datetime.now(timezone.utc)
+        if deadline is not None and finished_at >= deadline:
+            audit = {"passed": False, "error": "Forecast deadline passed before this condition completed"}
+        else:
+            audit = _audit_case(output_dir, name, run_config, result.returncode)
+        if benchmark_design is not None and not fixture:
+            audit.update({"started_at": started_at.isoformat(), "finished_at": finished_at.isoformat()})
+        report["conditions"][name] = audit
     _write_json(output_dir / "report.json", report)
     return all(case["passed"] for case in report["conditions"].values())
 
@@ -289,7 +357,10 @@ def _report_saved(output_dir: Path) -> bool:
     for name, case in report["conditions"].items():
         if case["passed"]:
             config = output_dir / name / "simulation_config.json"
-            report["conditions"][name] = _audit_case(output_dir, name, json.loads(config.read_text(encoding="utf-8")))
+            refreshed = _audit_case(output_dir, name, json.loads(config.read_text(encoding="utf-8")))
+            report["conditions"][name] = {
+                **refreshed, **{key: case[key] for key in ("started_at", "finished_at") if key in case},
+            }
     _write_json(path, report)
     return all(case["passed"] for case in report["conditions"].values())
 

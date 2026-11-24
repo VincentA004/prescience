@@ -399,6 +399,17 @@ uv run python scripts/evaluate_world_forecast.py --output "$WORLD_RUN/human-advi
 
 The claims replay reads saved OASIS journals. The human-advice replay uses archived Good Judgment Project probabilities with simulated evidence assignments. It compares the adaptive policy with equal strategy weights, the early-ballot baseline, and the final mean actor belief.
 
+Run the full Kalshi holdout with the frozen archive, source scores, and previous matched controls.
+
+```bash
+uv run python scripts/benchmark_world_validation.py --archive "$KALSHI_ARCHIVE" \
+  --cached "$SOURCE_SCORES" --controls "$MATCHED_CONTROL_RUNS" \
+  --reference "$ALFRED_CLAIMS_CSV" --calibration "$BEAST_REPORT" \
+  --output "$WORLD_VALIDATION"
+```
+
+Each new world uses the six archived starting ballots, their initial source assignments, and three OASIS ticks. The benchmark verifies the prior stock, β=0, and Prescience runs, then writes event forecasts, Brier scores, and journal digests. The no-relay control uses the same initial feeds and actor profiles. The report groups weekly claims and the other questions so that the claims reference class can be assessed separately.
+
 **Structured evidence experiments**
 
 `scripts/evaluate_joint_forecast.py` compares prior-conditioned joint assessment with the stock ballot prompt over the same frozen sources. It records the model digest, request hashes, probability, and evidence citations. The prompt comparison uses no OASIS conversation history. On the 12 archived test events the stock-style prompt scored 0.0929 Brier and the joint assessment scored 0.1897 before shrinkage. The update weight selected on the four development events was zero. This prompt remains an offline experiment.

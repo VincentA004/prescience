@@ -29,7 +29,18 @@ def _timed_predictions(sample: dict, variant: str, source_id: str, timelines, pr
     return dict(zip(times, data, strict=True))
 
 
-def score_clips(run_dir: Path, maps_path: Path) -> dict:
+def load_emotion_maps(maps_path: Path) -> tuple[np.ndarray, np.ndarray]:
+    with np.load(maps_path, allow_pickle=False) as bundle:
+        if (
+            bundle["space"].item() != "fsaverage5" or tuple(bundle["emotions"]) != EMOTIONS
+            or tuple(bundle["hemispheres"]) != HEMISPHERE_ORDER
+        ):
+            raise ValueError("Expected fsaverage5 maps in state-engine emotion and hemisphere order")
+        return bundle["maps"], bundle["cortex_mask"]
+
+
+def load_clip_responses(run_dir: Path) -> tuple[list[dict], dict, dict, dict]:
+    """Average full and ablated predictions over the same validated segments."""
     raw = (run_dir / "input-manifest.json").read_bytes()
     clips = load_manifest(raw)
     inference = json.loads((run_dir / "inference.json").read_text(encoding="utf-8"))
@@ -40,13 +51,6 @@ def score_clips(run_dir: Path, maps_path: Path) -> dict:
     ):
         raise ValueError("Clip manifest or predictions disagree with the inference record")
 
-    with np.load(maps_path, allow_pickle=False) as bundle:
-        if (
-            bundle["space"].item() != "fsaverage5" or tuple(bundle["emotions"]) != EMOTIONS
-            or tuple(bundle["hemispheres"]) != HEMISPHERE_ORDER
-        ):
-            raise ValueError("Expected fsaverage5 maps in state-engine emotion and hemisphere order")
-        maps, mask = bundle["maps"], bundle["cortex_mask"]
     with np.load(predictions_path, allow_pickle=False) as bundle:
         timelines, predictions = bundle["timelines"], bundle["predictions"]
     expected = {timeline_name(variant, clip["source_id"]) for variant in VARIANTS for clip in clips}
@@ -58,10 +62,7 @@ def score_clips(run_dir: Path, maps_path: Path) -> dict:
     if set(inference["samples"]) != {clip["source_id"] for clip in clips}:
         raise ValueError("Inference record differs from the frozen clips")
 
-    sources = {}
-    neutral = {}
-    variants = {variant: {"source_readouts": {}, "correlations": {}} for variant in VARIANTS}
-    estimates = {variant: [] for variant in VARIANTS}
+    responses = {}
     alignment = {}
     for clip in clips:
         source_id = clip["source_id"]
@@ -79,13 +80,28 @@ def score_clips(run_dir: Path, maps_path: Path) -> dict:
             "scored_segments": len(common),
             "excluded_segments": {variant: len(series[variant]) - len(common) for variant in VARIANTS},
         }
+        responses[source_id] = {
+            variant: np.mean([series[variant][segment] for segment in common], axis=0, dtype=np.float64)
+            for variant in VARIANTS
+        }
+    return clips, responses, alignment, inference
+
+
+def score_clips(run_dir: Path, maps_path: Path) -> dict:
+    clips, responses, alignment, inference = load_clip_responses(run_dir)
+    maps, mask = load_emotion_maps(maps_path)
+    sources = {}
+    neutral = {}
+    variants = {variant: {"source_readouts": {}, "correlations": {}} for variant in VARIANTS}
+    estimates = {variant: [] for variant in VARIANTS}
+    for clip in clips:
+        source_id = clip["source_id"]
         if clip["role"] == "source":
             sources[source_id] = {"content": clip["content"], "video_sha256": clip["sha256"]}
         else:
             neutral[source_id] = clip["sha256"]
         for variant in VARIANTS:
-            mean = np.mean([series[variant][segment] for segment in common], axis=0, dtype=np.float64)
-            result = score_response(mean, maps, mask)
+            result = score_response(responses[source_id][variant], maps, mask)
             variants[variant]["correlations"][source_id] = result.correlations
             if clip["role"] == "source":
                 variants[variant]["source_readouts"][source_id] = result.scores

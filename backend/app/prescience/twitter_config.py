@@ -75,6 +75,7 @@ class PrescienceTwitterConfig:
             ranking = EvidenceRanker.build(
                 rank_settings, seed=settings["seed"], schedule=config.get("activation_schedule"),
                 question=question, sources=evidence, readouts=source_readouts,
+                settlement_rule=config["forecast"].get("settlement_rule"),
             )
             source_readouts = dict(ranking.readouts)
         return cls(settings["seed"], baseline, source_readouts, source_assignments, beta, noise_scale, ranking)

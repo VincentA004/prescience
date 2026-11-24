@@ -256,6 +256,35 @@ uv run python scripts/run_matched_twitter.py \
 
 Use `--fixture-config` in place of `--config` to verify the runner with scripted model responses. For a ranked forecast evaluation, list `text-only`, `tribe-ranked`, and `tribe-shuffled` in the event manifest and save three matched repeats per event. The archived stock run or a stock arm in the same match supplies the shared pre-discussion ballots. The evaluator reports paired post-discussion Brier differences for the ranked arms. Replay keeps observed candidates and repost history fixed. A live comparison on fresh events measures changes in evidence reach and forecasts. The saved TRIBE readouts still carry the held-out validation limitation.
 
+For an offline ranking comparison, cache one starting ballot and one update per frozen source with local Ollama and `qwen3.5:9b`. The evaluator learns ranking weights and the direct TRIBE response projection on development events. It reports held-out Brier scores and a separate result for events whose sources are all new to the ranker.
+
+```sh
+uv run python scripts/collect_source_forecasts.py --dataset "$DATASET" --output "$FORECASTS"
+uv run python scripts/evaluate_source_ranking.py --dataset "$DATASET" --forecasts "$FORECASTS" \
+  --maps "$ALIGNED_MAPS" --output "$REPORT"
+```
+
+**Semantic evidence ranking evaluation**
+
+The local semantic grader scores each frozen question–source pair. The ranker fits a calibrated text score on development events, then fits a TRIBE adjustment to the remaining variation in Brier improvement. The shuffled control keeps the text score and learned weights fixed and averages all nine complete reassignments of the four readouts per event.
+
+```sh
+uv run python scripts/collect_semantic_relevance.py --dataset "$DATASET" --output "$SEMANTIC_GRADES"
+uv run python scripts/evaluate_forecast_ranker.py --dataset "$DATASET" --forecasts "$FORECASTS" \
+  --semantic-grades "$SEMANTIC_GRADES" --maps "$ALIGNED_MAPS" --output "$SEMANTIC_REPORT"
+```
+
+To verify the policy through OASIS, prepare a ranked config from a held-out event's frozen multimodal inputs. The runner checks the question, settlement rule, and source text hashes before using the scores. It shares the same repost opportunities across conditions and records the text score and TRIBE adjustment separately. The fixture exercises dispatch and replay verification with scripted actions and ballots.
+
+```sh
+uv run python scripts/prepare_forecast_ranker_replay.py --config "$FROZEN_EVENT_CONFIG" \
+  --report "$SEMANTIC_REPORT" --output-dir "$RANKED_INPUTS"
+uv run python scripts/run_matched_twitter.py --fixture-config "$RANKED_INPUTS/simulation_config.json" \
+  --output-dir "$RANKED_REPLAY"
+```
+
+A frozen retrospective validation can use `--local-ranked-validation` with the live `--config` option and the pinned local `qwen3.5:9b` model. The semantic-only arm generates the shared starting ballots. The runner records the Ollama checkpoint and uses the same activation and repost schedule across all three learned ranking arms.
+
 Give the quota-aware benchmark worker `--ranked-pilot /path/to/prepared-run-directory` to queue a directory containing `pilot-inputs/`. The worker uses the audited stock repeat for the same event and seed, then writes `live-evaluation.md` and `live-evaluation.json` alongside the pilot inputs.
 
 **Event-level forecast evaluation**

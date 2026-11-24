@@ -17,13 +17,14 @@ class SourceForecast:
     probability_yes: float
     confidence: float
     reference_probability_yes: float | None
+    channel: str
 
     @property
     def is_peer(self) -> bool:
-        return self.reference_probability_yes is None
+        return self.channel == "peer"
 
     def direction(self, prior: float) -> float:
-        if self.is_peer:
+        if self.reference_probability_yes is None:
             return self.probability_yes - prior
         change = self.probability_yes - self.reference_probability_yes
         return max(-prior, min(1 - prior, change))
@@ -51,14 +52,18 @@ class ForecastUpdateSettings:
             raise ValueError("forecast_update must cover the tagged initial sources")
         parsed = {}
         for source, row in sources.items():
-            if not isinstance(row, dict) or row.keys() != {"probability_yes", "confidence", "reference_probability_yes"}:
+            required = {"probability_yes", "confidence", "reference_probability_yes"}
+            if not isinstance(row, dict) or row.keys() - {"channel"} != required:
                 raise ValueError(f"Invalid forecast update inputs for {source}")
             claim, origin = provenance[source]
             reference = row["reference_probability_yes"]
+            channel = row.get("channel", "peer" if reference is None else "direct")
+            if channel not in ("direct", "peer") or (channel == "peer" and reference is not None):
+                raise ValueError(f"Invalid forecast update channel for {source}")
             parsed[source] = SourceForecast(
                 (claim, origin), probability(row["probability_yes"], "source probability"),
                 probability(row["confidence"], "source confidence"),
-                None if reference is None else probability(reference, "reference probability"),
+                None if reference is None else probability(reference, "reference probability"), channel,
             )
         return cls(floor, probability(config["update_rate"], "update_rate"),
                    {actor: probability(weight, "peer weight") for actor, weight in weights.items()}, parsed)

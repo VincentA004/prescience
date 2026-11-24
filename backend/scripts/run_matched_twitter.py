@@ -181,8 +181,9 @@ def _forecast_deadline(config: dict, router, fixture: bool, *, paid_ranked_pilot
     if fixture:
         return None
     if local_model is not None:
-        if retrospective is None or local_model != benchmark["model"]:
-            raise ValueError("Local ranked validation requires the frozen retrospective model")
+        if local_model != benchmark["model"]:
+            design = "prospective" if prospective is not None else "retrospective"
+            raise ValueError(f"Local validation requires the frozen {design} model")
     elif not paid_ranked_pilot and (router is None or router.model != benchmark["model"]):
         raise ValueError("Live benchmark runs require the frozen OpenRouter model")
     deadline = utc_time(benchmark["forecast_deadline_at"])
@@ -190,8 +191,11 @@ def _forecast_deadline(config: dict, router, fixture: bool, *, paid_ranked_pilot
         if datetime.now(timezone.utc) <= deadline:
             raise ValueError("Retrospective benchmarks require a past evidence cutoff")
         return None
-    if datetime.now(timezone.utc) >= deadline:
+    now = datetime.now(timezone.utc)
+    if now >= deadline:
         raise ValueError("The prospective forecast deadline has passed")
+    if "source_cutoff_at" in prospective and utc_time(prospective["source_cutoff_at"]) > now:
+        raise ValueError("The prospective evidence cutoff must be at or before the run time")
     return deadline
 
 

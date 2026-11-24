@@ -341,7 +341,7 @@ A frozen retrospective validation can use `--local-ranked-validation` with the l
 
 The matched runner uses `stock`, `beta-zero`, and `prescience` when the config supplies `prescience.belief.forecast_update`. All three share the same starting ballots. Prescience revises each actor's probability from their starting ballot and the tagged sources in their OASIS feed. It publishes the resulting actor probabilities as the standard post-discussion ballots. The audit reconstructs those ballots and checks the citations against the feed and the hash-linked round journal.
 
-`forecast_update` contains `prior_floor`, `update_rate`, `peer_weights` keyed by actor ID, and `sources` keyed by the tagged source IDs in `belief.sources`. Each source entry contains `confidence`, `probability_yes`, and `reference_probability_yes`. A primary document supplies the change from a source forecaster's reference probability. A peer forecast uses a null reference and provides an alternative estimate whose influence depends on the actor's advice-taking profile. Repeated observations and relays of the same claim and origin contribute one proposal. The engine bounds the combined revision and records both the raw and calibrated starting forecast.
+`forecast_update` contains `prior_floor`, `update_rate`, `peer_weights` keyed by actor ID, and `sources` keyed by the tagged source IDs in `belief.sources`. Each source entry contains `confidence`, `probability_yes`, and `reference_probability_yes`. A primary document supplies the change from a source forecaster's reference probability. A peer forecast uses a null reference and provides an alternative estimate whose influence depends on the actor's advice-taking profile. A quantitative assessment can use a null reference with an explicit `channel: "direct"`. Repeated observations and relays of the same claim and origin contribute one proposal. The engine bounds the combined revision and records both the raw and calibrated starting forecast.
 
 `scripts/evaluate_forecast_update.py` fits the floor and update rate on development events before scoring. Its `human` mode replays timestamped Good Judgment Project submissions and compares the personalized engine to a shared advice profile, the previous Bayesian updater, and the starting forecasts. Its `market` mode replays frozen Kalshi sources and verifies the saved matched stock runs. The human replay tests forecasts given advice supplied by the evaluator. The source data records independent submissions.
 
@@ -357,6 +357,12 @@ uv run python scripts/run_matched_twitter.py --report-only --output-dir "$DEMO_R
 ```
 
 For a live retrospective benchmark, pass `--live-inputs "$MARKET_INPUTS"` to the evaluator's `market` mode. Use `LLM_PROVIDER=ollama` with the pinned local model and run the matched runner with `--config "$MARKET_INPUTS/simulation_config.json"`. The report measures Brier after the outcome record is supplied to `--report-only`.
+
+**Structured evidence experiments**
+
+`scripts/benchmark_claims_forecasts.py` takes the seasonally adjusted initial-claims series from the December 31, 2025 ALFRED vintage and freezes every held-out weekly claims contract in the archive. The compiler matches the contract's reporting week and inclusive threshold to the advance figure from the preceding week. It converts 572 historical weekly changes into a threshold probability. Prescience actors can use that forecast on the direct evidence channel after observing the release in their feed. The matched run shares starting ballots and schedules with stock. The evaluator also reports the standalone reference-class probability so the effect of the simulation can be measured separately. [ALFRED vintages](https://fred.stlouisfed.org/docs/api/fred/alfred.html)
+
+On four archived weekly claims contracts, matched three-round OASIS runs scored 0.0755 Brier for Prescience and 0.2202 for stock, with three Prescience wins. The shared starting ballots scored 0.0981. Applying Prescience's update rule to the observed stock feeds scored 0.0869. The standalone reference-class forecast scored 0.0504. The comparison covers one related contract series. The historical calibration uses the values available in one dated ALFRED vintage, which includes revisions made by that date.
 
 **Archived belief and TRIBE experiments**
 

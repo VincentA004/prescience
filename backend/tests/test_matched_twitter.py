@@ -10,7 +10,7 @@ from flask import Flask
 
 from app.api import report_bp
 from app.config import Config
-from app.prescience.forecast import BALLOT_FILE
+from app.prescience.forecast import BALLOT_FILE, SHARED_BALLOT_FILE
 from app.prescience.forecast_report import OUTCOME_FILE, load_forecast, score_forecast
 from app.prescience.twitter_audit import audit_run
 from app.services.report_agent import ReportAgent, ReportManager, ReportOutline, ReportSection, ReportStatus
@@ -73,6 +73,40 @@ def test_matched_forecast_uses_actor_local_evidence_in_both_phases(matched_run, 
         assert [row["attempts"][0]["seed"] for row in report["phases"][phase]["ballots"]] == [
             row["attempts"][0]["seed"] for row in other_report["phases"][phase]["ballots"]
         ]
+
+
+def test_matched_arms_reuse_one_saved_starting_ballot_set(matched_run):
+    shared = json.loads((matched_run / SHARED_BALLOT_FILE).read_bytes())
+    assert "post_discussion" not in shared
+    for condition in ("stock", "beta-zero", "prescience"):
+        report = json.loads((matched_run / condition / BALLOT_FILE).read_bytes())
+        assert report["phases"]["pre_discussion"] == shared["pre_discussion"]
+        assert all("request_sha256" in ballot for ballot in shared["pre_discussion"]["ballots"])
+        reference = report.get("pre_discussion_reference")
+        if condition == "stock":
+            assert reference is None
+        else:
+            assert reference["condition"] == "stock"
+
+
+def test_separate_arm_reuses_an_archived_stock_start(matched_run, tmp_path):
+    source, output = tmp_path / "archive", tmp_path / "continuation"
+    shutil.copytree(matched_run, source)
+    path = source / "stock" / BALLOT_FILE
+    stock = json.loads(path.read_bytes())
+    for ballot in stock["phases"]["pre_discussion"]["ballots"]:
+        ballot.pop("request_sha256")
+    path.write_text(json.dumps(stock), encoding="utf-8")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "run_matched_twitter.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--fixture", "--output-dir", str(output),
+         "--conditions", "prescience", "--stock-reference", str(source)],
+        capture_output=True, text=True, timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    prescience = json.loads((output / "prescience" / BALLOT_FILE).read_bytes())
+    assert prescience["phases"]["pre_discussion"] == stock["phases"]["pre_discussion"]
+    assert prescience["pre_discussion_reference"]["condition"] == "stock"
 
 
 @pytest.mark.parametrize(

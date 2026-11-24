@@ -1,6 +1,7 @@
 """Read-only ballot measurement and source provenance for OASIS Twitter."""
 
 import asyncio
+import hashlib
 import json
 import re
 from collections import Counter
@@ -17,6 +18,7 @@ from .kalshi_benchmark import utc_time
 
 BALLOT_FILE = "forecast_ballots.json"
 BALLOT_PHASES = ("pre_discussion", "post_discussion")
+SHARED_BALLOT_FILE = "shared_pre_discussion.json"
 BALLOT_FORMAT_VERSION = 2
 JSON_FENCE = re.compile(r"\s*```(?:json)?[ \t]*\r?\n(.*?)\r?\n```[ \t]*\s*", re.IGNORECASE | re.DOTALL)
 BALLOT_PROMPT = (
@@ -167,10 +169,38 @@ def summarize_ballots(ballots: list[dict]) -> dict:
     }
 
 
+def _audit_ballot(ballot: dict, settings: ForecastConfig, phase: str, sources: list, version: int) -> None:
+    actor_id = ballot["actor_id"]
+    attempts = ballot["attempts"]
+    if ballot["observed_sources"] != sources or not 1 <= len(attempts) <= 2:
+        raise ValueError(f"Forecast provenance differs from the platform for actor {actor_id} in {phase}")
+    allowed_ids = {item["observation_id"] for item in sources}
+    for attempt, entry in enumerate(attempts):
+        if entry["seed"] != _ballot_seed(settings.seed, phase, actor_id, attempt):
+            raise ValueError(f"Incorrect forecast seed for actor {actor_id} in {phase}")
+        try:
+            decoded = _decode_ballot(
+                entry["raw"], entry["finish_reason"], allowed_ids, allow_json_fence=version >= 2,
+            )
+        except ValueError as error:
+            if attempt == 0 and len(attempts) == 2 and entry.get("error") == str(error):
+                continue
+            raise ValueError(f"Invalid forecast for actor {actor_id} in {phase}: {error}") from error
+        if attempt + 1 != len(attempts) or "error" in entry or any(
+            type(ballot[key]) is not type(value) or ballot[key] != value for key, value in decoded.items()
+        ):
+            raise ValueError(f"Saved forecast disagrees with the model response for actor {actor_id} in {phase}")
+
+
+def _phase_sha(result: dict) -> str:
+    return hashlib.sha256(json.dumps(result, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 class ForecastBallots:
-    def __init__(self, settings: ForecastConfig, path: Path):
+    def __init__(self, settings: ForecastConfig, path: Path, *, shared_pre_discussion: Path | None = None):
         self.settings = settings
         self.path = path
+        self.shared_pre_discussion = shared_pre_discussion
         self.report = {
             "question": settings.question, "settlement_rule": settings.settlement_rule,
             "seed": settings.seed, "status": "running", "phases": {}, "ballot_format_version": BALLOT_FORMAT_VERSION,
@@ -178,6 +208,28 @@ class ForecastBallots:
         if settings.as_of is not None:
             self.report["as_of"] = settings.as_of
         self._save()
+
+    def _reuse_pre_discussion(self, result: dict) -> None:
+        shared = json.loads(self.shared_pre_discussion.read_bytes())
+        for key in ("question", "settlement_rule", "seed", "as_of"):
+            if shared.get(key) != self.report.get(key):
+                raise ValueError(f"Shared starting ballots have a different {key}")
+        reference = shared["pre_discussion"]
+        records = result["ballots"]
+        if (
+            reference["step"] != result["step"]
+            or [b["actor_id"] for b in reference["ballots"]] != [b["actor_id"] for b in records]
+        ):
+            raise ValueError("Shared starting ballots have a different actor roster or step")
+        for saved, record in zip(reference["ballots"], records, strict=True):
+            if saved.get("request_sha256", record["request_sha256"]) != record["request_sha256"]:
+                raise ValueError(f"Shared starting prompt differs for actor {record['actor_id']}")
+            _audit_ballot(saved, self.settings, "pre_discussion", record["observed_sources"], shared["ballot_format_version"])
+        summary = summarize_ballots(reference["ballots"])
+        if any(reference[key] != value for key, value in summary.items()):
+            raise ValueError("Shared starting forecast aggregate disagrees with the ballots")
+        result.update(reference)
+        self.report["pre_discussion_reference"] = {"condition": "stock", "phase_sha256": _phase_sha(reference)}
 
     async def collect(
         self, phase: str, graph, db: Connection, step: int,
@@ -230,8 +282,15 @@ class ForecastBallots:
                 {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
             ]
             record = {"actor_id": actor_id, "observed_sources": sources, "attempts": []}
+            if phase == "pre_discussion":
+                record["request_sha256"] = _phase_sha({"messages": messages})
             result["ballots"].append(record)
             requests.append((record, messages))
+
+        if phase == "pre_discussion" and self.shared_pre_discussion is not None:
+            self._reuse_pre_discussion(result)
+            self._save()
+            return
 
         if parallel:
             tasks = [asyncio.create_task(measure(*request)) for request in requests]
@@ -284,29 +343,13 @@ def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: t
             raise ValueError(f"Forecast ballot coverage differs from the run for {phase}")
         observed = observed_sources(db, settings, actor_ids, before_step=step)
         for ballot in ballots:
-            actor_id = ballot["actor_id"]
-            sources = observed[actor_id]
-            if ballot["observed_sources"] != sources or not 1 <= len(ballot["attempts"]) <= 2:
-                raise ValueError(f"Forecast provenance differs from the platform for actor {actor_id} in {phase}")
-            allowed_ids = {item["observation_id"] for item in sources}
-            for attempt, entry in enumerate(ballot["attempts"]):
-                if entry["seed"] != _ballot_seed(settings.seed, phase, actor_id, attempt):
-                    raise ValueError(f"Incorrect forecast seed for actor {actor_id} in {phase}")
-                try:
-                    decoded = _decode_ballot(
-                        entry["raw"], entry["finish_reason"], allowed_ids, allow_json_fence=version >= 2,
-                    )
-                except ValueError as error:
-                    if attempt == 0 and len(ballot["attempts"]) == 2 and entry.get("error") == str(error):
-                        continue
-                    raise ValueError(f"Invalid forecast for actor {actor_id} in {phase}: {error}") from error
-                if attempt + 1 != len(ballot["attempts"]) or "error" in entry or any(
-                    type(ballot[key]) is not type(value) or ballot[key] != value
-                    for key, value in decoded.items()
-                ):
-                    raise ValueError(f"Saved forecast disagrees with the model response for actor {actor_id} in {phase}")
+            _audit_ballot(ballot, settings, phase, observed[ballot["actor_id"]], version)
         summary = summarize_ballots(ballots)
         if any(result[key] != value for key, value in summary.items()):
             raise ValueError(f"Forecast aggregate disagrees with the ballots for {phase}")
         summaries[phase] = summary
+    if "pre_discussion_reference" in report and report["pre_discussion_reference"] != {
+        "condition": "stock", "phase_sha256": _phase_sha(report["phases"]["pre_discussion"]),
+    }:
+        raise ValueError("The shared starting forecast differs from its recorded fingerprint")
     return summaries

@@ -208,12 +208,15 @@ def _install_fixture(runner) -> None:
     Platform.update_rec_table = update_recommendations
 
 
-async def _run_case(run_dir: Path, seed: int, fixture: bool) -> None:
+async def _run_case(run_dir: Path, seed: int, fixture: bool, shared_pre_discussion: Path | None = None) -> None:
     from run_twitter_simulation import TwitterSimulationRunner, setup_oasis_logging
 
     class ScheduledTwitterRunner(TwitterSimulationRunner):
         def __init__(self):
-            super().__init__(str(run_dir / "simulation_config.json"), wait_for_commands=False)
+            super().__init__(
+                str(run_dir / "simulation_config.json"), wait_for_commands=False,
+                shared_pre_discussion=shared_pre_discussion,
+            )
             self.activations = []
 
         def _get_active_agents_for_round(self, env, current_hour, round_num):
@@ -267,10 +270,45 @@ def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 
         return {"passed": False, "error": str(error)}
 
 
+def _export_pre_discussion(stock_dir: Path, target: Path) -> None:
+    from app.prescience.forecast import BALLOT_FILE
+
+    report = json.loads((stock_dir / BALLOT_FILE).read_bytes())
+    metadata = ("question", "settlement_rule", "seed", "as_of")
+    _write_json(target, {
+        **{key: report.get(key) for key in metadata},
+        "ballot_format_version": report.get("ballot_format_version", 1),
+        "pre_discussion": report["phases"]["pre_discussion"],
+    })
+
+
+def _validate_stock_reference(root: Path, config: dict, profiles: str, report: dict) -> None:
+    from app.prescience.forecast import ForecastConfig
+
+    source_report = json.loads((root / "report.json").read_bytes())
+    if (
+        source_report["input_mode"] != report["input_mode"]
+        or source_report.get("llm") != report.get("llm")
+        or source_report["seed"] != report["seed"]
+        or source_report["conditions"].get("stock", {}).get("passed") is not True
+    ):
+        raise ValueError("Shared starting ballots require an audited stock run with the same model and seed")
+    stock_dir = root / "stock"
+    stock_config = json.loads((stock_dir / "simulation_config.json").read_bytes())
+    if (
+        ForecastConfig.from_simulation_config(stock_config) != ForecastConfig.from_simulation_config(config)
+        or (stock_dir / "twitter_profiles.csv").read_text(encoding="utf-8") != profiles
+    ):
+        raise ValueError("Shared starting ballots require the same stock question, sources, and profiles")
+    if not _audit_case(root, "stock", stock_config)["passed"]:
+        raise ValueError("Shared starting ballots failed the stock run audit")
+
+
 def _run_matched(
     output_dir: Path, config: dict, profiles: str, fixture: bool, *,
-    config_dir: Path, policies: tuple[str, ...] = POLICIES,
+    config_dir: Path, policies: tuple[str, ...] = POLICIES, stock_reference: Path | None = None,
 ) -> bool:
+    from app.prescience.forecast import SHARED_BALLOT_FILE
     from app.openrouter import OpenRouterSettings, openrouter_enabled
     from app.prescience.multimodal import CACHE_FILE, load_clip_readouts
 
@@ -320,11 +358,22 @@ def _run_matched(
         report["benchmark_design"] = benchmark_design
     if clip_readouts is not None:
         report["multimodal_readouts"] = {**config["multimodal_readouts"], "file": CACHE_FILE}
+    shared_pre_discussion = output_dir / SHARED_BALLOT_FILE
+    if stock_reference is not None:
+        if "forecast" not in config or "stock" in policies:
+            raise ValueError("Use a stock reference for a forecast run without a new stock arm")
+        _validate_stock_reference(stock_reference, config, profiles, report)
+        _export_pre_discussion(stock_reference / "stock", shared_pre_discussion)
+    if "stock" in policies:
+        policies = ("stock", *(name for name in policies if name != "stock"))
     for name in policies:
         run_config = conditions[name]
         started_at = datetime.now(timezone.utc)
         if deadline is not None and started_at >= deadline:
             report["conditions"][name] = {"passed": False, "error": "Forecast deadline passed before this condition"}
+            continue
+        if name != "stock" and "forecast" in config and "stock" in policies and not shared_pre_discussion.is_file():
+            report["conditions"][name] = {"passed": False, "error": "The stock starting ballots are unavailable"}
             continue
         run_dir = output_dir / name
         run_dir.mkdir()
@@ -334,6 +383,8 @@ def _run_matched(
                    "--seed", str(settings["seed"])]
         if fixture:
             command.append("--fixture")
+        if name != "stock" and shared_pre_discussion.is_file():
+            command.extend(["--shared-pre-discussion", str(shared_pre_discussion)])
         env = {**os.environ, "OASIS_DB_PATH": str(run_dir / "twitter_simulation.db")}
         if recommender is not None:
             env["HF_HUB_OFFLINE"] = "1"
@@ -347,6 +398,10 @@ def _run_matched(
         if benchmark_design is not None and not fixture:
             audit.update({"started_at": started_at.isoformat(), "finished_at": finished_at.isoformat()})
         report["conditions"][name] = audit
+        if name == "stock" and audit["passed"] and "forecast" in config and len(policies) > 1:
+            _export_pre_discussion(run_dir, shared_pre_discussion)
+    if shared_pre_discussion.is_file():
+        report["shared_pre_discussion"] = {"condition": "stock", "file": SHARED_BALLOT_FILE}
     _write_json(output_dir / "report.json", report)
     return all(case["passed"] for case in report["conditions"].values())
 
@@ -379,11 +434,13 @@ def main() -> int:
     input_mode.add_argument("--report-only", action="store_true", help="Score an existing run using its outcome record")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--seed", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--shared-pre-discussion", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--stock-reference", type=Path, help="Reuse starting ballots from this audited stock repeat")
     parser.add_argument("--conditions", nargs="+", choices=POLICIES, default=POLICIES)
     args = parser.parse_args()
     output_dir = args.output_dir.resolve()
     if args.worker:
-        asyncio.run(_run_case(output_dir, args.seed, args.fixture))
+        asyncio.run(_run_case(output_dir, args.seed, args.fixture, args.shared_pre_discussion))
         return 0
     sys.path.insert(0, str(backend_dir))
     if args.report_only:
@@ -400,8 +457,9 @@ def main() -> int:
     policies = tuple(args.conditions)
     if len(set(policies)) != len(policies):
         parser.error("Choose unique conditions")
+    stock_reference = args.stock_reference.resolve() if args.stock_reference is not None else None
     return 0 if _run_matched(output_dir, config, profiles, args.fixture, config_dir=config_dir,
-                             policies=policies) else 1
+                             policies=policies, stock_reference=stock_reference) else 1
 
 
 if __name__ == "__main__":

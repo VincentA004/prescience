@@ -222,6 +222,20 @@ The [settled market snapshot](backend/fixtures/kalshi_benchmark/retrospective-ma
 
 The runner verifies the evidence hashes and dates the retrospective ballot prompt at the archived close. Record finalized Yes/No labels with `record_kalshi_outcomes.py` in the matching benchmark's `outcomes` directory. The event evaluator checks that each saved run belongs to the same benchmark design. Historical scores measure performance with reconstructed evidence and carry hindsight risk.
 
+Run the retrospective stock and β=0 repeats with a configured OpenRouter API key:
+
+```bash
+uv run python scripts/run_kalshi_controls.py --benchmark /path/to/benchmark
+```
+
+The batch checks the pinned model's zero-price endpoint and the account's free request quota before each repeat. It skips completed audited repeats and archives earlier failed attempts. Use `--wait-for-quota` to keep a batch running through quota resets, or `--max-repeats` to run a smaller batch.
+
+An exploratory nonzero-β run can use TRIBE after a failed validation check. Use `render_kalshi_evidence.py` on macOS to render the frozen pre-close summaries as narrated source cards, score each clip batch on the 4090 with `run_tribe_clips.py`, then use `prepare_kalshi_exploratory.py` to collect predictions and prepare the simulation inputs. The preparation step verifies the held-out result, checkpoint, maps, clip hashes, and source text. It uses the frozen development calibration, β=1, and zero noise to match the archived controls.
+
+Run the batch with `--include-exploratory --wait-for-quota` to share one quota-aware queue across the three arms. The reports under the benchmark's `exploratory` directory retain the failed validation result and reference the completed control runs for the same seeds.
+
+Each new matched forecast repeat collects starting ballots once in stock and reuses them in the other arms. A separately launched arm can use `--stock-reference /path/to/matched/repeat`. The worker checks the ballot seeds, initial observations, and prompt fingerprints where available. The starting ballots are for scoring and never enter agent memory. The event evaluator uses audited stock starting ballots as the shared reference for archived repeats too, preserving historical per-arm ballots and post-discussion scores.
+
 **Event-level forecast evaluation**
 
 List each event once in an evaluation manifest. Give each event three distinct matched-run directories, relative to the manifest. Use `null` for a replicate that has yet to run. Each directory contains the matched runner's `report.json` and the saved ballots for each condition.

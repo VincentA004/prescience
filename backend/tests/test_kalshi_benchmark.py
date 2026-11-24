@@ -7,7 +7,11 @@ import pytest
 
 from app.prescience.kalshi_benchmark import FORECAST_MODEL, benchmark_source_hashes, freeze_benchmark
 from app.prescience.forecast import ForecastBallots, ForecastConfig
+from app.prescience.state_engine import EMOTIONS
+from scripts.prepare_kalshi_exploratory import _publish_inputs, publish_matched_view
 from scripts.record_kalshi_outcomes import record_outcome
+from scripts.run_kalshi_controls import _pending
+from scripts.run_matched_twitter import _write_json
 
 
 def _inputs():
@@ -126,3 +130,61 @@ def test_outcome_fetch_waits_for_close_and_records_only_a_final_yes_or_no(tmp_pa
         assert len(calls) == 2
     record = json.loads((tmp_path / "TEST-ONE.json").read_text())
     assert record["outcome"] == 1 and record["question"] == event["question"]
+
+
+def test_exploratory_cache_keeps_frozen_feeds_and_schedules_after_matched_controls(tmp_path):
+    capture, evidence = _inputs()
+    capture.update({"design": "retrospective", "min_close_at": "2026-11-23T00:00:00Z",
+                    "captured_at": "2027-02-01T00:00:00Z"})
+    for event in capture["events"]:
+        for rank, market in enumerate(event["markets"]):
+            market.update({"status": "finalized", "settlement_ts": market["close_time"],
+                           "volume_fp": str(100 - rank)})
+    root = tmp_path / "historical"
+    event = freeze_benchmark(json.dumps(capture).encode(), json.dumps(evidence).encode(), root)["development"][0]
+    folder = root / "runs" / event["event_id"] / "repeat-1"
+    prepared = root / "inputs" / folder.relative_to(root / "runs") / "simulation_config.json"
+    baseline = {
+        "emotion_order": EMOTIONS, "neutral_clips": {},
+        "variants": {variant: {"baseline": [0.5] * 7} for variant in ("full", "audio_language")},
+    }
+    decoded = {
+        row["source_id"]: {
+            "source": {"content": row["post"]}, "provenance": {},
+            "variants": {variant: [0.6] * 7 for variant in ("full", "audio_language")},
+        } for row in event["sources"]
+    }
+    assert _publish_inputs(root, [event], decoded, {}, baseline) == 3
+    specs = [("development", 1904, prepared, folder)]
+    trials, _ = _pending(root, specs, True)
+    assert trials[0].conditions == ("stock", "beta-zero")
+    original = json.loads(prepared.read_bytes())
+    report = {
+        "seed": 1904, "input_mode": "live", "benchmark_design": "retrospective",
+        "activation_schedule": original["activation_schedule"], "recommender": {},
+        "llm": {"provider": "openrouter", "model": FORECAST_MODEL},
+    }
+    for condition in ("stock", "beta-zero"):
+        (folder / condition).mkdir(parents=True)
+    control_receipt = {**report, "conditions": {name: {"passed": True} for name in ("stock", "beta-zero")}}
+    _write_json(folder / "report.json", control_receipt)
+    trials, waiting = _pending(root, specs, True)
+    assert not waiting and trials[0].conditions == ("prescience",)
+    trial = trials[0]
+    config = json.loads(trial.config.read_bytes())
+    assert config["forecast"] == original["forecast"]
+    assert config["event_config"] == original["event_config"]
+    assert config["prescience"] == {"seed": 1904, "beta": 1.0, "noise_scale": 0.0}
+    condition_folder = trial.folder / "prescience"
+    condition_folder.mkdir(parents=True)
+    (trial.folder / "multimodal-readouts.json").write_bytes(
+        (trial.config.parent.parent / "multimodal-readouts.json").read_bytes()
+    )
+    _write_json(condition_folder / "simulation_config.json", config)
+    _write_json(trial.folder / "report.json", {**report, "conditions": {"prescience": {"passed": True}}})
+    publish_matched_view(root, folder)
+    matched = root / "exploratory" / "matched" / folder.relative_to(root / "runs")
+    assert (matched / "stock").resolve() == folder / "stock"
+    assert (matched / "prescience").resolve() == condition_folder
+    assert set(json.loads((matched / "report.json").read_bytes())["conditions"]) == {"stock", "beta-zero", "prescience"}
+    assert json.loads((folder / "report.json").read_bytes()) == control_receipt

@@ -416,7 +416,7 @@ class TwitterSimulationRunner:
         ActionType.QUOTE_POST,
     ]
     
-    def __init__(self, config_path: str, wait_for_commands: bool = True):
+    def __init__(self, config_path: str, wait_for_commands: bool = True, *, shared_pre_discussion: Path | None = None):
         """
         初始化模拟运行器
         
@@ -439,6 +439,7 @@ class TwitterSimulationRunner:
             ForecastConfig.from_simulation_config(self.config) if "forecast" in self.config else None
         )
         self.forecast_ballots = None
+        self.shared_pre_discussion = shared_pre_discussion
         self.openrouter = None
         self.env = None
         self.agent_graph = None
@@ -593,6 +594,7 @@ class TwitterSimulationRunner:
         if self.forecast_settings is not None:
             self.forecast_ballots = ForecastBallots(
                 self.forecast_settings, Path(self.simulation_dir) / BALLOT_FILE,
+                shared_pre_discussion=self.shared_pre_discussion,
             )
         try:
             await self._run(max_rounds)

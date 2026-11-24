@@ -16,7 +16,7 @@ def _write(path, data):
     path.write_text(json.dumps(data), encoding="utf-8")
 
 
-def _event(root, name, probabilities, *, outcome=None, failed=()):
+def _event(root, name, probabilities, *, outcome=None, failed=(), before=None):
     question = f"Will {name} pass?"
     rule = "Yes if the board approves the proposal."
     matched_runs = []
@@ -28,7 +28,8 @@ def _event(root, name, probabilities, *, outcome=None, failed=()):
             after = values[i]
             after = [after] * 6 if isinstance(after, (int, float)) else after
             phases = {}
-            for phase, values in (("pre_discussion", [0.3] * 6), ("post_discussion", after)):
+            starting = 0.3 if before is None else before[condition]
+            for phase, values in (("pre_discussion", [starting] * 6), ("post_discussion", after)):
                 ballots = [
                     {"actor_id": actor_id, "probability_yes": value, "prior_only": True}
                     for actor_id, value in enumerate(values)
@@ -99,6 +100,26 @@ def test_linear_pool_scores_event_means_and_reports_pairwise_coverage_and_bounds
     })
     assert summary["paired_post_brier"]["prescience_minus_stock"]["paired_events"] == 1
     assert summary["paired_post_brier"]["beta_zero_minus_stock"]["mean_post_brier_difference"] == pytest.approx(0.04)
+
+
+def test_archived_arms_share_the_stock_baseline_and_keep_their_original_ballots(tmp_path):
+    starting = {"stock": 0.45, "beta-zero": 0.7, "prescience": 0.2}
+    probabilities = {"stock": (0.6,) * 3, "beta-zero": (0.7,) * 3, "prescience": (0.65,) * 3}
+    complete = _event(tmp_path, "complete", probabilities, outcome=1, before=starting)
+    missing = _event(tmp_path, "missing", probabilities, outcome=1, before=starting, failed=(("stock", 1),))
+    manifest = tmp_path / "events.json"
+    _write(manifest, {"events": [complete, missing]})
+    original = {path: path.read_bytes() for path in tmp_path.rglob(BALLOT_FILE)}
+
+    first, second = evaluate_events(manifest, tmp_path / "outcomes")["events"]
+    for condition, row in first["conditions"].items():
+        assert row["phases"]["pre_discussion"]["probability_yes"] == pytest.approx(0.45)
+        assert row["post_brier_improvement"] == pytest.approx(0.55 ** 2 - (1 - probabilities[condition][0]) ** 2)
+        assert row["runs"][0]["probability_yes"]["pre_discussion"] == pytest.approx(starting[condition])
+    assert second["shared_pre_discussion"] is None
+    assert second["conditions"]["prescience"]["phases"]["post_discussion"]["brier_score"] == pytest.approx(0.35 ** 2)
+    assert second["conditions"]["prescience"]["post_brier_improvement"] is None
+    assert all(path.read_bytes() == raw for path, raw in original.items())
 
 
 def test_cli_keeps_missing_and_invalid_results_visible(tmp_path):

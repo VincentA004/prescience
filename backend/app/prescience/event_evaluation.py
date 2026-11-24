@@ -18,6 +18,7 @@ ACTORS_PER_RUN = 6
 RUNS_PER_CONDITION = 3
 ACCURACY_THRESHOLD = 0.5
 RUN_STATUSES = ("completed", "missing", "failed", "invalid")
+BASELINE_POLICY = "Stock's audited pre-discussion ballots are the shared reference for each repeat."
 
 
 @dataclass(frozen=True)
@@ -178,13 +179,20 @@ def _pool_phase(runs: list[dict], phase: str, outcome: int | None) -> dict | Non
     }
 
 
-def _pool_condition(runs: list[dict], outcome: int | None) -> dict:
+def _pool_condition(runs: list[dict], outcome: int | None, reference: dict | None) -> dict:
+    after = _pool_phase(runs, "post_discussion", outcome)
     phases = {}
-    for phase in BALLOT_PHASES:
-        pooled = _pool_phase(runs, phase, outcome)
-        if pooled is not None:
-            phases[phase] = pooled
-    return {"completed_runs": sum(run["status"] == "completed" for run in runs), "runs": runs, "phases": phases}
+    improvement = None
+    if after is not None:
+        if reference is not None:
+            phases["pre_discussion"] = reference
+            if outcome is not None:
+                improvement = reference["brier_score"] - after["brier_score"]
+        phases["post_discussion"] = after
+    return {
+        "completed_runs": sum(run["status"] == "completed" for run in runs), "runs": runs, "phases": phases,
+        "post_brier_improvement": improvement,
+    }
 
 
 def _post_brier(conditions: dict, name: str) -> float | None:
@@ -202,21 +210,23 @@ def _evaluate_event(event: Event, conditions: list[str], comparisons: list[tuple
         settlement_rule=event.settlement_rule,
     )
     replicates = []
+    names = list(dict.fromkeys([*conditions, "stock"]))
     for index, directory in enumerate(event.matched_runs, start=1):
-        rows = _read_replicate(event, directory, conditions)
+        rows = _read_replicate(event, directory, names)
         replicates.append({
             name: {"replicate": index, "matched_run": str(directory) if directory is not None else None, **row}
             for name, row in rows.items()
         })
     outcome = resolution["outcome"]
-    pooled = {name: _pool_condition([rows[name] for rows in replicates], outcome) for name in conditions}
+    reference = _pool_phase([rows["stock"] for rows in replicates], "pre_discussion", outcome)
+    pooled = {name: _pool_condition([rows[name] for rows in replicates], outcome, reference) for name in conditions}
     paired = {}
     for candidate, baseline in comparisons:
         left, right = _post_brier(pooled, candidate), _post_brier(pooled, baseline)
         paired[_comparison_key(candidate, baseline)] = None if left is None or right is None else left - right
     return {
         "event_id": event.event_id, "question": event.question, "settlement_rule": event.settlement_rule,
-        "resolution": resolution,
+        "resolution": resolution, "shared_pre_discussion": reference,
         "conditions": pooled, "paired_post_brier_differences": paired,
     }
 
@@ -272,6 +282,7 @@ def evaluate_events(manifest_path: Path, outcomes_dir: Path) -> dict:
     return {
         "actors_per_run": ACTORS_PER_RUN, "runs_per_condition": RUNS_PER_CONDITION,
         "accuracy_threshold": ACCURACY_THRESHOLD, "conditions": conditions, "events": events,
+        "pre_discussion_policy": BASELINE_POLICY,
         "summary": {
             "enrolled_events": len(events),
             "outcomes": {status: outcome_counts[status] for status in ("resolved", "pending", "invalid")},
@@ -295,20 +306,23 @@ def evaluation_markdown(report: dict) -> str:
         "# Forecast evaluation", "",
         f"{count} {label} · {outcomes['resolved']} resolved · "
         f"{outcomes['pending']} pending · {outcomes['invalid']} invalid outcomes", "",
+        BASELINE_POLICY,
+        "For earlier runs, this is a reporting adjustment. Saved ballots and post-discussion scores are preserved.", "",
         "## Event forecasts", "",
-        "| Event | Outcome | Condition | Runs | P(Yes) before | P(Yes) after | Brier before | Brier after | After-run SD |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Event | Outcome | Condition | Runs | Shared P(Yes) before | P(Yes) after | Shared Brier before | Brier after | Brier improvement | After-run SD |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for event in report["events"]:
         resolution = event["resolution"]
         outcome = {0: "No", 1: "Yes"}.get(resolution["outcome"], resolution["status"].capitalize())
         for name, result in event["conditions"].items():
-            before = result["phases"].get("pre_discussion", {})
+            before = event["shared_pre_discussion"] or {}
             after = result["phases"].get("post_discussion", {})
             lines.append(
                 f"| {event['event_id']} | {outcome} | {name} | {result['completed_runs']}/{RUNS_PER_CONDITION} | "
                 f"{_decimal(before.get('probability_yes'))} | {_decimal(after.get('probability_yes'))} | "
                 f"{_decimal(before.get('brier_score'))} | {_decimal(after.get('brier_score'))} | "
+                f"{_decimal(result['post_brier_improvement'])} | "
                 f"{_decimal(after.get('run_stddev'))} |"
             )
 

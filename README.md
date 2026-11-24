@@ -26,6 +26,8 @@
 
 ## ⚡ Overview
 
+This fork adds the [Prescience world simulation](#prescience-world-simulation), with persistent actors, targeted interventions, and replayable forecasts on OASIS.
+
 **MiroFish** is a next-generation AI prediction engine powered by multi-agent technology. By extracting seed information from the real world (such as breaking news, policy drafts, or financial signals), it automatically constructs a high-fidelity parallel digital world. Within this space, thousands of intelligent agents with independent personalities, long-term memory, and behavioral logic freely interact and undergo social evolution. You can inject variables dynamically from a "God's-eye view" to precisely deduce future trajectories — **rehearse the future in a digital sandbox, and win decisions after countless simulations**.
 
 > You only need to: Upload seed materials (data analysis reports or interesting novel stories) and describe your prediction requirements in natural language</br>
@@ -357,6 +359,45 @@ uv run python scripts/run_matched_twitter.py --report-only --output-dir "$DEMO_R
 ```
 
 For a live retrospective benchmark, pass `--live-inputs "$MARKET_INPUTS"` to the evaluator's `market` mode. Use `LLM_PROVIDER=ollama` with the pinned local model and run the matched runner with `--config "$MARKET_INPUTS/simulation_config.json"`. The report measures Brier after the outcome record is supplied to `--report-only`.
+
+### Prescience world simulation
+
+The world runner gives each actor a private forecast, evidence memory, limited attention, affect that decays over time, and trust in sources and peers. The world clock delivers dated evidence to people or groups. Actors choose whether to forward material they have attended to. OASIS executes the resulting post, feed refresh, and repost actions in a separate SQLite database for each branch. A repeated copy of a claim from the same origin contributes one belief update.
+
+The [initial claims scenario](backend/fixtures/world_simulation/initial-claims-2026-11-25.json) starts six actors at the same historical prior and gives two communities different information. The example branches after tick zero and gives the community moderator the same release the research group receives at tick one. Its rules, roles, network, and affect inputs are scenario assumptions. The priors and release probabilities come from dated labor data. Initial peer reliance uses the BEAST calibration described below.
+
+Run the example from `backend`.
+
+```bash
+WORLD_RUN=uploads/claims-world-demo
+uv run python scripts/run_world_simulation.py run \
+  --scenario fixtures/world_simulation/initial-claims-2026-11-25.json \
+  --through 5 --output "$WORLD_RUN/baseline"
+uv run python scripts/run_world_simulation.py branch \
+  --from-run "$WORLD_RUN/baseline" --at 0 --through 5 \
+  --intervene claims-nov19 --audience moderator --output "$WORLD_RUN/intervention"
+uv run python scripts/run_world_simulation.py compare \
+  --baseline "$WORLD_RUN/baseline" --branch "$WORLD_RUN/intervention"
+uv run python scripts/run_world_simulation.py trace --run "$WORLD_RUN/intervention" --actor resident
+uv run python scripts/run_world_simulation.py audit --run "$WORLD_RUN/intervention"
+```
+
+The default sharing policy uses the actor's state. Pass `--policy ollama` to the initial run to let local `qwen3.5:9b` decide whether to share an attended item or wait. A branch inherits its parent's policy and model digest. When the input to a decision is identical in both branches, the branch uses the parent's recorded response. The replay audit verifies the checkpoint chain and recomputes state without calling Ollama. To resume a failed run, branch from its last committed tick and use a fresh output directory.
+
+Use `score --run "$WORLD_RUN/baseline" --outcome /path/to/outcome.json` once an external result is available. The outcome JSON supplies the exact scenario `question` and `settlement_rule` and the integer `outcome` (1 for Yes, 0 for No). The report gives the Brier score and whether its forecast was saved before the configured deadline. The claims intervention models information reaching actors. The published claims count comes from outside the simulation.
+
+The claims scenario reports both the event forecast and the mean belief of the actors. Its `event_forecast` settings identify a direct baseline release, group scored sources by underlying evidence, and assign each actor a stable strategy ID. Once the baseline release has occurred, the event forecast starts at its probability. Attended estimates from evidence groups outside the baseline can contribute a bounded revision. Each strategy gets one proposal per group. When the baseline already includes a release, its reposts affect the population forecast only.
+
+Strategy weights use Brier improvement over the direct baseline on earlier resolved events in the same scope. The estimate starts at equal weights and shrinks toward equality with an eight-event prior. Run `skill-record --run "$WORLD_RUN/baseline" --outcome /path/to/outcome.json` to export feedback from an original forecast saved before the deadline. Include the `event_id` and the UTC `available_at` timestamp in the outcome. Pass an array of earlier records to `prepare_world_claims.py --skill-history` when compiling the next scenario. The run freezes these records for checkpoint replay.
+
+```bash
+uv run python scripts/evaluate_world_forecast.py --output "$WORLD_RUN/claims-replay.json" \
+  claims --saved "$SAVED_CLAIMS_WORLDS" --outcomes "$ARCHIVED_OUTCOMES"
+uv run python scripts/evaluate_world_forecast.py --output "$WORLD_RUN/human-advice-replay.json" \
+  human --source "$GJP_TABLES"
+```
+
+The claims replay reads saved OASIS journals. The human-advice replay uses archived Good Judgment Project probabilities with simulated evidence assignments. It compares the adaptive policy with equal strategy weights, the early-ballot baseline, and the final mean actor belief.
 
 **Structured evidence experiments**
 

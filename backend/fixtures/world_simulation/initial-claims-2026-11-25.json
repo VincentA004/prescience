@@ -1,0 +1,323 @@
+{
+  "version": 1,
+  "seed": 1904,
+  "actors": {
+    "reporter": {
+      "group": "research",
+      "role": "Labor reporter who shares relevant official releases.",
+      "prior_yes": 0.4554195804195804,
+      "share_budget": 2,
+      "profile": {
+        "attention_slots": 2,
+        "share_threshold": 0.5,
+        "openness": 0.9,
+        "affect_sensitivity": 0.45,
+        "source_trust": {
+          "U.S. Department of Labor": 0.96,
+          "analyst": 0.46413173098546645,
+          "editor": 0.46413173098546645,
+          "moderator": 0.46413173098546645,
+          "resident": 0.46413173098546645,
+          "organizer": 0.46413173098546645
+        }
+      }
+    },
+    "analyst": {
+      "group": "research",
+      "role": "Analyst who compares claims data with historical changes.",
+      "prior_yes": 0.4554195804195804,
+      "share_budget": 2,
+      "profile": {
+        "attention_slots": 2,
+        "share_threshold": 0.66,
+        "openness": 0.95,
+        "affect_sensitivity": 0.45,
+        "source_trust": {
+          "U.S. Department of Labor": 0.96,
+          "reporter": 0.11900112997567915,
+          "editor": 0.11900112997567915,
+          "moderator": 0.11900112997567915,
+          "resident": 0.11900112997567915,
+          "organizer": 0.11900112997567915
+        }
+      }
+    },
+    "editor": {
+      "group": "research",
+      "role": "Editor with a high threshold for forwarding material to the other community.",
+      "prior_yes": 0.4554195804195804,
+      "share_budget": 2,
+      "profile": {
+        "attention_slots": 1,
+        "share_threshold": 0.96,
+        "openness": 0.85,
+        "affect_sensitivity": 0.45,
+        "source_trust": {
+          "U.S. Department of Labor": 0.96,
+          "reporter": 0.20072154348713214,
+          "analyst": 0.20072154348713214,
+          "moderator": 0.20072154348713214,
+          "resident": 0.20072154348713214,
+          "organizer": 0.20072154348713214
+        }
+      }
+    },
+    "moderator": {
+      "group": "community",
+      "role": "Community moderator who forwards evidence to regular readers.",
+      "prior_yes": 0.4554195804195804,
+      "share_budget": 2,
+      "profile": {
+        "attention_slots": 1,
+        "share_threshold": 0.5,
+        "openness": 0.85,
+        "affect_sensitivity": 0.7,
+        "source_trust": {
+          "U.S. Department of Labor": 0.96,
+          "reporter": 0.27364979224622693,
+          "analyst": 0.27364979224622693,
+          "editor": 0.27364979224622693,
+          "resident": 0.27364979224622693,
+          "organizer": 0.27364979224622693
+        }
+      }
+    },
+    "resident": {
+      "group": "community",
+      "role": "Reader who pays attention to timely stories shared by neighbors.",
+      "prior_yes": 0.4554195804195804,
+      "share_budget": 2,
+      "profile": {
+        "attention_slots": 1,
+        "share_threshold": 0.51,
+        "openness": 0.72,
+        "affect_sensitivity": 0.7,
+        "source_trust": {
+          "U.S. Department of Labor": 0.96,
+          "reporter": 0.6167428331814906,
+          "analyst": 0.6167428331814906,
+          "editor": 0.6167428331814906,
+          "moderator": 0.6167428331814906,
+          "organizer": 0.6167428331814906
+        }
+      }
+    },
+    "organizer": {
+      "group": "community",
+      "role": "Organizer who prefers evidence relevant to the community.",
+      "prior_yes": 0.4554195804195804,
+      "share_budget": 2,
+      "profile": {
+        "attention_slots": 1,
+        "share_threshold": 0.65,
+        "openness": 0.78,
+        "affect_sensitivity": 0.7,
+        "source_trust": {
+          "U.S. Department of Labor": 0.96,
+          "reporter": 0.36790928032426035,
+          "analyst": 0.36790928032426035,
+          "editor": 0.36790928032426035,
+          "moderator": 0.36790928032426035,
+          "resident": 0.36790928032426035
+        }
+      }
+    }
+  },
+  "followers": {
+    "reporter": [
+      "analyst",
+      "editor"
+    ],
+    "analyst": [
+      "editor"
+    ],
+    "editor": [
+      "moderator"
+    ],
+    "moderator": [
+      "organizer",
+      "resident"
+    ],
+    "organizer": [
+      "resident"
+    ],
+    "resident": [
+      "organizer"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "claims-nov12",
+      "claim": "U.S. Department of Labor/claims-nov12",
+      "origin": "U.S. Department of Labor",
+      "content": "U.S. Department of Labor \u2022 2026-11-12 \u2022 November 12 weekly unemployment insurance claims\nThe advance count for the week ending November 7 was 200,000, up from a revised 191,000 the prior week. The four-week average remained 195,250.",
+      "probability_yes": null,
+      "confidence": 0.0,
+      "salience": 0.4,
+      "affect": [
+        0.05,
+        0.08,
+        0.2,
+        0.33,
+        0.5,
+        0.1,
+        0.15
+      ],
+      "available_tick": 0
+    },
+    {
+      "id": "jobs-oct",
+      "claim": "BLS/jobs-oct",
+      "origin": "BLS",
+      "content": "BLS \u2022 2026-11-06 \u2022 October 2026 employment situation\nEmployers added 165,000 nonfarm payroll jobs in October. The household survey's unemployment rate was 4.1%. Professional and business services, health care, and transportation and warehousing gained jobs.",
+      "probability_yes": null,
+      "confidence": 0.0,
+      "salience": 0.74,
+      "affect": [
+        0.05,
+        0.08,
+        0.2,
+        0.33,
+        0.5,
+        0.1,
+        0.15
+      ],
+      "available_tick": 0
+    },
+    {
+      "id": "claims-nov19",
+      "claim": "U.S. Department of Labor/claims-nov19",
+      "origin": "U.S. Department of Labor",
+      "content": "U.S. Department of Labor \u2022 2026-11-19 \u2022 Weekly unemployment insurance claims\nThe advance seasonally adjusted count for the week ending November 14 was 203,000. The prior week was revised to 202,000, and the four-week average was 197,750.",
+      "probability_yes": 0.5924956369982548,
+      "confidence": 1.0,
+      "salience": 0.88,
+      "affect": [
+        0.05,
+        0.05,
+        0.15,
+        0.08,
+        0.65,
+        0.05,
+        0.25
+      ],
+      "available_tick": 1
+    },
+    {
+      "id": "jolts-sep",
+      "claim": "BLS/jolts-sep",
+      "origin": "BLS",
+      "content": "BLS \u2022 2026-11-03 \u2022 September 2026 job openings and labor turnover\nSeptember JOLTS reported about 7.5 million openings, 5.4 million hires and 5.3 million separations. Quits increased to 3.4 million while layoffs and discharges remained near 1.6 million.",
+      "probability_yes": null,
+      "confidence": 0.0,
+      "salience": 0.74,
+      "affect": [
+        0.05,
+        0.08,
+        0.2,
+        0.33,
+        0.5,
+        0.1,
+        0.15
+      ],
+      "available_tick": 0
+    }
+  ],
+  "events": [
+    {
+      "tick": 0,
+      "kind": "release",
+      "source_id": "claims-nov12",
+      "audience": [
+        "research",
+        "community"
+      ]
+    },
+    {
+      "tick": 0,
+      "kind": "release",
+      "source_id": "jobs-oct",
+      "audience": [
+        "community"
+      ]
+    },
+    {
+      "tick": 1,
+      "kind": "release",
+      "source_id": "claims-nov19",
+      "audience": [
+        "research"
+      ]
+    },
+    {
+      "tick": 0,
+      "kind": "release",
+      "source_id": "jolts-sep",
+      "audience": [
+        "community"
+      ]
+    }
+  ],
+  "event_forecast": {
+    "scope": "initial-claims:one-release-ahead",
+    "baseline_source_id": "claims-nov19",
+    "source_groups": {
+      "claims-nov19": "official-claims-series"
+    },
+    "strategies": {
+      "reporter": "reporter",
+      "analyst": "analyst",
+      "editor": "editor",
+      "moderator": "moderator",
+      "resident": "resident",
+      "organizer": "organizer"
+    },
+    "strength": 0.5,
+    "history": []
+  },
+  "forecast": {
+    "event_id": "KXJOBLESSCLAIMS-26NOV25-200000",
+    "question": "How many initial jobless claims will there be the week ending Nov 21, 2026? (Yes selection: At least 200,000)",
+    "settlement_rule": "If there are at least 200,000 initial jobless claims for the week ending Nov 21, 2026, then the market resolves to Yes.",
+    "source_cutoff_at": "2026-11-24T19:54:24.885143Z",
+    "forecast_deadline_at": "2026-11-25T13:29:00Z"
+  },
+  "provenance": {
+    "evidence": {
+      "claims-nov12": {
+        "sha256": "88bf661d07a53a8677dfa749e0e6b71c98ef1ebe3297b8e087d0f6270853461b",
+        "published_on": "2026-11-12",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20261694.pdf"
+      },
+      "jobs-oct": {
+        "sha256": "73639cffebfb2ebeee5017d323c8d4933faccbdebfdffc5dc7133f0f8a6886c5",
+        "published_on": "2026-11-06",
+        "url": "https://www.bls.gov/news.release/archives/empsit_11062026.htm"
+      },
+      "claims-nov19": {
+        "sha256": "26a1d41ded4561b5bea5f0c816e71cc41d3425f705c5033506344157760bf3e7",
+        "published_on": "2026-11-19",
+        "url": "https://www.dol.gov/ui/data.pdf?os=vb"
+      },
+      "jolts-sep": {
+        "sha256": "14af1ac4b788d7b6b0553bec67112d0c22973d1703910aa7b34acadf00acdb63",
+        "published_on": "2026-11-03",
+        "url": "https://www.bls.gov/news.release/archives/jolts_11032026.htm"
+      }
+    },
+    "history_sha256": "9c3bff1a97f8cc231100294e361edf8d2391f3ea9507d1b08ecdf129ef4e7be7",
+    "history_vintage": "2025-12-31",
+    "enrollment_sha256": "6e65f0df182abb52266bba017b200e1a60e00895860f597e89a992850e9b760e",
+    "human_calibration_sha256": "cf3f44b120522b11bc1dbdc9eb53776d0f25bb7f21fe3c9f9364bd8042963b12",
+    "historical_prior_yes": 0.4554195804195804,
+    "standalone_latest_release_yes": 0.5924956369982548,
+    "design": "Real pre-cutoff evidence and fixed official outcome. Roles, affect inputs, network, and visibility schedule are modeled scenario assumptions."
+  },
+  "demo_intervention": {
+    "source_id": "claims-nov19",
+    "audience": [
+      "moderator"
+    ],
+    "tick": 1
+  }
+}

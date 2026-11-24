@@ -271,7 +271,7 @@ async def _run_case(run_dir: Path, seed: int, fixture: bool, shared_pre_discussi
 
 def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 0) -> dict:
     from app.prescience.forecast import ForecastConfig
-    from app.prescience.forecast_report import OUTCOME_FILE, score_forecast
+    from app.prescience.forecast_report import OUTCOME_FILE, binary_brier, score_forecast
     from app.prescience.twitter_audit import audit_run
 
     run_dir = output_dir / name
@@ -286,6 +286,10 @@ def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 
                 "settlement_rule": settings.settlement_rule, "phases": counts["forecast"],
             }, output_dir / OUTCOME_FILE)
             counts["forecast"] = {**forecast["phases"], "resolution": forecast["resolution"]}
+            if "belief_forecast" in counts and forecast["resolution"]["status"] == "resolved":
+                belief = counts["belief_forecast"]
+                belief["brier_before"] = binary_brier(belief["pre_discussion"], forecast["resolution"]["outcome"])
+                belief["brier_after"] = binary_brier(belief["post_discussion"], forecast["resolution"]["outcome"])
         print(f"{name}: {counts['activations']} activations, {counts['observed_reposts']} observed native reposts")
         return {"passed": True, **counts}
     except (RuntimeError, ValueError, OSError, KeyError, sqlite3.Error) as error:

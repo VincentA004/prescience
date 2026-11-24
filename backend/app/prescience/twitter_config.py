@@ -2,10 +2,11 @@
 
 import math
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from random import Random
 
 from .evidence_ranking import EvidenceRanker
+from .belief import BeliefSettings
 from .state_engine import DEFAULT_NOISE_SCALE, ActorState, EmotionVector, validate_emotion_vector
 
 
@@ -18,6 +19,7 @@ class PrescienceTwitterConfig:
     beta: float
     noise_scale: float
     ranking: EvidenceRanker | None = None
+    belief: BeliefSettings | None = None
 
     @classmethod
     def from_simulation_config(cls, config: dict) -> "PrescienceTwitterConfig":
@@ -78,7 +80,15 @@ class PrescienceTwitterConfig:
                 settlement_rule=config["forecast"].get("settlement_rule"),
             )
             source_readouts = dict(ranking.readouts)
-        return cls(settings["seed"], baseline, source_readouts, source_assignments, beta, noise_scale, ranking)
+        belief = None
+        if "belief" in settings:
+            if "forecast" not in config or ranking is None:
+                raise ValueError("Actor belief requires forecast ballots and a fixed-budget evidence ranker")
+            belief_config = settings["belief"]
+            belief = BeliefSettings.from_config(belief_config, set(source_assignments.values()), ranking.readout_sources)
+            if ranking.variant == "text":
+                belief = replace(belief, neural_weight=0.0)
+        return cls(settings["seed"], baseline, source_readouts, source_assignments, beta, noise_scale, ranking, belief)
 
     def create_actor_state(self, actor_id: int) -> ActorState:
         return ActorState(

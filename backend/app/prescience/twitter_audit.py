@@ -9,9 +9,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .action_controller import ActionController, ObservedPost, RepostDecision
+from .belief import beliefs_from_ballots, pooled_beliefs
 from .evidence_ranking import EvidenceCandidate, eligible_evidence
 from .forecast import BALLOT_FILE, ForecastConfig, audit_ballots
 from .multimodal import RUN_INPUT_FILE, load_clip_readouts
+from .round_journal import JOURNAL_DIR, read_journal
 from .state_engine import StateUpdate
 from .twitter_config import PrescienceTwitterConfig
 
@@ -199,11 +201,21 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
         seen[actor].add(post_id)
     actor_ids = {actor for _, actor in scheduled}
     states = {actor: settings.create_actor_state(actor) for actor in actor_ids}
+    beliefs = None
+    checkpoints = {}
+    if settings.belief is not None:
+        saved = json.loads((run_dir / BALLOT_FILE).read_bytes())
+        beliefs = beliefs_from_ballots(settings.belief, saved["phases"]["pre_discussion"])
+        initial, journal_rounds = read_journal(run_dir / JOURNAL_DIR)
+        _require(initial["payload"]["actors"] == _belief_checkpoint(beliefs), "Journal starting ballots disagree with OASIS")
+        remaining_by_round = Counter(scheduled.values())
     controllers = {
         actor: ActionController(actor, settings.baseline, seed=settings.seed, beta=settings.beta)
         for actor in actor_ids
     } if settings.ranking is None else {}
     succeeded = defaultdict(set)
+    quoted = defaultdict(set)
+    forecast_score_ranking = settings.ranking is not None and settings.ranking.forecast_scores is not None
     replay = []
     attempts = 0
     rejected = 0
@@ -243,6 +255,7 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
             observed.append(ObservedPost(post_id, author, parent if quote is None else None))
         candidates = eligible_evidence(
             actor, observed, source_posts, settings.source_assignments.get(actor), succeeded[actor],
+            quoted_targets=quoted[actor] if forecast_score_ranking else frozenset(),
         ) if include_replay or settings.ranking is not None else ()
         if settings.ranking is None:
             recomputed = controllers[actor].decide(
@@ -252,6 +265,13 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
             recomputed, evidence = settings.ranking.decide(actor, round_number, state.decayed_state, candidates)
             _require(_agrees(decision.get("evidence"), asdict(evidence)), f"Replay mismatch in evidence ranking for {label}")
             opportunities += evidence.opportunity
+        if beliefs is not None:
+            update = beliefs[actor].observe(source_ids)
+            _require(decision.get("belief") == update, f"Replay mismatch in actor belief for {label}")
+            _require(decision.get("fork_candidates") == [asdict(c) for c in candidates], f"Fork candidates differ for {label}")
+            remaining_by_round[round_number] -= 1
+            if remaining_by_round[round_number] == 0:
+                checkpoints[round_number] = _belief_checkpoint(beliefs)
         repost = decision["repost"]
         _require(_agrees(repost["actor_id"], actor), f"Decision attributed to the wrong actor for {label}")
         recorded_fields = asdict(recomputed)
@@ -286,6 +306,8 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
             fallbacks += 1
             _require(outcome["action"] == "llm_fallback" and all(action != "repost" for action, _ in executed),
                      f"LLM fallback executed native repost for {label}")
+        if forecast_score_ranking:
+            quoted[actor].update(posts[info["new_post_id"]][1] for action, info in executed if action == "quote_post")
         if include_replay:
             replay.append(ReplayedActivation(step, tuple(feed_post_ids), state, recomputed, successful_repost, candidates))
     counts = {
@@ -294,6 +316,18 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
     }
     if include_replay:
         counts["replay"] = replay
+    if beliefs is not None:
+        _require([item["payload"]["round"] for item in journal_rounds] == list(checkpoints), "Journal misses a scheduled round")
+        events_by_round = defaultdict(list)
+        for (round_number, _), entries in sorted(records.items()):
+            events_by_round[round_number].extend(entries)
+        for item in journal_rounds:
+            row = item["payload"]
+            round_number = row["round"]
+            _require(row["actors"] == checkpoints[round_number] and row["events"] == events_by_round[round_number],
+                     f"Journal checkpoint disagrees with execution at round {round_number}")
+        head = journal_rounds[-1]["sha256"] if journal_rounds else initial["sha256"]
+        counts["belief_forecast"] = {**pooled_beliefs(beliefs), "rounds": len(journal_rounds), "journal_sha256": head}
     if settings.ranking is not None:
         counts["evidence_ranking"] = {
             "variant": settings.ranking.variant, "repost_opportunities": opportunities,
@@ -305,6 +339,8 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
                 "opportunities": {str(actor): sorted(rounds) for actor, rounds in settings.ranking.opportunities.items()},
             },
         }
+        if forecast_score_ranking:
+            counts["evidence_ranking"]["protocol"]["forecast_scores_sha256"] = settings.ranking.forecast_scores_sha256
         if "forecast" in config:
             forecast = json.loads((run_dir / BALLOT_FILE).read_bytes())
             ballots = forecast["phases"]["post_discussion"]["ballots"]
@@ -315,3 +351,7 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
                 "actors_citing_each_source": dict(sorted(cited.items())),
             })
     return counts
+
+
+def _belief_checkpoint(beliefs) -> dict:
+    return {str(actor): belief.snapshot() for actor, belief in sorted(beliefs.items())}

@@ -11,7 +11,9 @@ from oasis.environment.env import OasisEnv
 from oasis.social_agent.agent_environment import SocialEnvironment
 
 from .action_controller import ActionController, ObservedPost
+from .belief import beliefs_from_ballots
 from .evidence_ranking import eligible_evidence
+from .round_journal import JOURNAL_DIR, RoundJournal
 from .state_engine import ActorState, SourceObservation
 from .twitter_config import PrescienceTwitterConfig
 
@@ -49,6 +51,9 @@ class PrescienceTwitterEnv(OasisEnv):
         self._round_number = None
         self._activation_errors: list[Exception] = []
         self._source_posts: dict[int, str] = {}
+        self._beliefs = {}
+        self._journal = None
+        self._round_events: list[dict] = []
         self._actors = {
             actor_id: _Actor(
                 settings.create_actor_state(actor_id),
@@ -60,8 +65,19 @@ class PrescienceTwitterEnv(OasisEnv):
 
     def _trace(self, event: str, actor_id: int, **record) -> None:
         entry = {"event": event, "actor_id": actor_id, "round_number": self._round_number, **record}
+        if self._journal is not None and self._round_number is not None:
+            self._round_events.append(entry)
         with self._trace_path.open("a", encoding="utf-8") as trace:
             trace.write(json.dumps(entry, allow_nan=False) + "\n")
+
+    def start_beliefs(self, phase: dict) -> None:
+        self._beliefs = beliefs_from_ballots(self._settings.belief, phase)
+        if self._beliefs.keys() != self._actors.keys():
+            raise ValueError("Belief checkpoints require one starting ballot for each actor")
+        self._journal = RoundJournal(self._trace_path.parent / JOURNAL_DIR, self._belief_checkpoint())
+
+    def _belief_checkpoint(self) -> dict:
+        return {str(actor): belief.snapshot() for actor, belief in sorted(self._beliefs.items())}
 
     def record_initial_sources(self) -> None:
         """Bind source IDs to posts published by the existing initial-post step."""
@@ -111,10 +127,13 @@ class PrescienceTwitterEnv(OasisEnv):
     async def step(self, actions, *, round_number: int | None = None) -> None:
         self._round_number = round_number
         self._activation_errors.clear()
+        self._round_events.clear()
         try:
             await super().step(actions)
             if self._activation_errors:
                 raise self._activation_errors[0]
+            if self._journal is not None and round_number is not None:
+                self._journal.append(round_number, self._round_events, self._belief_checkpoint())
         finally:
             self._round_number = None
 
@@ -144,6 +163,9 @@ class PrescienceTwitterEnv(OasisEnv):
         )
         update = actor.state.activate(self._round_number, actor.initial_sources + feed_sources)
         actor.initial_sources.clear()
+        belief_trace = {}
+        if actor_id in self._beliefs:
+            belief_trace["belief"] = self._beliefs[actor_id].observe(update.observed_source_ids)
         ranking = self._settings.ranking
         if ranking is None:
             decision = actor.controller.decide(
@@ -153,12 +175,21 @@ class PrescienceTwitterEnv(OasisEnv):
             )
             self._trace("decision", actor_id, state=asdict(update), repost=asdict(decision))
         else:
+            quoted_targets = frozenset()
+            if ranking.forecast_scores is not None:
+                quoted_targets = {post_id for (post_id,) in self.platform.db.execute(
+                    "SELECT original_post_id FROM post WHERE user_id = ? AND quote_content IS NOT NULL",
+                    (actor_id,),
+                )}
             candidates = eligible_evidence(
                 actor_id, actor.observed_posts.values(), self._source_posts,
-                self._settings.source_assignments.get(actor_id), actor.reposted_targets,
+                self._settings.source_assignments.get(actor_id), actor.reposted_targets, quoted_targets=quoted_targets,
             )
             decision, evidence = ranking.decide(actor_id, self._round_number, update.decayed_state, candidates)
-            self._trace("decision", actor_id, state=asdict(update), repost=asdict(decision), evidence=asdict(evidence))
+            if belief_trace:
+                belief_trace["fork_candidates"] = [asdict(candidate) for candidate in candidates]
+            self._trace("decision", actor_id, state=asdict(update), repost=asdict(decision), evidence=asdict(evidence),
+                        **belief_trace)
 
         original_env = agent.env
         agent.env = _FeedSnapshot(original_env.action, posts)

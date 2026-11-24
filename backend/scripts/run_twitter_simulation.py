@@ -758,6 +758,8 @@ class TwitterSimulationRunner:
 
         if self.forecast_ballots is not None:
             await self._collect_forecast("pre_discussion")
+            if self.prescience is not None and self.prescience.belief is not None:
+                self.env.start_beliefs(self.forecast_ballots.report["phases"]["pre_discussion"])
         
         # 主模拟循环
         print("\n开始模拟循环...")

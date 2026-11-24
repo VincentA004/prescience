@@ -103,7 +103,7 @@ def _replay(run_dir: Path, settings: dict, shared: dict, arm: str) -> dict:
     return pooled_beliefs(beliefs)
 
 
-def evaluate(archive: Path, trial: Path, maps: Path, freeze_path: Path) -> dict:
+def matched_events(archive: Path, trial: Path, maps: Path, freeze_path: Path) -> tuple[dict, list[dict]]:
     calibration = json.loads(freeze_path.read_bytes())
     if sha256_file(archive / "development.json") != calibration["development_sha256"]:
         raise ValueError("The frozen calibration development manifest changed")
@@ -151,11 +151,20 @@ def evaluate(archive: Path, trial: Path, maps: Path, freeze_path: Path) -> dict:
             raise ValueError(f"{key} stock inputs differ from the matched controls")
         stock_audit = audit_run(stock / "stock", stock_config)
         outcome = _resolution(trial / "outcomes" / f"{key}.json", event)
-        p_yes = {"stock": stock_audit["forecast"]["post_discussion"]["probability_yes"],
-                 "no-discussion": shared["probability_yes"]}
+        rows.append({"event": key, "outcome": outcome, "live": live, "settings": settings, "shared": shared,
+                     "stock": stock_audit["forecast"]["post_discussion"]["probability_yes"]})
+    return calibration, rows
+
+
+def evaluate(archive: Path, trial: Path, maps: Path, freeze_path: Path) -> dict:
+    calibration, matched = matched_events(archive, trial, maps, freeze_path)
+    rows = []
+    for row in matched:
+        settings, shared, live, outcome = (row[key] for key in ("settings", "shared", "live", "outcome"))
+        p_yes = {"stock": row["stock"], "no-discussion": shared["probability_yes"]}
         for arm, label in ARMS.items():
             p_yes[label] = _replay(live / arm, settings, shared, arm)["post_discussion"]
-        rows.append({"event": key, "outcome": outcome, "p_yes": p_yes,
+        rows.append({"event": row["event"], "outcome": outcome, "p_yes": p_yes,
                      "source_update_inputs": {source: {"log_odds_shift": row["log_odds_shift"],
                                                        "confidence": row["confidence"]}
                                               for source, row in settings["sources"].items()},

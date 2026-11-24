@@ -5,15 +5,15 @@ import math
 import sqlite3
 from collections import Counter, defaultdict
 from contextlib import closing
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 from .action_controller import ActionController, ObservedPost, RepostDecision
-from .belief import beliefs_from_ballots, pooled_beliefs
+from .belief import BayesianBeliefSettings, beliefs_from_ballots, pooled_beliefs
 from .evidence_ranking import EvidenceCandidate, eligible_evidence
 from .forecast import BALLOT_FILE, ForecastConfig, audit_ballots
 from .multimodal import RUN_INPUT_FILE, load_clip_readouts
-from .round_journal import JOURNAL_DIR, read_journal
+from .round_journal import JOURNAL_DIR, fingerprint, read_journal
 from .state_engine import StateUpdate
 from .twitter_config import PrescienceTwitterConfig
 
@@ -202,10 +202,30 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
     actor_ids = {actor for _, actor in scheduled}
     states = {actor: settings.create_actor_state(actor) for actor in actor_ids}
     beliefs = None
+    bayesian_beliefs = None
+    encoded_beliefs = None
+    trusted_beliefs = None
     checkpoints = {}
+    comparison = config["prescience"].get("bayesian_comparison")
+    if comparison is not None:
+        _require(settings.belief is not None and settings.belief.bayesian is None,
+                 "Bayesian comparison requires an existing belief policy as its control")
     if settings.belief is not None:
         saved = json.loads((run_dir / BALLOT_FILE).read_bytes())
-        beliefs = beliefs_from_ballots(settings.belief, saved["phases"]["pre_discussion"])
+        starting = saved["phases"]["pre_discussion"]
+        beliefs = beliefs_from_ballots(settings.belief, starting)
+        if comparison is not None:
+            policy = BayesianBeliefSettings.from_config(comparison, set(settings.belief.signals))
+            fixed = replace(policy, encoder=None, dynamic_trust=None)
+            bayesian_beliefs = beliefs_from_ballots(replace(settings.belief, bayesian=fixed), starting)
+            if policy.encoder is not None:
+                encoded_beliefs = beliefs_from_ballots(
+                    replace(settings.belief, bayesian=replace(policy, dynamic_trust=None)), starting,
+                )
+            if policy.dynamic_trust is not None:
+                trusted_beliefs = beliefs_from_ballots(
+                    replace(settings.belief, bayesian=replace(policy, encoder=None)), starting,
+                )
         initial, journal_rounds = read_journal(run_dir / JOURNAL_DIR)
         _require(initial["payload"]["actors"] == _belief_checkpoint(beliefs), "Journal starting ballots disagree with OASIS")
         remaining_by_round = Counter(scheduled.values())
@@ -269,6 +289,12 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
             update = beliefs[actor].observe(source_ids)
             _require(decision.get("belief") == update, f"Replay mismatch in actor belief for {label}")
             _require(decision.get("fork_candidates") == [asdict(c) for c in candidates], f"Fork candidates differ for {label}")
+            if bayesian_beliefs is not None:
+                bayesian_beliefs[actor].observe(source_ids)
+            if encoded_beliefs is not None:
+                encoded_beliefs[actor].observe(source_ids)
+            if trusted_beliefs is not None:
+                trusted_beliefs[actor].observe(source_ids)
             remaining_by_round[round_number] -= 1
             if remaining_by_round[round_number] == 0:
                 checkpoints[round_number] = _belief_checkpoint(beliefs)
@@ -328,6 +354,37 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
                      f"Journal checkpoint disagrees with execution at round {round_number}")
         head = journal_rounds[-1]["sha256"] if journal_rounds else initial["sha256"]
         counts["belief_forecast"] = {**pooled_beliefs(beliefs), "rounds": len(journal_rounds), "journal_sha256": head}
+        if bayesian_beliefs is not None:
+            counts["bayesian_forecast"] = {
+                **pooled_beliefs(bayesian_beliefs), "rounds": len(journal_rounds), "journal_sha256": head,
+                "mode": "fixed_feed_replay",
+                "profile_config_sha256": fingerprint({key: item for key, item in comparison.items()
+                                                       if key not in ("encoder", "dynamic_trust")}),
+                "actors": [
+                    {"actor_id": actor, "existing_probability_yes": beliefs[actor].probability, **belief.snapshot()}
+                    for actor, belief in sorted(bayesian_beliefs.items())
+                ],
+            }
+        if encoded_beliefs is not None:
+            counts["actor_encoder_forecast"] = {
+                **pooled_beliefs(encoded_beliefs), "rounds": len(journal_rounds), "journal_sha256": head,
+                "mode": "fixed_feed_replay", "encoder_sha256": fingerprint(comparison["encoder"]["checkpoint"]),
+                "feedback_sha256": fingerprint(comparison["encoder"]["histories"]),
+                "variant": comparison["encoder"]["checkpoint"]["variant"],
+                "actors": [
+                    {"actor_id": actor, "fixed_probability_yes": bayesian_beliefs[actor].probability, **belief.snapshot()}
+                    for actor, belief in sorted(encoded_beliefs.items())
+                ],
+            }
+        if trusted_beliefs is not None:
+            counts["dynamic_trust_forecast"] = {
+                **pooled_beliefs(trusted_beliefs), "rounds": len(journal_rounds), "journal_sha256": head,
+                "mode": "fixed_feed_replay", "feedback_sha256": fingerprint(comparison["dynamic_trust"]),
+                "actors": [
+                    {"actor_id": actor, "fixed_probability_yes": bayesian_beliefs[actor].probability, **belief.snapshot()}
+                    for actor, belief in sorted(trusted_beliefs.items())
+                ],
+            }
     if settings.ranking is not None:
         counts["evidence_ranking"] = {
             "variant": settings.ranking.variant, "repost_opportunities": opportunities,

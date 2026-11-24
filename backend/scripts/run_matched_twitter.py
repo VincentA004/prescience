@@ -76,6 +76,53 @@ def _smoke_inputs() -> tuple[dict, str]:
     return config, profiles
 
 
+def _bayesian_smoke_inputs() -> tuple[dict, str]:
+    from app.prescience.bayesian_belief import PEER_WEIGHTS
+
+    config, profiles = _smoke_inputs()
+    settings = config["prescience"]
+    settings["evidence_ranking"] = {"neutral_scale": 0.04, "reposts_per_actor": 1}
+    settings["belief"] = {
+        "strength": 0.5, "max_log_odds_shift": 2.0, "neural_weight": 0.0,
+        "sources": {
+            "schedule": {"claim": "vote", "origin": "board", "log_odds_shift": 1.5, "confidence": 1, "latent": [1]},
+            "cost": {"claim": "cost", "origin": "staff", "log_odds_shift": -1, "confidence": 1, "latent": [0]},
+            "advice": {"claim": "service", "origin": "rider", "log_odds_shift": 1, "confidence": 1, "latent": [0]},
+        },
+        "bayesian": {
+            "reference_peer_weight": 0.5,
+            "source_channels": {"schedule": "direct", "cost": "direct", "advice": "peer"},
+            "actor_profiles": {
+                str(actor): [0.5 if index in (actor * 10, actor * 10 + 20) else 0.0
+                             for index in range(len(PEER_WEIGHTS))]
+                for actor in range(4)
+            },
+        },
+    }
+    settings["source_readouts"]["advice"] = [0.55] * 7
+    config["activation_schedule"] = [[0, 1, 2, 3]] * 2
+    config["event_config"]["initial_posts"].append({
+        "poster_agent_id": 2, "source_id": "advice",
+        "content": "As a regular rider, I think the board is more likely to approve the pilot after the neighborhood turnout.",
+    })
+    return config, profiles
+
+
+def _actor_encoder_smoke_inputs() -> tuple[dict, str]:
+    config, profiles = _bayesian_smoke_inputs()
+    weights = Path(__file__).resolve().parents[1] / "fixtures" / "actor_encoder" / "fmri-encoder.json"
+    config["prescience"]["belief"]["bayesian"]["encoder"] = {
+        "checkpoint": json.loads(weights.read_bytes()),
+        "histories": {
+            str(actor): {"rider": [
+                {"high_stake": 1, "investment": 0.5, "reciprocated": int(actor < 2)}
+                for _ in range(5)
+            ]} for actor in range(4)
+        },
+    }
+    return config, profiles
+
+
 def _validate_inputs(config: dict, profiles: str, policies: tuple[str, ...] = POLICIES) -> None:
     settings = config.get("prescience")
     if not isinstance(settings, dict) or type(settings.get("seed")) is not int:
@@ -88,6 +135,10 @@ def _validate_inputs(config: dict, profiles: str, policies: tuple[str, ...] = PO
     if not isinstance(schedule, list) or not schedule or not any(schedule):
         raise ValueError("activation_schedule must contain at least one active round")
     actor_count = len(list(csv.DictReader(profiles.splitlines())))
+    if "fixture_starting_probabilities" in config:
+        priors = config["fixture_starting_probabilities"]
+        if not isinstance(priors, list) or len(priors) != actor_count:
+            raise ValueError("Fixture starting probabilities must cover every simulation actor")
     for round_number, actors in enumerate(schedule):
         if not isinstance(actors, list) or any(
             type(actor) is not int or not 0 <= actor < actor_count for actor in actors
@@ -141,6 +192,18 @@ def _install_fixture(runner) -> None:
     from camel.types import ModelType
     from oasis import Platform
     from openai.types.chat import ChatCompletionMessageToolCall
+    from app.prescience.forecast import _ballot_seed
+
+    prior_values = runner.config.get("fixture_starting_probabilities", [])
+    if not isinstance(prior_values, list) or any(
+        type(value) not in (int, float) or not 0 <= value <= 1 for value in prior_values
+    ):
+        raise ValueError("Fixture starting probabilities must be an array of Yes probabilities")
+    archived_ballots = {}
+    if prior_values:
+        seed = runner.config["forecast"]["seed"]
+        archived_ballots = {_ballot_seed(seed, "pre_discussion", actor, attempt): value
+                            for actor, value in enumerate(prior_values) for attempt in range(2)}
 
     class FixtureModel(StubModel):
         def __init__(self):
@@ -191,7 +254,7 @@ def _install_fixture(runner) -> None:
             context = json.loads(messages[1]["content"])
             citations = [post["observation_id"] for post in context["observed_sources"]]
             raw = json.dumps({
-                "probability_yes": 0.75 if citations else 0.25,
+                "probability_yes": archived_ballots.get(seed, 0.75 if citations else 0.25),
                 "supporting_observation_ids": citations,
             })
             return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=raw))])
@@ -286,10 +349,13 @@ def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 
                 "settlement_rule": settings.settlement_rule, "phases": counts["forecast"],
             }, output_dir / OUTCOME_FILE)
             counts["forecast"] = {**forecast["phases"], "resolution": forecast["resolution"]}
-            if "belief_forecast" in counts and forecast["resolution"]["status"] == "resolved":
-                belief = counts["belief_forecast"]
-                belief["brier_before"] = binary_brier(belief["pre_discussion"], forecast["resolution"]["outcome"])
-                belief["brier_after"] = binary_brier(belief["post_discussion"], forecast["resolution"]["outcome"])
+            if forecast["resolution"]["status"] == "resolved":
+                outcome = forecast["resolution"]["outcome"]
+                for key in ("belief_forecast", "bayesian_forecast", "actor_encoder_forecast", "dynamic_trust_forecast"):
+                    if key in counts:
+                        belief = counts[key]
+                        belief["brier_before"] = binary_brier(belief["pre_discussion"], outcome)
+                        belief["brier_after"] = binary_brier(belief["post_discussion"], outcome)
         print(f"{name}: {counts['activations']} activations, {counts['observed_reposts']} observed native reposts")
         return {"passed": True, **counts}
     except (RuntimeError, ValueError, OSError, KeyError, sqlite3.Error) as error:
@@ -335,8 +401,9 @@ def _validate_stock_reference(root: Path, config: dict, profiles: str, report: d
 def _run_matched(
     output_dir: Path, config: dict, profiles: str, fixture: bool, *,
     config_dir: Path, policies: tuple[str, ...] = POLICIES, stock_reference: Path | None = None,
-    paid_ranked_pilot: bool = False, local_ranked_validation: bool = False,
+    paid_ranked_pilot: bool = False, local_ranked_validation: bool = False, bayesian_comparison: bool = False,
 ) -> bool:
+    from app.prescience.belief import BeliefSettings
     from app.prescience.evidence_ranking import RANKING_ARMS
     from app.prescience.forecast import SHARED_BALLOT_FILE
     from app.openrouter import OpenRouterSettings, openrouter_enabled
@@ -344,7 +411,20 @@ def _run_matched(
     from app.prescience.multimodal import CACHE_FILE, load_clip_readouts
 
     _validate_inputs(config, profiles, policies)
+    if "fixture_starting_probabilities" in config and not fixture:
+        raise ValueError("Archived fixture starting probabilities require a scripted fixture run")
     ranked_policies = set(policies).intersection(RANKED_POLICIES)
+    comparison = None
+    if bayesian_comparison:
+        belief = config["prescience"].get("belief")
+        if ("tribe-ranked" not in ranked_policies or "forecast" not in config
+                or not isinstance(belief, dict) or "bayesian" not in belief):
+            raise ValueError("Bayesian comparison needs tribe-ranked, a forecast, and prescience.belief.bayesian")
+        comparison = belief["bayesian"]
+        sources = {post["source_id"] for post in config["event_config"]["initial_posts"] if "source_id" in post}
+        policy = BeliefSettings.from_config(belief, sources).bayesian
+        if policy.actor_profiles.keys() != set(range(len(list(csv.DictReader(profiles.splitlines()))))):
+            raise ValueError("Bayesian profiles must cover the actors in twitter_profiles.csv")
     own_ranked_ballots = paid_ranked_pilot or local_ranked_validation
     if ranked_policies and "stock" not in policies and stock_reference is None and not own_ranked_ballots:
         raise ValueError("Ranked conditions require stock or an audited --stock-reference")
@@ -390,6 +470,8 @@ def _run_matched(
         }}
     shared = {key: value for key, value in config.items() if key != "prescience"}
     settings = {key: value for key, value in config["prescience"].items() if key != "evidence_ranking"}
+    if comparison is not None:
+        settings["belief"] = {key: value for key, value in settings["belief"].items() if key != "bayesian"}
     conditions = {
         "stock": shared,
         "beta-zero": {**shared, "prescience": {**settings, "beta": 0.0}},
@@ -401,6 +483,8 @@ def _run_matched(
                 **config["prescience"]["evidence_ranking"], "variant": RANKING_ARMS[policy],
             },
         }}
+    if comparison is not None:
+        conditions["tribe-ranked"]["prescience"]["bayesian_comparison"] = comparison
     report = {
         "input_mode": "offline_fixture" if fixture else "live",
         "seed": settings["seed"],
@@ -509,10 +593,18 @@ def main() -> int:
     parser.add_argument("--shared-pre-discussion", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--stock-reference", type=Path, help="Reuse starting ballots from this audited stock repeat")
     parser.add_argument("--conditions", nargs="+", choices=(*POLICIES, *RANKED_POLICIES))
+    parser.add_argument("--bayesian-comparison", action="store_true",
+                        help="Report Bayesian beliefs from the same audited tribe-ranked feeds")
+    parser.add_argument("--actor-encoder-demo", action="store_true",
+                        help="Add the trained actor encoder and scripted peer histories to the offline fixture")
     ranked_mode = parser.add_mutually_exclusive_group()
     ranked_mode.add_argument("--paid-ranked-pilot", action="store_true", help="Run the three ranked arms on an opted-in paid route")
     ranked_mode.add_argument("--local-ranked-validation", action="store_true", help="Run the three learned ranked arms using local Ollama")
     args = parser.parse_args()
+    if args.actor_encoder_demo:
+        if not args.fixture or args.worker:
+            parser.error("--actor-encoder-demo requires --fixture")
+        args.bayesian_comparison = True
     ranked_validation = args.paid_ranked_pilot or args.local_ranked_validation
     if ranked_validation and (args.config is None or args.conditions is not None or args.stock_reference is not None):
         parser.error("Ranked pilot modes require --config and select their own matched conditions and starting ballots")
@@ -525,7 +617,10 @@ def main() -> int:
         return 0 if _report_saved(output_dir) else 1
     config_path = args.config or args.fixture_config
     if args.fixture:
-        config, profiles = _smoke_inputs()
+        make_fixture = _smoke_inputs
+        if args.bayesian_comparison:
+            make_fixture = _actor_encoder_smoke_inputs if args.actor_encoder_demo else _bayesian_smoke_inputs
+        config, profiles = make_fixture()
     elif config_path:
         config = json.loads(config_path.read_text(encoding="utf-8"))
         profiles = config_path.with_name("twitter_profiles.csv").read_text(encoding="utf-8")
@@ -533,13 +628,16 @@ def main() -> int:
         parser.error("choose --fixture, --fixture-config, --config, or --report-only")
     config_dir = config_path.resolve().parent if config_path else Path.cwd()
     defaults = ("stock", *RANKED_POLICIES) if "evidence_ranking" in config.get("prescience", {}) else POLICIES
+    if args.fixture and args.bayesian_comparison:
+        defaults = ("stock", "tribe-ranked")
     policies = RANKED_POLICIES if ranked_validation else tuple(args.conditions or defaults)
     if len(set(policies)) != len(policies):
         parser.error("Choose unique conditions")
     stock_reference = args.stock_reference.resolve() if args.stock_reference is not None else None
     return 0 if _run_matched(output_dir, config, profiles, args.fixture or args.fixture_config is not None, config_dir=config_dir,
                              policies=policies, stock_reference=stock_reference, paid_ranked_pilot=args.paid_ranked_pilot,
-                             local_ranked_validation=args.local_ranked_validation) else 1
+                             local_ranked_validation=args.local_ranked_validation,
+                             bayesian_comparison=args.bayesian_comparison) else 1
 
 
 if __name__ == "__main__":

@@ -5,9 +5,23 @@ import math
 import sqlite3
 from collections import Counter, defaultdict
 from contextlib import closing
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from .action_controller import ActionController, ObservedPost, RepostDecision
 from .forecast import BALLOT_FILE, ForecastConfig, audit_ballots
+from .multimodal import RUN_INPUT_FILE, load_clip_readouts
+from .state_engine import StateUpdate
+from .twitter_config import PrescienceTwitterConfig
+
+
+@dataclass(frozen=True, slots=True)
+class ReplayedActivation:
+    step: int
+    feed_post_ids: tuple[int, ...]
+    state: StateUpdate
+    repost: RepostDecision
+    successful_repost: bool
 
 
 def _require(condition: bool, message: str) -> None:
@@ -15,9 +29,15 @@ def _require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def audit_run(run_dir: Path, config: dict) -> dict:
-    """Verify the schedule, repost provenance, and duplicate-free execution."""
+def audit_run(run_dir: Path, config: dict, *, include_replay: bool = False) -> dict:
+    """Verify the schedule, controller arithmetic, repost provenance, and execution."""
     run_dir = run_dir.resolve()
+    clip_readouts = load_clip_readouts(config, run_dir)
+    if clip_readouts is not None:
+        recorded = json.loads((run_dir / RUN_INPUT_FILE).read_text(encoding="utf-8"))
+        _require(recorded == clip_readouts.run_input(), "Runner multimodal inputs differ from the cached readout and variant")
+        if "prescience" in config:
+            config = clip_readouts.controller_config(config)
     initial_posts = config.get("event_config", {}).get("initial_posts", [])
     initial_step = step = int(bool(initial_posts))
     scheduled = {}
@@ -108,11 +128,14 @@ def audit_run(run_dir: Path, config: dict) -> dict:
                                 if parent is not None and quote is None},
              "OASIS contains a native repost missing from the execution trace")
     if "prescience" in config:
-        controlled = _audit_decisions(run_dir, config, scheduled, initial_seen, feeds, actions, posts)
+        controlled = _audit_decisions(
+            run_dir, config, scheduled, initial_seen, feeds, actions, posts, include_replay=include_replay,
+        )
     else:
         controlled = {}
     return {
         "activations": len(scheduled),
+        "feed_refreshes": len(feeds),
         "initial_posts": len(actual_initial),
         "observed_reposts": len(reposted),
         "platform_actions": dict(sorted(action_counts.items())),
@@ -126,7 +149,22 @@ def _native_target(posts, post_id):
     return parent if parent is not None and quote is None else post_id
 
 
-def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts) -> dict:
+def _agrees(recorded, recomputed) -> bool:
+    if isinstance(recomputed, tuple):
+        return isinstance(recorded, list) and len(recorded) == len(recomputed) and all(
+            _agrees(left, right) for left, right in zip(recorded, recomputed, strict=True)
+        )
+    if isinstance(recomputed, dict):
+        return isinstance(recorded, dict) and recorded.keys() == recomputed.keys() and all(
+            _agrees(recorded[key], value) for key, value in recomputed.items()
+        )
+    if type(recomputed) is float:
+        return type(recorded) in (int, float) and math.isclose(recorded, recomputed, rel_tol=0, abs_tol=1e-12)
+    return type(recorded) is type(recomputed) and recorded == recomputed
+
+
+def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *, include_replay) -> dict:
+    settings = PrescienceTwitterConfig.from_simulation_config(config)
     records = defaultdict(list)
     initial_observations = set()
     lines = (run_dir / "prescience_actions.jsonl").read_text(encoding="utf-8").splitlines()
@@ -141,60 +179,89 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts) ->
             records[entry["round_number"], actor].append(entry)
 
     expected_initial = {
-        (post.get("poster_agent_id", 0), post_id, post["source_id"])
-        for post in config.get("event_config", {}).get("initial_posts", []) if "source_id" in post
-        for post_id in seen[post.get("poster_agent_id", 0)]
+        (actor, post_id, source_id)
+        for actor, source_id in settings.source_assignments.items()
+        for post_id in seen[actor]
     }
     _require(initial_observations == expected_initial, "Initial source observations disagree with OASIS")
     _require(set(records) == {(round_number, actor) for (_, actor), round_number in scheduled.items()},
              "Controller trace does not match the activation schedule")
 
-    # The controller starts with the tagged source posts, then learns via feeds.
+    source_posts = {post_id: source_id for _, post_id, source_id in expected_initial}
+    initial_sources = settings.source_assignments.copy()
     seen = defaultdict(set)
     for actor, post_id, _ in expected_initial:
         seen[actor].add(post_id)
+    actor_ids = {actor for _, actor in scheduled}
+    states = {actor: settings.create_actor_state(actor) for actor in actor_ids}
+    controllers = {
+        actor: ActionController(actor, settings.baseline, seed=settings.seed, beta=settings.beta)
+        for actor in actor_ids
+    }
     succeeded = defaultdict(set)
+    replay = []
     attempts = 0
     rejected = 0
     fallbacks = 0
-    beta = config["prescience"].get("beta", 1.0)
     for (step, actor), round_number in scheduled.items():
         label = f"actor {actor}, round {round_number}"
         entries = records[round_number, actor]
         _require([entry["event"] for entry in entries] == ["feed_observation", "decision", "result"],
                  f"Expected one observation, decision, and outcome for {label}")
         feed, decision, outcome = entries
-        _require(feed["post_ids"] == feeds.get((step, actor), []), f"Feed trace disagrees with OASIS for {label}")
-        seen[actor].update(feed["post_ids"])
+        feed_post_ids = feeds.get((step, actor), [])
+        _require(feed["post_ids"] == feed_post_ids, f"Feed trace disagrees with OASIS for {label}")
+        source_ids = []
+        for post_id in feed_post_ids:
+            _, original, _ = posts[post_id]
+            parent = posts.get(original)
+            parent_original = parent[1] if parent is not None else None
+            source_id = source_posts.get(post_id) or source_posts.get(original) or source_posts.get(parent_original)
+            if source_id is not None:
+                source_ids.append(source_id)
+        _require(feed["source_ids"] == source_ids, f"Feed sources disagree with OASIS post lineage for {label}")
+        initial = initial_sources.pop(actor, None)
+        if initial is not None:
+            source_ids.insert(0, initial)
+        state = states[actor].activate(
+            round_number, ((source_id, settings.source_readouts[source_id]) for source_id in source_ids),
+        )
+        for field, value in asdict(state).items():
+            _require(_agrees(decision["state"][field], value), f"Replay mismatch in state.{field} for {label}")
+
+        seen[actor].update(feed_post_ids)
+        observed = []
+        for post_id in seen[actor]:
+            author, parent, quote = posts[post_id]
+            observed.append(ObservedPost(post_id, author, parent if quote is None else None))
+        recomputed = controllers[actor].decide(
+            state.state_after, observed_posts=observed, reposted_target_ids=succeeded[actor],
+        )
         repost = decision["repost"]
-        _require(repost["actor_id"] == actor, f"Decision attributed to the wrong actor for {label}")
-        target = repost["target"]
-        candidates = [
-            post_id for post_id in seen[actor]
-            if posts[post_id][0] != actor and _native_target(posts, post_id) not in succeeded[actor]
-        ]
-        target_id = target["post_id"] if target else None
-        _require(target_id == max(candidates, default=None), f"Invalid observed target for {label}")
-        if target:
-            author, parent, quote = posts[target_id]
-            _require((target["author_id"], target["native_repost_of"]) == (author, parent if quote is None else None),
-                     f"Repost target metadata disagrees with OASIS for {label}")
-        probability, draw = repost["probability"], repost["draw"]
-        _require(0 <= probability <= 1, f"Invalid repost probability for {label}")
-        if beta == 0:
-            _require(math.isclose(probability, 0.20, rel_tol=0, abs_tol=1e-12), f"β=0 threshold changed for {label}")
-        _require(draw is None if target is None else draw is not None and 0 <= draw < 1,
-                 f"Draw and target disagree for {label}")
+        _require(_agrees(repost["actor_id"], actor), f"Decision attributed to the wrong actor for {label}")
+        recorded_fields = asdict(recomputed)
+        _require(_agrees(repost["target"], recorded_fields["target"]), f"Invalid observed target for {label}")
+        for field in ("activation", "probability"):
+            _require(_agrees(repost[field], recorded_fields[field]), f"Replay mismatch in repost.{field} for {label}")
+        draw = repost["draw"]
+        _require(type(draw) is type(recomputed.draw) and draw == recomputed.draw,
+                 f"Replay mismatch in repost.draw for {label}")
+        _require((draw is not None and draw < repost["probability"]) == recomputed.should_repost,
+                 f"Recorded probability crosses the recomputed repost threshold for {label}")
         executed = actions[step, actor]
-        if draw is not None and draw < probability:
+        successful_repost = False
+        if recomputed.should_repost:
             attempts += 1
+            target = recomputed.target
+            target_id = target.post_id
             _require(outcome["action"] == "repost" and outcome["post_id"] == target_id,
                      f"Winning gate dispatched the wrong action for {label}")
             result = outcome["result"]
             expected = []
             if result["success"]:
                 expected = [("repost", {"reposted_id": target_id, "new_post_id": result["post_id"]})]
-                succeeded[actor].add(_native_target(posts, target_id))
+                succeeded[actor].add(target.native_target_id)
+                successful_repost = True
             else:
                 rejected += 1
             _require(executed == expected, f"Native attempt disagrees with platform actions for {label}")
@@ -202,4 +269,12 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts) ->
             fallbacks += 1
             _require(outcome["action"] == "llm_fallback" and all(action != "repost" for action, _ in executed),
                      f"LLM fallback executed native repost for {label}")
-    return {"native_attempts": attempts, "rejected_native_attempts": rejected, "llm_fallbacks": fallbacks}
+        if include_replay:
+            replay.append(ReplayedActivation(step, tuple(feed_post_ids), state, recomputed, successful_repost))
+    counts = {
+        "native_attempts": attempts, "rejected_native_attempts": rejected,
+        "llm_fallbacks": fallbacks, "verified_state_updates": len(records),
+    }
+    if include_replay:
+        counts["replay"] = replay
+    return counts

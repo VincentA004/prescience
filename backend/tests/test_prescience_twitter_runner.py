@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import sqlite3
 from dataclasses import replace
@@ -6,6 +7,41 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+
+
+def test_quote_first_in_oasis_feed_uses_own_report_count(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from oasis.social_platform.platform_utils import PlatformUtils
+
+    from app.prescience.oasis_compat import fix_quote_feed_renderer
+
+    original = (1, 4, None, "Source text", None, 0, 0, 0, 0)
+    quote = (2, 5, 1, "Source text", "Context from the reader", 1, 0, 0, 0)
+    repost = (3, 6, 2, None, None, 2, 0, 0, 0)
+    with sqlite3.connect(":memory:") as db:
+        db.executescript("""
+            CREATE TABLE post (post_id INTEGER, user_id INTEGER, original_post_id INTEGER, content TEXT,
+                quote_content TEXT, created_at INTEGER, num_likes INTEGER, num_dislikes INTEGER,
+                num_shares INTEGER, num_reports INTEGER);
+            CREATE TABLE comment (comment_id INTEGER, post_id INTEGER, user_id INTEGER, content TEXT,
+                created_at INTEGER, num_likes INTEGER, num_dislikes INTEGER);
+            INSERT INTO comment VALUES (8, 2, 7, 'A comment on the quote', 2, 0, 0);
+        """)
+        db.executemany("INSERT INTO post VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+            (*original, 0), (*quote, 2), (*repost, 0),
+        ])
+        utils = PlatformUtils(db, db.cursor(), None, None, False, None)
+        fix_quote_feed_renderer(SimpleNamespace(pl_utils=utils))
+        quoted, source, copied = utils._add_comments_to_posts([quote, original, repost])
+
+    assert quoted["post_id"] == 2 and quoted["num_reports"] == 2
+    assert quoted["content"] == (
+        "[Warning: This post has been reported 2 times]\n"
+        "User 5 quoted a post from User 4. Quote content: Context from the reader. Original Content: Source text"
+    )
+    assert [row["comment_id"] for row in quoted["comments"]] == [8]
+    assert source["post_id"] == 1 and source["num_reports"] == 0
+    assert copied["post_id"] == 3 and copied["num_reports"] == 2
 
 
 @pytest.fixture
@@ -28,7 +64,8 @@ def twitter_run(tmp_path, monkeypatch):
             self.calls.append((messages, {tool["function"]["name"] for tool in tools or []}))
             return await super()._arun(messages, response_format, tools)
 
-    def make(*, controlled=True, draw=0.0, schedule=((2,),), recommend=None, forecast=False, beta=1.0):
+    def make(*, controlled=True, draw=0.0, schedule=((2,),), recommend=None, forecast=False,
+             beta=1.0, clip_readouts=None):
         config = {
             "event_config": {
                 "initial_posts": [
@@ -51,6 +88,14 @@ def twitter_run(tmp_path, monkeypatch):
                 "settlement_rule": "Yes if the vote is recorded as approved.",
                 "seed": 47,
             }
+        if clip_readouts is not None:
+            from app.prescience.multimodal import CACHE_FILE
+
+            (tmp_path / CACHE_FILE).write_bytes(clip_readouts)
+            config["multimodal_readouts"] = {"file": CACHE_FILE, "variant": "audio_language"}
+            if controlled:
+                del config["prescience"]["baseline"]
+                del config["prescience"]["source_readouts"]
         config_path = tmp_path / "simulation_config.json"
         config_path.write_text(json.dumps(config), encoding="utf-8")
         (tmp_path / "twitter_profiles.csv").write_text(
@@ -350,8 +395,25 @@ async def test_reposts_use_actor_observations_and_skip_previously_reposted_copie
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("controlled", [True, False])
-async def test_fallback_reuses_feed_and_only_controlled_mode_hides_repost(twitter_run, tmp_path, controlled):
-    runner, model = twitter_run(controlled=controlled, draw=0.99)
+@pytest.mark.parametrize("use_clip_cache", [False, True], ids=["text", "clip-cache"])
+async def test_fallback_reuses_feed_and_only_controlled_mode_hides_repost(
+    twitter_run, tmp_path, controlled, use_clip_cache,
+):
+    from app.prescience.state_engine import EMOTIONS
+
+    clip_readouts = None
+    if use_clip_cache:
+        clip_readouts = json.dumps({
+            "schema_version": 1, "emotion_order": EMOTIONS,
+            "sources": {"a": {"content": "Article A"}, "b": {"content": "Hidden article B"}},
+            "variants": {
+                "full": {"baseline": [0.5] * 7, "source_readouts": {"a": [1.0] * 7, "b": [0.0] * 7}},
+                "audio_language": {
+                    "baseline": [0.5] * 7, "source_readouts": {"a": [0.75] * 7, "b": [0.0] * 7},
+                },
+            },
+        }).encode()
+    runner, model = twitter_run(controlled=controlled, draw=0.99, clip_readouts=clip_readouts)
     await runner.run(max_rounds=1)
 
     [(messages, tools)] = model.calls
@@ -372,8 +434,14 @@ async def test_fallback_reuses_feed_and_only_controlled_mode_hides_repost(twitte
     if controlled:
         record = _read_trace(tmp_path)[-1]
         assert record["action"] == "llm_fallback"
+        state = _read_trace(tmp_path)[-2]["state"]
+        assert state["applied_source_id"] == "a"
+        assert state["state_after"] == [0.5625 if use_clip_cache else 0.625] * 7
     else:
         assert not (tmp_path / "prescience_actions.jsonl").exists()
+    if use_clip_cache:
+        saved = json.loads((tmp_path / "multimodal-input.json").read_text())
+        assert saved == {"cache_sha256": hashlib.sha256(clip_readouts).hexdigest(), "variant": "audio_language"}
 
 
 @pytest.mark.asyncio

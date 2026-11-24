@@ -139,6 +139,75 @@ OPENROUTER_REQUESTS_PER_MINUTE=20
 
 From the `backend` directory, run `uv run python scripts/smoke_openrouter.py --try-fallback` to check concurrent text, tool, and ballot JSON requests. The fallback candidate is `inclusionai/ling-3.2-flash:free`. Set the model before starting a matched run so all conditions use the same model. The adapter limits request starts per process. OpenRouter applies its free-tier quota across the account.
 
+**Multimodal TRIBE readouts**
+
+Freeze one video with English narration per source and include separate neutral calibration clips. In `clips.json`, paths are relative to the manifest. Compute each `sha256` from the final video bytes. Use the same transcript and visual description in the source's `content` and its initial simulation post.
+
+```json
+{
+  "clips": [
+    {
+      "source_id": "agenda",
+      "role": "source",
+      "video": "agenda.mp4",
+      "sha256": "<agenda SHA-256>",
+      "content": "Transcript: The board will add two trips. Visuals: The proposed schedule appears."
+    },
+    {
+      "source_id": "neutral-indoor",
+      "role": "neutral_baseline",
+      "video": "neutral.mp4",
+      "sha256": "<neutral SHA-256>"
+    }
+  ]
+}
+```
+
+Run inference on the CUDA machine with the existing TRIBE checkpoint, feature encoders, FFmpeg, and WhisperX installed. Cache the pinned `facebook/vjepa2-vitg-fpc64-256` revision `875c192b7b704b87d1e1d99345769632dd5f739a` in the TRIBE environment's `hf-cache` before inference. The offline Hub `refs/main` for that model must point to the pinned snapshot. Pass the frozen manifest's SHA-256 to the runner.
+
+```bash
+python scripts/run_tribe_clips.py --tribe-root /path/to/tribe-install \
+  --manifest /path/to/clips.json --expected-sha '<manifest SHA-256>' --output /path/to/readouts
+```
+
+Copy `input-manifest.json`, `inference.json`, and `predictions.npz` to the scoring machine. Run the scorer with the aligned seven-map `fsaverage5` bundle. It scores the same time windows for both variants and computes a neutral baseline for each.
+
+```bash
+uv run python scripts/score_tribe_clips.py --run-dir /path/to/readouts --maps /path/to/aligned-maps.npz
+```
+
+Add `"multimodal_readouts": {"file": "readouts/multimodal-readouts.json", "variant": "full"}` at the top level of the simulation config, with a path relative to the config. Use `audio_language` for the vision ablation on the same clips. Put the manifest's `source_id` and exact `content` in each source post. In the `prescience` settings, keep the controller's seed and coefficients and omit inline `baseline` and `source_readouts`. The matched runner copies the frozen cache alongside the three run directories and records its SHA-256. Actors receive the source descriptions through their regular feeds. The controller applies clip scores as actors encounter the corresponding posts.
+
+Multimodal scores currently require held-out validation before use as an emotion readout.
+
+**Paired clip validation**
+
+The [development pilot recipe](backend/fixtures/clip_readout_validation/development-pilot.json) gives one target and neutral narration and visual description for each of the six target emotions. To validate a frozen clip bundle, add a top-level `split` of `development` or `held-out` and a `pairs` array. Each pair specifies an `id`, an `emotion`, and the `target_source_id` and `neutral_source_id` of its two clips. Use the `source` role for targets, `neutral_baseline` for development neutrals, and `neutral_reference` for held-out neutrals.
+
+After inference, run the paired evaluator from the backend directory.
+
+```bash
+uv run python scripts/evaluate_clip_readout_validation.py --run-dir /path/to/readouts \
+  --maps /path/to/aligned-maps.npz
+```
+
+The evaluator saves `paired-evaluation.json` with both map differences for every pair, the full-minus-vision-ablated differences, and separate summaries for each variant. Development neutral clips provide each variant's baseline. The held-out gate uses 18 pairs and applies the proposal's three directional criteria independently to each variant.
+
+The [held-out narrated clip set](backend/fixtures/clip_readout_validation/held-out.json) used three fresh pairs per emotion. The full variant had 13 of 18 target signs and 10 of 18 neutral signs in the expected direction, with a negative mean target difference for anger. The audio-and-language variant had 12 of 18 target signs and 11 of 18 neutral signs, with a negative mean for fear. Both variants fell short of the gate for nonzero-β forecasting.
+
+**Offline controller replay and β sweep**
+
+From the backend directory, pass the saved controlled condition directories and choose a new report path.
+
+```bash
+uv run python scripts/replay_twitter.py /path/to/run/beta-zero /path/to/run/prescience \
+  --output /path/to/replay.json --betas 0 1 2
+```
+
+The verifier reads the OASIS database in read-only mode, reconstructs source exposures and actor state from the saved inputs, and checks each target, seeded draw, probability, and dispatched action. It reports mismatches by actor and round. The JSON includes verified activations, counts and details of flips relative to β=0, and any rejected runs.
+
+The sweep holds the recorded feeds, candidate eligibility, prior successful reposts, and draws fixed. Its counts describe which repost gates would open on that history. A live rerun can measure how those changed decisions affect later feeds and forecasts.
+
 #### 2. Install Dependencies
 
 ```bash

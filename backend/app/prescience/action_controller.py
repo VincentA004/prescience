@@ -12,6 +12,14 @@ _BASE_LOGIT = math.log(BASE_REPOST_PROBABILITY / (1.0 - BASE_REPOST_PROBABILITY)
 _ACTIVATION_INDICES = tuple(EMOTIONS.index(name) for name in ("fear", "anger", "amusement"))
 
 
+def repost_probability(activation: float, beta: float) -> float:
+    logit = _BASE_LOGIT + beta * activation
+    if logit >= 0.0:
+        return 1.0 / (1.0 + math.exp(-logit))
+    odds = math.exp(logit)
+    return odds / (1.0 + odds)
+
+
 @dataclass(frozen=True, slots=True)
 class ObservedPost:
     """An observed OASIS post, with the root ID supplied for native reposts.
@@ -77,12 +85,7 @@ class ActionController:
         state = validate_emotion_vector(state, "actor state")
         deviations = (state[index] - self._baseline[index] for index in _ACTIVATION_INDICES)
         activation = sum(deviations) / len(_ACTIVATION_INDICES)
-        logit = _BASE_LOGIT + self._beta * activation
-        if logit >= 0.0:
-            probability = 1.0 / (1.0 + math.exp(-logit))
-        else:
-            odds = math.exp(logit)
-            probability = odds / (1.0 + odds)
+        probability = repost_probability(activation, self._beta)
 
         target = max(
             (

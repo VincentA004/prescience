@@ -1,0 +1,74 @@
+[
+  {
+    "id": "amusement-pilot",
+    "emotion": "amusement",
+    "target": {
+      "narration": "At baking class, the bread roll wears a tiny chef hat. She bursts out laughing at its face.",
+      "visual": "A baker laughs at a bread roll decorated with raisin eyes and a tiny chef hat."
+    },
+    "neutral": {
+      "narration": "At baking class, the bread roll sits on a small plate. She looks over its shape and color.",
+      "visual": "The baker calmly examines a plain bread roll on the same plate."
+    }
+  },
+  {
+    "id": "anger-pilot",
+    "emotion": "anger",
+    "target": {
+      "narration": "He asked his coworker to leave the model alone. Now blue paint covers it, and he protests angrily.",
+      "visual": "A man with a tight jaw gestures toward bright paint smeared across his paper model."
+    },
+    "neutral": {
+      "narration": "He asked his coworker to bring over the model. Now it sits beside the paint, and they inspect it.",
+      "visual": "The two coworkers inspect the clean paper model beside the open paint jar."
+    }
+  },
+  {
+    "id": "contentment-pilot",
+    "emotion": "contentment",
+    "target": {
+      "narration": "She settles into the chair, cradles her warm tea, and closes her eyes with a quiet, satisfied smile.",
+      "visual": "A woman relaxes into an armchair, holding a cup with eyes closed and a gentle smile."
+    },
+    "neutral": {
+      "narration": "She sits down in the chair, holds her cup of tea, and looks over at the nearby table.",
+      "visual": "The woman sits upright with the cup in her hands and a neutral expression."
+    }
+  },
+  {
+    "id": "fear-pilot",
+    "emotion": "fear",
+    "target": {
+      "narration": "The footbridge sways above the ravine. She grips the rail, eyes wide, afraid to take another step.",
+      "visual": "A hiker clutches the rail with wide eyes and raised shoulders above a ravine."
+    },
+    "neutral": {
+      "narration": "The footbridge spans the ravine. She rests a hand on the rail and looks along the path ahead.",
+      "visual": "The hiker stands calmly with a hand resting on the bridge rail."
+    }
+  },
+  {
+    "id": "sadness-pilot",
+    "emotion": "sadness",
+    "target": {
+      "narration": "He holds his late mother's photograph. His eyes fill with tears as he remembers how much he misses her.",
+      "visual": "A grieving man looks down at a black-and-white family portrait in an oak frame."
+    },
+    "neutral": {
+      "narration": "He holds his mother's framed photograph. He checks its position before setting it in the center of the mantel.",
+      "visual": "The man calmly examines the same framed photograph as he arranges it on the mantel."
+    }
+  },
+  {
+    "id": "surprise-pilot",
+    "emotion": "surprise",
+    "target": {
+      "narration": "She opens the cardboard box. Bright paper butterflies spring up unexpectedly, and she gasps as her eyebrows shoot up.",
+      "visual": "A woman reacts with raised eyebrows and an open mouth as paper butterflies pop out of the box."
+    },
+    "neutral": {
+      "narration": "She opens the cardboard box. Folded packing paper lies inside, and she looks down at the contents as expected.",
+      "visual": "The woman calmly examines folded packing paper inside the opened box."
+    }
+  }
+]

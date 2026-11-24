@@ -25,6 +25,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from types import SimpleNamespace
 
+POLICIES = ("stock", "beta-zero", "prescience")
+
 
 def _write_json(path: Path, data) -> None:
     with NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as handle:
@@ -72,11 +74,11 @@ def _smoke_inputs() -> tuple[dict, str]:
     return config, profiles
 
 
-def _validate_inputs(config: dict, profiles: str) -> None:
+def _validate_inputs(config: dict, profiles: str, policies: tuple[str, ...] = POLICIES) -> None:
     settings = config.get("prescience")
     if not isinstance(settings, dict) or type(settings.get("seed")) is not int:
         raise ValueError("The matched config requires a prescience block with an integer seed")
-    if settings.get("beta", 1.0) == 0:
+    if "prescience" in policies and settings.get("beta", 1.0) == 0:
         raise ValueError("Set a nonzero beta for the Prescience condition")
     schedule = config.get("activation_schedule")
     if not isinstance(schedule, list) or not schedule or not any(schedule):
@@ -230,12 +232,22 @@ def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 
         return {"passed": False, "error": str(error)}
 
 
-def _run_matched(output_dir: Path, config: dict, profiles: str, fixture: bool) -> bool:
+def _run_matched(
+    output_dir: Path, config: dict, profiles: str, fixture: bool, *,
+    config_dir: Path, policies: tuple[str, ...] = POLICIES,
+) -> bool:
     from app.openrouter import OpenRouterSettings, openrouter_enabled
+    from app.prescience.multimodal import CACHE_FILE, load_clip_readouts
 
-    _validate_inputs(config, profiles)
+    _validate_inputs(config, profiles, policies)
     router = OpenRouterSettings.from_env() if not fixture and openrouter_enabled() else None
+    clip_readouts = load_clip_readouts(config, config_dir)
     output_dir.mkdir(parents=True, exist_ok=False)
+    if clip_readouts is not None:
+        (output_dir / CACHE_FILE).write_bytes(clip_readouts.raw)
+        config = {**config, "multimodal_readouts": {
+            "file": f"../{CACHE_FILE}", "variant": clip_readouts.variant, "sha256": clip_readouts.sha256,
+        }}
     shared = {key: value for key, value in config.items() if key != "prescience"}
     settings = config["prescience"]
     conditions = {
@@ -251,7 +263,10 @@ def _run_matched(output_dir: Path, config: dict, profiles: str, fixture: bool) -
     }
     if router is not None:
         report["llm"] = {"provider": "openrouter", "model": router.model}
-    for name, run_config in conditions.items():
+    if clip_readouts is not None:
+        report["multimodal_readouts"] = {**config["multimodal_readouts"], "file": CACHE_FILE}
+    for name in policies:
+        run_config = conditions[name]
         run_dir = output_dir / name
         run_dir.mkdir()
         _write_json(run_dir / "simulation_config.json", run_config)
@@ -293,6 +308,7 @@ def main() -> int:
     input_mode.add_argument("--report-only", action="store_true", help="Score an existing run using its outcome record")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--seed", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--conditions", nargs="+", choices=POLICIES, default=POLICIES)
     args = parser.parse_args()
     output_dir = args.output_dir.resolve()
     if args.worker:
@@ -301,14 +317,20 @@ def main() -> int:
     sys.path.insert(0, str(backend_dir))
     if args.report_only:
         return 0 if _report_saved(output_dir) else 1
+    config_path = args.config
     if args.fixture:
         config, profiles = _smoke_inputs()
-    elif args.config:
-        config = json.loads(args.config.read_text(encoding="utf-8"))
-        profiles = args.config.with_name("twitter_profiles.csv").read_text(encoding="utf-8")
+    elif config_path:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        profiles = config_path.with_name("twitter_profiles.csv").read_text(encoding="utf-8")
     else:
         parser.error("choose --fixture, --config, or --report-only")
-    return 0 if _run_matched(output_dir, config, profiles, args.fixture) else 1
+    config_dir = config_path.resolve().parent if config_path else Path.cwd()
+    policies = tuple(args.conditions)
+    if len(set(policies)) != len(policies):
+        parser.error("Choose unique conditions")
+    return 0 if _run_matched(output_dir, config, profiles, args.fixture, config_dir=config_dir,
+                             policies=policies) else 1
 
 
 if __name__ == "__main__":

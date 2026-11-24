@@ -146,6 +146,8 @@ except ImportError as e:
     sys.exit(1)
 
 from app.prescience.forecast import BALLOT_FILE, ForecastBallots, ForecastConfig
+from app.prescience.multimodal import RUN_INPUT_FILE, load_clip_readouts
+from app.prescience.oasis_compat import fix_quote_feed_renderer
 from app.utils.openai_chat_compat import create_chat_completion
 from app.openrouter import OpenRouterAdapter, OpenRouterSettings, openrouter_enabled
 
@@ -424,11 +426,13 @@ class TwitterSimulationRunner:
         """
         self.config_path = config_path
         self.config = self._load_config()
+        self.clip_readouts = load_clip_readouts(self.config, Path(config_path).resolve().parent)
         self.prescience = None
         if "prescience" in self.config:
-            from app.prescience.twitter import PrescienceTwitterConfig
+            from app.prescience.twitter_config import PrescienceTwitterConfig
 
-            self.prescience = PrescienceTwitterConfig.from_simulation_config(self.config)
+            controller_config = self.clip_readouts.controller_config(self.config) if self.clip_readouts else self.config
+            self.prescience = PrescienceTwitterConfig.from_simulation_config(controller_config)
         self.simulation_dir = os.path.dirname(config_path)
         self.wait_for_commands = wait_for_commands
         self.forecast_settings = (
@@ -685,6 +689,7 @@ class TwitterSimulationRunner:
                 **env_options,
             )
         
+        fix_quote_feed_renderer(self.env.platform)
         await self.env.reset()
         print("环境初始化完成\n")
 
@@ -704,6 +709,10 @@ class TwitterSimulationRunner:
         # 初始化IPC处理器
         self.ipc_handler = IPCHandler(self.simulation_dir, self.env, self.agent_graph)
         self.ipc_handler.update_status("running")
+        if self.clip_readouts is not None:
+            (Path(self.simulation_dir) / RUN_INPUT_FILE).write_text(
+                json.dumps(self.clip_readouts.run_input(), indent=2) + "\n", encoding="utf-8",
+            )
         
         # 执行初始事件
         event_config = self.config.get("event_config", {})

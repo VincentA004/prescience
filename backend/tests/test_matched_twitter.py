@@ -190,25 +190,65 @@ def test_audit_rejects_tampered_forecast(matched_run, tmp_path, condition, corru
         audit_run(run_dir, _config(run_dir))
 
 
-@pytest.mark.parametrize("corruption", ["unseen_target", "repeated_outcome"])
-def test_controller_audit_rejects_corrupt_records(matched_run, tmp_path, corruption):
+@pytest.mark.parametrize("corruption, message", [
+    ("unseen_target", "Invalid observed target"),
+    ("repeated_outcome", "Expected one observation, decision, and outcome"),
+    ("feed_sources", "Feed sources disagree with OASIS post lineage for actor 2, round 0"),
+    ("state", r"Replay mismatch in state\.state_after for actor 2, round 0"),
+    ("probability", r"Replay mismatch in repost\.probability for actor 2, round 0"),
+    ("draw", r"Replay mismatch in repost\.draw for actor 2, round 0"),
+])
+def test_controller_audit_rejects_corrupt_records(matched_run, tmp_path, corruption, message):
     run_dir = tmp_path / "corrupt"
     shutil.copytree(matched_run / "beta-zero", run_dir)
     trace = run_dir / "prescience_actions.jsonl"
     entries = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()]
+    decision = next(entry for entry in entries if entry["event"] == "decision" and entry["actor_id"] == 2)
     if corruption == "unseen_target":
         with sqlite3.connect(run_dir / "twitter_simulation.db") as db:
             (unseen_id,) = db.execute("SELECT post_id FROM post WHERE user_id = 1").fetchone()
-        decision = next(entry["repost"] for entry in entries if entry["event"] == "decision")
-        decision["target"] = {"post_id": unseen_id, "author_id": 1, "native_repost_of": None}
-        message = "Invalid observed target"
-    else:
+        decision["repost"]["target"] = {"post_id": unseen_id, "author_id": 1, "native_repost_of": None}
+    elif corruption == "repeated_outcome":
         entries.append(entries[-1])
-        message = "Expected one observation, decision, and outcome"
+    elif corruption == "feed_sources":
+        feed = next(entry for entry in entries if entry["event"] == "feed_observation" and entry["actor_id"] == 2)
+        feed["source_ids"] = ["cost"]
+    elif corruption == "state":
+        decision["state"]["state_after"][0] = 0.99
+    elif corruption == "probability":
+        decision["repost"]["probability"] = 0.21
+    elif corruption == "draw":
+        draw = decision["repost"]["draw"]
+        decision["repost"]["draw"] = draw / 2 if draw < 0.2 else (1 + draw) / 2
     trace.write_text("".join(json.dumps(entry) + "\n" for entry in entries), encoding="utf-8")
 
     with pytest.raises(ValueError, match=message):
         audit_run(run_dir, _config(run_dir))
+
+
+def test_saved_runs_replay_and_sweep_without_modifying_the_artifacts(matched_run, tmp_path):
+    run_dir = matched_run / "beta-zero"
+    output = tmp_path / "replay.json"
+    script = Path(__file__).resolve().parents[1] / "scripts" / "replay_twitter.py"
+    trace = run_dir / "prescience_actions.jsonl"
+    original = trace.read_bytes()
+    result = subprocess.run(
+        [sys.executable, str(script), str(run_dir), "--output", str(output), "--betas", "0", "1", "2", "-10"],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert trace.read_bytes() == original
+    replay = json.loads(output.read_text(encoding="utf-8"))
+    [run] = replay["runs"]
+    assert run["audit"]["verified_state_updates"] == 4
+    eligible = [row for row in run["activations"] if row["repost"]["draw"] is not None]
+    assert replay["overall"]["eligible_decisions"] == len(eligible) == 3
+    zero, one, two, negative = replay["overall"]["variants"]
+    assert [row["gates_opened"] for row in (zero, one, two, negative)] == [2, 3, 3, 1]
+    [flip] = one["flipped_decisions"]
+    assert flip["gate_opens"] and 0.20 <= flip["draw"] < flip["probability"]
+    assert one["fallback_to_repost"] == 1 and one["repost_to_fallback"] == 0
+    assert negative["fallback_to_repost"] == 0 and negative["repost_to_fallback"] == 1
 
 
 def test_platform_audit_rejects_duplicate_native_repost(matched_run, tmp_path):

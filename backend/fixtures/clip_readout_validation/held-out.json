@@ -1,0 +1,218 @@
+[
+  {
+    "id": "amusement-museum",
+    "emotion": "amusement",
+    "target": {
+      "narration": "At the museum workshop, his clay dinosaur has enormous crooked eyebrows. His friend notices and breaks into laughter.",
+      "visual": "An adult man laughs at a clay dinosaur with enormously crooked eyebrows on a museum workshop table."
+    },
+    "neutral": {
+      "narration": "At the museum workshop, his clay dinosaur has small painted eyebrows. His friend notices and looks at the model.",
+      "visual": "Same man calmly looks at a clay dinosaur with small symmetrical eyebrows on the same table."
+    }
+  },
+  {
+    "id": "amusement-laundry",
+    "emotion": "amusement",
+    "target": {
+      "narration": "She pulls a sock onto her hand and makes it bow like a little puppet. Her sister starts laughing.",
+      "visual": "An adult woman laughs while her sister makes a sock puppet bow over a laundry table."
+    },
+    "neutral": {
+      "narration": "She pulls a sock onto her hand to check its size, then holds it still. Her sister watches quietly.",
+      "visual": "The same women quietly hold and examine a sock over the same table."
+    }
+  },
+  {
+    "id": "amusement-choir",
+    "emotion": "amusement",
+    "target": {
+      "narration": "At the rehearsal break, he holds a folder upside down and pretends to conduct. The singer beside him giggles.",
+      "visual": "A choir singer laughs at a companion pretending to conduct with an upside-down music folder."
+    },
+    "neutral": {
+      "narration": "At the rehearsal break, he holds a folder upright and checks the music. The singer beside him looks over.",
+      "visual": "The same singers calmly look at the same music folder held upright."
+    }
+  },
+  {
+    "id": "anger-pottery",
+    "emotion": "anger",
+    "target": {
+      "narration": "His neighbor grabs his unfinished bowl and presses a thumb into the rim. He frowns and demands an explanation.",
+      "visual": "A potter frowns and holds an open hand in protest toward a fresh thumb dent in a clay bowl."
+    },
+    "neutral": {
+      "narration": "His neighbor points at his unfinished bowl and keeps both hands off the rim. He looks at the bowl and listens.",
+      "visual": "The same potter calmly listens beside the same unmarked bowl while a neighbor points at it."
+    }
+  },
+  {
+    "id": "anger-picnic",
+    "emotion": "anger",
+    "target": {
+      "narration": "She asks him to leave her place alone, but he sweeps her napkin aside. She tightens her jaw and objects.",
+      "visual": "An adult woman glares at a picnic companion and objects as her napkin lies bunched beside her plate."
+    },
+    "neutral": {
+      "narration": "She asks him to pass a napkin, and he sets it beside her plate. She looks down and takes it.",
+      "visual": "The same woman looks calmly toward her place setting as the same companion offers a folded napkin."
+    }
+  },
+  {
+    "id": "anger-repair",
+    "emotion": "anger",
+    "target": {
+      "narration": "She finds deep scratches on the cabinet door she asked him to protect. She points at them and speaks sharply.",
+      "visual": "A woman with furrowed brows and a tight jaw points at scratches on a cabinet door in a repair shop."
+    },
+    "neutral": {
+      "narration": "She finds pencil marks on the cabinet door he marked for measuring. She points at them and asks a question.",
+      "visual": "The same woman has a relaxed face as she points to light measurement marks on the same cabinet door."
+    }
+  },
+  {
+    "id": "contentment-porch",
+    "emotion": "contentment",
+    "target": {
+      "narration": "She puts her knitting in her lap and leans back on the bench. She lets out a slow, satisfied breath.",
+      "visual": "A woman on a shaded porch bench relaxes with a faint, satisfied smile, unfinished knitting resting on her lap."
+    },
+    "neutral": {
+      "narration": "She puts her knitting in her lap and sits on the bench. She looks at the yarn and counts the stitches.",
+      "visual": "The same woman sits upright and checks stitches as her knitting rests on her lap on the same bench."
+    }
+  },
+  {
+    "id": "contentment-garden",
+    "emotion": "contentment",
+    "target": {
+      "narration": "He finishes watering the balcony plants, sets down the can, and looks over the leaves with a small, peaceful smile.",
+      "visual": "A man with a soft smile and relaxed shoulders admires balcony plants next to a metal watering can."
+    },
+    "neutral": {
+      "narration": "He finishes watering the balcony plants, sets down the can, and looks over the leaves before checking the next planter.",
+      "visual": "The same man calmly checks a planter beside the same metal watering can in the same light."
+    }
+  },
+  {
+    "id": "contentment-piano",
+    "emotion": "contentment",
+    "target": {
+      "narration": "She finishes the last chord and lets her hands rest on the piano keys. Her shoulders soften and she smiles quietly.",
+      "visual": "A pianist sits with relaxed shoulders and a faint smile, hands resting on the keys after playing."
+    },
+    "neutral": {
+      "narration": "She finishes the last chord and leaves her hands on the piano keys. She looks at the sheet music for the next measure.",
+      "visual": "The same pianist rests her hands on the keys and studies the sheet music with a neutral expression."
+    }
+  },
+  {
+    "id": "fear-elevator",
+    "emotion": "fear",
+    "target": {
+      "narration": "The elevator stalls between floors and the ceiling light flickers. He stares at the doors and grips the rail tightly.",
+      "visual": "An anxious adult man with wide eyes and tense shoulders grips the elevator rail, staring at closed doors."
+    },
+    "neutral": {
+      "narration": "The elevator pauses at a floor and the ceiling light stays steady. He looks at the doors and rests a hand on the rail.",
+      "visual": "The same man waits calmly in the same elevator with a relaxed hand on the same rail and matching illumination."
+    }
+  },
+  {
+    "id": "fear-tent",
+    "emotion": "fear",
+    "target": {
+      "narration": "A branch snaps right outside the tent. She freezes, presses a hand to her chest, and peers toward the flap.",
+      "visual": "A woman with a visibly fearful expression peers at a tent opening, hand to chest and shoulders tense."
+    },
+    "neutral": {
+      "narration": "A branch moves in the breeze outside the tent. She sits still, adjusts her jacket, and looks toward the flap.",
+      "visual": "The same woman calmly adjusts her jacket while looking toward the same tent opening."
+    }
+  },
+  {
+    "id": "fear-garage",
+    "emotion": "fear",
+    "target": {
+      "narration": "The garage door starts moving while she stands beneath it. She flinches and grabs the edge of the wall.",
+      "visual": "An adult woman looks alarmed and braces herself against a wall near a halfway-open residential garage door."
+    },
+    "neutral": {
+      "narration": "The garage door is stopped above her as she walks through. She slows and rests a hand on the wall.",
+      "visual": "The same woman passes through the same doorway with the same door position, a relaxed face, and a hand on the wall."
+    }
+  },
+  {
+    "id": "sadness-bus",
+    "emotion": "sadness",
+    "target": {
+      "narration": "She waits alone at the bus stop where they used to meet. She reads the old note again, wiping away a tear.",
+      "visual": "A woman with watery eyes and a downturned expression looks at a folded note at a bus shelter."
+    },
+    "neutral": {
+      "narration": "She waits alone at the bus stop on her way to work. She reads the note again and checks the time.",
+      "visual": "The same woman at the same shelter looks neutrally at a folded note."
+    }
+  },
+  {
+    "id": "sadness-violin",
+    "emotion": "sadness",
+    "target": {
+      "narration": "He opens the violin case his brother left him. He sits quietly with wet eyes and touches the worn handle.",
+      "visual": "A man with quiet grief and wet eyes touches the handle of an open violin case in a music room."
+    },
+    "neutral": {
+      "narration": "He opens the violin case his brother lent him. He sits quietly and checks the worn handle before his lesson.",
+      "visual": "The same man calmly examines the same violin-case handle in the same music room."
+    }
+  },
+  {
+    "id": "sadness-bench",
+    "emotion": "sadness",
+    "target": {
+      "narration": "He finds the old dog collar tucked beside the entry bench. He lowers his head, eyes watering, and holds it close.",
+      "visual": "A man with a sorrowful face and watery eyes holds a plain dog collar beside the entry bench."
+    },
+    "neutral": {
+      "narration": "He finds the dog collar tucked beside the entry bench. He picks it up, checks the clasp, and sets it nearby.",
+      "visual": "The same man with a neutral expression checks the clasp of the same dog collar at the same bench."
+    }
+  },
+  {
+    "id": "surprise-basket",
+    "emotion": "surprise",
+    "target": {
+      "narration": "She lifts the towel from the basket and sees a bright ribbon she never expected. Her eyes widen and she gasps.",
+      "visual": "A woman reacts with raised brows and an open mouth while uncovering a large bright ribbon in a basket."
+    },
+    "neutral": {
+      "narration": "She lifts the towel from the basket and sees the bright ribbon she put there. She looks down and takes it out.",
+      "visual": "The same woman calmly uncovers the identical large bright ribbon in the same basket."
+    }
+  },
+  {
+    "id": "surprise-studio",
+    "emotion": "surprise",
+    "target": {
+      "narration": "The curtain opens and her finished painting is already on the easel. She gasps and leans back in surprise.",
+      "visual": "A woman with raised eyebrows and open mouth reacts to a canvas revealed on an easel behind a curtain."
+    },
+    "neutral": {
+      "narration": "The curtain opens and her finished painting is on the easel as planned. She looks up and studies it.",
+      "visual": "The same woman calmly studies the same canvas on the same easel with the curtain open to the same degree."
+    }
+  },
+  {
+    "id": "surprise-desk",
+    "emotion": "surprise",
+    "target": {
+      "narration": "The desk drawer opens, and inside is the key he had thought was lost. His eyebrows shoot up as he spots it.",
+      "visual": "A man reacts with raised brows and parted lips upon seeing a large old key inside an open desk drawer."
+    },
+    "neutral": {
+      "narration": "The desk drawer opens, and inside is the spare key he put there. He glances down and reaches for it.",
+      "visual": "The same man calmly sees and reaches for the same key in the same open drawer."
+    }
+  }
+]

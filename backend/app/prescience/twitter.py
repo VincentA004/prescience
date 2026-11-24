@@ -1,11 +1,8 @@
 """Prescience integration with the OASIS Twitter action lifecycle."""
 
 import json
-import math
-from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from random import Random
 
 from camel.messages import BaseMessage
 from camel.types import OpenAIBackendRole
@@ -14,65 +11,8 @@ from oasis.environment.env import OasisEnv
 from oasis.social_agent.agent_environment import SocialEnvironment
 
 from .action_controller import ActionController, ObservedPost
-from .state_engine import (
-    DEFAULT_NOISE_SCALE,
-    ActorState,
-    EmotionVector,
-    SourceObservation,
-    validate_emotion_vector,
-)
-
-
-@dataclass(frozen=True)
-class PrescienceTwitterConfig:
-    seed: int
-    baseline: EmotionVector
-    source_readouts: dict[str, EmotionVector]
-    source_assignments: dict[int, str]
-    beta: float
-    noise_scale: float
-
-    @classmethod
-    def from_simulation_config(cls, config: dict) -> "PrescienceTwitterConfig":
-        settings = config["prescience"]
-        if not isinstance(settings, dict) or type(settings.get("seed")) is not int:
-            raise ValueError("prescience must be an object with an integer seed")
-        if not isinstance(settings.get("baseline"), list):
-            raise ValueError("prescience.baseline must be an array of seven scores")
-        baseline = validate_emotion_vector(settings["baseline"], "prescience.baseline")
-        readouts = settings.get("source_readouts")
-        if not isinstance(readouts, dict):
-            raise ValueError("prescience.source_readouts must map source IDs to readouts")
-        source_readouts = {}
-        for source_id, readout in readouts.items():
-            if not source_id or not isinstance(readout, list):
-                raise ValueError("prescience.source_readouts needs nonempty IDs and array values")
-            source_readouts[source_id] = validate_emotion_vector(readout, f"readout for source {source_id!r}")
-        beta = settings.get("beta", 1.0)
-        noise_scale = settings.get("noise_scale", DEFAULT_NOISE_SCALE)
-        if not isinstance(beta, (int, float)) or not math.isfinite(beta):
-            raise ValueError("prescience.beta must be finite")
-        if (
-            not isinstance(noise_scale, (int, float))
-            or not math.isfinite(noise_scale)
-            or noise_scale < 0.0
-        ):
-            raise ValueError("prescience.noise_scale must be finite and nonnegative")
-
-        initial_posts = config.get("event_config", {}).get("initial_posts", [])
-        posts_per_actor = Counter(post.get("poster_agent_id", 0) for post in initial_posts)
-        source_assignments = {}
-        for post in initial_posts:
-            if "source_id" not in post:
-                continue
-            actor_id = post.get("poster_agent_id", 0)
-            source_id = post["source_id"]
-            if not isinstance(source_id, str) or not source_id or source_id not in source_readouts:
-                raise ValueError(f"Initial post for actor {actor_id} needs a known source_id")
-            if type(actor_id) is not int or actor_id < 0 or posts_per_actor[actor_id] != 1:
-                raise ValueError(f"Source {source_id!r} needs an actor with exactly one initial post")
-            source_assignments[actor_id] = source_id
-        return cls(settings["seed"], baseline, source_readouts, source_assignments, beta, noise_scale)
+from .state_engine import ActorState, SourceObservation
+from .twitter_config import PrescienceTwitterConfig
 
 
 @dataclass
@@ -110,11 +50,7 @@ class PrescienceTwitterEnv(OasisEnv):
         self._source_posts: dict[int, str] = {}
         self._actors = {
             actor_id: _Actor(
-                ActorState(
-                    settings.baseline,
-                    seed=Random(f"prescience-state:{actor_id}:{settings.seed}").getrandbits(64),
-                    noise_scale=settings.noise_scale,
-                ),
+                settings.create_actor_state(actor_id),
                 ActionController(actor_id, settings.baseline, seed=settings.seed, beta=settings.beta),
             )
             for actor_id, _ in self.agent_graph.get_agents()

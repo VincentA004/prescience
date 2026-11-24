@@ -293,6 +293,12 @@ Each completed round writes a hash-linked checkpoint in `prescience_rounds`. The
 
 For a retrospective accuracy check, `scripts/evaluate_belief_replay.py` freezes the update strength on development forecasts and scores the resulting beliefs over observed feeds in the live ranked arms. `scripts/run_live_stock_control.py` supplies the stock forecast with the same starting ballots, model, sources, and schedule. The directional gate requires a strictly lower Brier score than stock, the matched text-only belief control, shuffled TRIBE, and the no-discussion prior.
 
+**Fixed-exposure neural memory experiment**
+
+`scripts/evaluate_neural_memory.py --synthetic` enumerates a known four-actor probability model to check independent updates and the cost of counting copies as new evidence. The retrospective test uses a frozen experiment directory with `protocol.json`, `development.json`, and `held-out.json`. It compares provenance-only memory, a semantic text encoder, an ordinary multimodal baseline, and real and shuffled TRIBE with the same signed evidence. Use `scripts/collect_neural_memory_evidence.py` to cache outcome-blind source assessments. Run `evaluate_neural_memory.py --predict` with the archive and cortex maps to save predictions, then `--score` with that file after recording outcomes separately. Equal weighting across identical source packs prevents duplicated packs from dominating the score.
+
+Use `collect_neural_memory_evidence.py --controls fixtures/neural_memory_reader_controls.json --checkpoint "$QWEN_DIGEST" --output "$READER_REPORT"` to check the same evidence prompt on known above-threshold, below-threshold, equality, and irrelevant evidence cases.
+
 Give the quota-aware benchmark worker `--ranked-pilot /path/to/prepared-run-directory` to queue a directory containing `pilot-inputs/`. The worker uses the audited stock repeat for the same event and seed, then writes `live-evaluation.md` and `live-evaluation.json` alongside the pilot inputs.
 
 **Event-level forecast evaluation**

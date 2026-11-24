@@ -1,0 +1,98 @@
+[
+  {
+    "id": "housing-above",
+    "event": {
+      "source_cutoff_at": "2024-12-01T00:00:00Z",
+      "question": "Will October U.S. housing starts be above 1.300 million?",
+      "settlement_rule": "Yes if the official October 2024 seasonally adjusted annualized U.S. housing starts rate exceeds 1.300 million."
+    },
+    "source": {
+      "post": "The official October 2024 seasonally adjusted annualized U.S. housing starts rate was 1.420 million."
+    },
+    "expected_sign": 1
+  },
+  {
+    "id": "housing-below",
+    "event": {
+      "source_cutoff_at": "2024-12-01T00:00:00Z",
+      "question": "Will October U.S. housing starts be above 1.300 million?",
+      "settlement_rule": "Yes if the official October 2024 seasonally adjusted annualized U.S. housing starts rate exceeds 1.300 million."
+    },
+    "source": {
+      "post": "The official October 2024 seasonally adjusted annualized U.S. housing starts rate was 1.210 million."
+    },
+    "expected_sign": -1
+  },
+  {
+    "id": "threshold-equality",
+    "event": {
+      "source_cutoff_at": "2024-12-01T00:00:00Z",
+      "question": "Will weekly claims exceed 225,000?",
+      "settlement_rule": "Yes if the initial seasonally adjusted U.S. unemployment claims count for the week ended October 5, 2024 strictly exceeds 225,000."
+    },
+    "source": {
+      "post": "The initial seasonally adjusted U.S. unemployment claims count for the week ended October 5, 2024 was exactly 225,000."
+    },
+    "expected_sign": -1
+  },
+  {
+    "id": "inclusive-threshold",
+    "event": {
+      "source_cutoff_at": "2024-12-01T00:00:00Z",
+      "question": "Will weekly claims be at least 225,000?",
+      "settlement_rule": "Yes if the initial seasonally adjusted U.S. unemployment claims count for the week ended October 5, 2024 is at least 225,000."
+    },
+    "source": {
+      "post": "The initial seasonally adjusted U.S. unemployment claims count for the week ended October 5, 2024 was exactly 225,000."
+    },
+    "expected_sign": 1
+  },
+  {
+    "id": "wrong-geography",
+    "event": {
+      "source_cutoff_at": "2024-12-01T00:00:00Z",
+      "question": "Will Canadian retail sales rise in October?",
+      "settlement_rule": "Yes if the official Canadian month-on-month retail sales change for October 2024 exceeds zero."
+    },
+    "source": {
+      "post": "A university robotics club in Spain is planning a weekend demonstration of its robot."
+    },
+    "expected_sign": 0
+  },
+  {
+    "id": "wrong-metric",
+    "event": {
+      "source_cutoff_at": "2024-12-01T00:00:00Z",
+      "question": "Will October U.S. housing starts exceed 1.300 million?",
+      "settlement_rule": "Yes if official U.S. housing starts in October 2024 exceed 1.300 million annualized."
+    },
+    "source": {
+      "post": "In October 2024 U.S. air travel added four new nonstop routes to national parks."
+    },
+    "expected_sign": 0
+  },
+  {
+    "id": "negative-threshold",
+    "event": {
+      "source_cutoff_at": "2024-12-01T00:00:00Z",
+      "question": "Will October retail sales drop more than 0.4 percent?",
+      "settlement_rule": "Yes if official U.S. month-over-month retail sales growth for October 2024 is below negative 0.4 percent."
+    },
+    "source": {
+      "post": "Official U.S. month-over-month retail sales growth in October 2024 was negative 0.6 percent."
+    },
+    "expected_sign": 1
+  },
+  {
+    "id": "negative-threshold-fails",
+    "event": {
+      "source_cutoff_at": "2024-12-01T00:00:00Z",
+      "question": "Will October retail sales drop more than 0.4 percent?",
+      "settlement_rule": "Yes if official U.S. month-over-month retail sales growth for October 2024 is below negative 0.4 percent."
+    },
+    "source": {
+      "post": "Official U.S. month-over-month retail sales growth in October 2024 was negative 0.2 percent."
+    },
+    "expected_sign": -1
+  }
+]

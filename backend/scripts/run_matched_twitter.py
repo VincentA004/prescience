@@ -105,7 +105,8 @@ def _validate_inputs(config: dict, profiles: str, policies: tuple[str, ...] = PO
         raise ValueError("activation_schedule exceeds the rounds available in time_config")
 
 
-def _forecast_deadline(config: dict, router, fixture: bool) -> datetime | None:
+def _forecast_deadline(config: dict, router, fixture: bool, *, paid_ranked_pilot: bool = False,
+                       local_model: str | None = None) -> datetime | None:
     from app.prescience.kalshi_benchmark import benchmark_source_hashes, utc_time
 
     prospective = config.get("prospective_benchmark")
@@ -119,7 +120,10 @@ def _forecast_deadline(config: dict, router, fixture: bool) -> datetime | None:
         raise ValueError("Initial posts differ from the frozen benchmark evidence")
     if fixture:
         return None
-    if router is None or router.model != benchmark["model"]:
+    if local_model is not None:
+        if retrospective is None or local_model != benchmark["model"]:
+            raise ValueError("Local ranked validation requires the frozen retrospective model")
+    elif not paid_ranked_pilot and (router is None or router.model != benchmark["model"]):
         raise ValueError("Live benchmark runs require the frozen OpenRouter model")
     deadline = utc_time(benchmark["forecast_deadline_at"])
     if retrospective is not None:
@@ -289,15 +293,16 @@ def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 
         return {"passed": False, "error": str(error)}
 
 
-def _export_pre_discussion(stock_dir: Path, target: Path) -> None:
+def _export_pre_discussion(run_dir: Path, target: Path, *, condition: str = "stock") -> None:
     from app.prescience.forecast import BALLOT_FILE
 
-    report = json.loads((stock_dir / BALLOT_FILE).read_bytes())
+    report = json.loads((run_dir / BALLOT_FILE).read_bytes())
     metadata = ("question", "settlement_rule", "seed", "as_of")
     _write_json(target, {
         **{key: report.get(key) for key in metadata},
         "ballot_format_version": report.get("ballot_format_version", 1),
         "pre_discussion": report["phases"]["pre_discussion"],
+        **({"condition": condition} if condition != "stock" else {}),
     })
 
 
@@ -326,20 +331,37 @@ def _validate_stock_reference(root: Path, config: dict, profiles: str, report: d
 def _run_matched(
     output_dir: Path, config: dict, profiles: str, fixture: bool, *,
     config_dir: Path, policies: tuple[str, ...] = POLICIES, stock_reference: Path | None = None,
+    paid_ranked_pilot: bool = False, local_ranked_validation: bool = False,
 ) -> bool:
     from app.prescience.evidence_ranking import RANKING_ARMS
     from app.prescience.forecast import SHARED_BALLOT_FILE
     from app.openrouter import OpenRouterSettings, openrouter_enabled
+    from app import ollama
     from app.prescience.multimodal import CACHE_FILE, load_clip_readouts
 
     _validate_inputs(config, profiles, policies)
     ranked_policies = set(policies).intersection(RANKED_POLICIES)
-    if ranked_policies and "stock" not in policies and stock_reference is None:
+    own_ranked_ballots = paid_ranked_pilot or local_ranked_validation
+    if ranked_policies and "stock" not in policies and stock_reference is None and not own_ranked_ballots:
         raise ValueError("Ranked conditions require stock or an audited --stock-reference")
     if ranked_policies and not fixture and "multimodal_readouts" not in config:
         raise ValueError("Live ranked conditions require cached TRIBE readouts")
-    router = OpenRouterSettings.from_env() if not fixture and openrouter_enabled() else None
-    deadline = _forecast_deadline(config, router, fixture)
+    local_digest = None
+    if local_ranked_validation:
+        if (fixture or paid_ranked_pilot or "retrospective_benchmark" not in config or "forecast" not in config
+                or policies != RANKED_POLICIES or stock_reference is not None
+                or "forecast_scores" not in config["prescience"]["evidence_ranking"]):
+            raise ValueError("Local ranked validation requires all three learned ranking arms on a live retrospective config")
+    router = OpenRouterSettings.from_env() if not fixture and not local_ranked_validation and openrouter_enabled() else None
+    if paid_ranked_pilot and (
+        router is None or router.paid_provider is None or "retrospective_benchmark" not in config
+        or "forecast" not in config or policies != RANKED_POLICIES or stock_reference is not None
+    ):
+        raise ValueError("A paid ranked pilot requires a live retrospective config, a pinned paid route, and all three ranked conditions")
+    deadline = _forecast_deadline(config, router, fixture, paid_ranked_pilot=paid_ranked_pilot,
+                                  local_model=ollama.MODEL if local_ranked_validation else None)
+    if local_ranked_validation:
+        local_digest = ollama.verify_local_model()
     benchmark_design = next((key for key in ("prospective", "retrospective") if f"{key}_benchmark" in config), None)
     recommender = None
     if benchmark_design is not None and not fixture:
@@ -383,10 +405,16 @@ def _run_matched(
     }
     if router is not None:
         report["llm"] = {"provider": "openrouter", "model": router.model}
+        if router.paid_provider is not None:
+            report["llm"]["provider_endpoint"] = router.paid_provider
+    if local_digest is not None:
+        report["llm"] = {"provider": "ollama", "model": ollama.MODEL, "model_digest": local_digest,
+                         "action_context_tokens": ollama.ACTION_CONTEXT_TOKENS, "output_tokens": ollama.OUTPUT_TOKENS}
     if recommender is not None:
         report["recommender"] = recommender
     if benchmark_design == "retrospective":
-        report["benchmark_design"] = benchmark_design
+        report["benchmark_design"] = ("retrospective_ranked_validation" if local_ranked_validation else
+                                      "retrospective_ranked_pilot" if paid_ranked_pilot else benchmark_design)
     if clip_readouts is not None:
         report["multimodal_readouts"] = {**config["multimodal_readouts"], "file": CACHE_FILE}
     shared_pre_discussion = output_dir / SHARED_BALLOT_FILE
@@ -397,14 +425,16 @@ def _run_matched(
         _export_pre_discussion(stock_reference / "stock", shared_pre_discussion)
     if "stock" in policies:
         policies = ("stock", *(name for name in policies if name != "stock"))
+    ballot_origin = "text-only" if own_ranked_ballots else "stock"
     for name in policies:
         run_config = conditions[name]
         started_at = datetime.now(timezone.utc)
         if deadline is not None and started_at >= deadline:
             report["conditions"][name] = {"passed": False, "error": "Forecast deadline passed before this condition"}
             continue
-        if name != "stock" and "forecast" in config and "stock" in policies and not shared_pre_discussion.is_file():
-            report["conditions"][name] = {"passed": False, "error": "The stock starting ballots are unavailable"}
+        if (name != ballot_origin and "forecast" in config and ballot_origin in policies
+                and not shared_pre_discussion.is_file()):
+            report["conditions"][name] = {"passed": False, "error": f"The {ballot_origin} starting ballots are unavailable"}
             continue
         run_dir = output_dir / name
         run_dir.mkdir()
@@ -414,9 +444,11 @@ def _run_matched(
                    "--seed", str(settings["seed"])]
         if fixture:
             command.append("--fixture")
-        if name != "stock" and shared_pre_discussion.is_file():
+        if name != ballot_origin and shared_pre_discussion.is_file():
             command.extend(["--shared-pre-discussion", str(shared_pre_discussion)])
         env = {**os.environ, "OASIS_DB_PATH": str(run_dir / "twitter_simulation.db")}
+        if local_ranked_validation:
+            env["LLM_PROVIDER"] = "ollama"
         if recommender is not None:
             env["HF_HUB_OFFLINE"] = "1"
         with (run_dir / "runner.log").open("w", encoding="utf-8") as log:
@@ -429,10 +461,14 @@ def _run_matched(
         if benchmark_design is not None and not fixture:
             audit.update({"started_at": started_at.isoformat(), "finished_at": finished_at.isoformat()})
         report["conditions"][name] = audit
-        if name == "stock" and audit["passed"] and "forecast" in config and len(policies) > 1:
-            _export_pre_discussion(run_dir, shared_pre_discussion)
+        if name == ballot_origin and audit["passed"] and "forecast" in config and len(policies) > 1:
+            _export_pre_discussion(run_dir, shared_pre_discussion, condition=ballot_origin)
     if shared_pre_discussion.is_file():
-        report["shared_pre_discussion"] = {"condition": "stock", "file": SHARED_BALLOT_FILE}
+        report["shared_pre_discussion"] = {"condition": ballot_origin, "file": SHARED_BALLOT_FILE}
+    if local_ranked_validation and ollama.verify_local_model() != local_digest:
+        report["model_validated"] = False
+        _write_json(output_dir / "report.json", report)
+        raise ValueError("The local model tag changed during ranked validation")
     _write_json(output_dir / "report.json", report)
     return all(case["passed"] for case in report["conditions"].values())
 
@@ -469,7 +505,13 @@ def main() -> int:
     parser.add_argument("--shared-pre-discussion", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--stock-reference", type=Path, help="Reuse starting ballots from this audited stock repeat")
     parser.add_argument("--conditions", nargs="+", choices=(*POLICIES, *RANKED_POLICIES))
+    ranked_mode = parser.add_mutually_exclusive_group()
+    ranked_mode.add_argument("--paid-ranked-pilot", action="store_true", help="Run the three ranked arms on an opted-in paid route")
+    ranked_mode.add_argument("--local-ranked-validation", action="store_true", help="Run the three learned ranked arms using local Ollama")
     args = parser.parse_args()
+    ranked_validation = args.paid_ranked_pilot or args.local_ranked_validation
+    if ranked_validation and (args.config is None or args.conditions is not None or args.stock_reference is not None):
+        parser.error("Ranked pilot modes require --config and select their own matched conditions and starting ballots")
     output_dir = args.output_dir.resolve()
     if args.worker:
         asyncio.run(_run_case(output_dir, args.seed, args.fixture, args.shared_pre_discussion))
@@ -487,12 +529,13 @@ def main() -> int:
         parser.error("choose --fixture, --fixture-config, --config, or --report-only")
     config_dir = config_path.resolve().parent if config_path else Path.cwd()
     defaults = ("stock", *RANKED_POLICIES) if "evidence_ranking" in config.get("prescience", {}) else POLICIES
-    policies = tuple(args.conditions or defaults)
+    policies = RANKED_POLICIES if ranked_validation else tuple(args.conditions or defaults)
     if len(set(policies)) != len(policies):
         parser.error("Choose unique conditions")
     stock_reference = args.stock_reference.resolve() if args.stock_reference is not None else None
     return 0 if _run_matched(output_dir, config, profiles, args.fixture or args.fixture_config is not None, config_dir=config_dir,
-                             policies=policies, stock_reference=stock_reference) else 1
+                             policies=policies, stock_reference=stock_reference, paid_ranked_pilot=args.paid_ranked_pilot,
+                             local_ranked_validation=args.local_ranked_validation) else 1
 
 
 if __name__ == "__main__":

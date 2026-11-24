@@ -1,4 +1,4 @@
-"""Free OpenRouter inference for CAMEL actions, ballots, and backend chat."""
+"""OpenRouter inference for CAMEL actions, ballots, and backend chat."""
 
 import asyncio
 import os
@@ -42,22 +42,40 @@ class OpenRouterSettings:
     model: str = DEFAULT_MODEL
     max_concurrency: int = 3
     requests_per_minute: int = FREE_RPM
+    paid_provider: str | None = None
 
     def __post_init__(self) -> None:
         if not self.api_key.strip():
             raise ValueError("Set OPENROUTER_API_KEY for OpenRouter inference")
-        if self.max_concurrency < 1 or not 1 <= self.requests_per_minute <= FREE_RPM:
+        rpm_limit = FREE_RPM if self.paid_provider is None else None
+        if (self.max_concurrency < 1 or self.requests_per_minute < 1
+                or (rpm_limit is not None and self.requests_per_minute > rpm_limit)):
             raise ValueError("OpenRouter concurrency and request limits are out of range")
-        if not re.fullmatch(r"[a-z0-9_.-]+/[a-z0-9_.-]+:free", self.model, re.IGNORECASE | re.ASCII):
+        model_pattern = r"[a-z0-9_.-]+/[a-z0-9_.-]+"
+        if self.paid_provider is None:
+            if re.fullmatch(model_pattern + r":free", self.model, re.IGNORECASE | re.ASCII):
+                return
             raise ValueError("OPENROUTER_MODEL must be a specific OpenRouter model ID ending in :free")
+        if (not re.fullmatch(model_pattern, self.model, re.IGNORECASE | re.ASCII)
+                or self.model.lower().startswith("openrouter/")):
+            raise ValueError("Paid OpenRouter inference requires a specific paid model ID")
+        if not re.fullmatch(r"[a-z0-9_-]+(?:/[a-z0-9_-]+)*", self.paid_provider):
+            raise ValueError("Paid OpenRouter inference requires a provider endpoint slug")
 
     @classmethod
     def from_env(cls) -> "OpenRouterSettings":
+        allow_paid = os.environ.get("OPENROUTER_ALLOW_PAID", "").strip() == "1"
+        paid_provider = os.environ.get("OPENROUTER_PAID_PROVIDER", "").strip()
+        if allow_paid and not paid_provider:
+            raise ValueError("Set OPENROUTER_PAID_PROVIDER when enabling paid inference")
         return cls(
             api_key=os.environ.get("OPENROUTER_API_KEY", "").strip(),
             model=os.environ.get("OPENROUTER_MODEL", "").strip() or DEFAULT_MODEL,
             max_concurrency=_positive_env(os.environ, "OPENROUTER_MAX_CONCURRENCY", 3),
-            requests_per_minute=_positive_env(os.environ, "OPENROUTER_REQUESTS_PER_MINUTE", FREE_RPM, limit=FREE_RPM),
+            requests_per_minute=_positive_env(
+                os.environ, "OPENROUTER_REQUESTS_PER_MINUTE", FREE_RPM, limit=None if allow_paid else FREE_RPM,
+            ),
+            paid_provider=paid_provider if allow_paid else None,
         )
 
 
@@ -100,12 +118,15 @@ def _async_slots(limit: int) -> asyncio.Semaphore:
         return slots
 
 
-def _extra_body() -> dict:
-    return {"provider": {"require_parameters": True}, "reasoning": {"enabled": False}}
+def _extra_body(settings: OpenRouterSettings) -> dict:
+    provider = {"require_parameters": True}
+    if settings.paid_provider is not None:
+        provider.update(only=[settings.paid_provider], allow_fallbacks=False)
+    return {"provider": provider, "reasoning": {"enabled": False}}
 
 
-def _prepare_request(kwargs: dict) -> dict:
-    # The supported free models can follow JSON instructions even when the
+def _prepare_request(kwargs: dict, settings: OpenRouterSettings) -> dict:
+    # The supported models can follow JSON instructions even when the
     # endpoint lacks response_format. The caller still validates the result.
     response_format = kwargs.pop("response_format", None)
     if response_format is not None:
@@ -114,16 +135,16 @@ def _prepare_request(kwargs: dict) -> dict:
         kwargs["messages"] = [
             *kwargs["messages"], {"role": "user", "content": "Reply with a single JSON object and no surrounding text."},
         ]
-    kwargs["extra_body"] = _extra_body()
+    kwargs["extra_body"] = _extra_body(settings)
     return kwargs
 
 
 def complete_openrouter(client, **kwargs):
-    """Send a synchronous backend request using the process's free-tier budget."""
+    """Send a synchronous backend request using the process's request budget."""
     settings = OpenRouterSettings.from_env()
     if kwargs["model"] != settings.model:
         raise ValueError("OpenRouter requests must use OPENROUTER_MODEL for this run")
-    kwargs = _prepare_request(kwargs)
+    kwargs = _prepare_request(kwargs, settings)
     starts = _request_starts(settings.requests_per_minute)
     with _sync_slots(settings.max_concurrency):
         while delay := starts.delay_or_reserve():
@@ -148,7 +169,7 @@ class OpenRouterAdapter:
     async def complete(self, client, *, messages, seed=None, max_tokens=1024):
         request = _prepare_request({
             "model": self.settings.model, "messages": messages, "max_tokens": max_tokens,
-        })
+        }, self.settings)
         if seed is not None:
             request["seed"] = seed
         async with _async_slots(self.settings.max_concurrency):
@@ -178,7 +199,7 @@ class OpenRouterAdapter:
 
         return ConcurrentOpenRouterModel(
             model_type=self.settings.model,
-            model_config_dict={"max_completion_tokens": 1024, "extra_body": _extra_body()},
+            model_config_dict={"max_completion_tokens": 1024, "extra_body": _extra_body(self.settings)},
             api_key=self.settings.api_key,
             url=BASE_URL,
             timeout=60,

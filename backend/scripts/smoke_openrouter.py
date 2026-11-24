@@ -1,4 +1,4 @@
-"""Probe the configured free model with concurrent, synthetic inference calls."""
+"""Probe the configured model with concurrent, synthetic inference calls."""
 
 import argparse
 import asyncio
@@ -16,6 +16,7 @@ sys.path.insert(0, str(BACKEND))
 
 from app.utils.openai_chat_compat import extract_chat_completion_text
 from app.openrouter import FALLBACK_MODEL, OpenRouterAdapter, OpenRouterSettings
+from app.prescience.forecast import _decode_ballot
 
 NO_OP = {
     "type": "function",
@@ -53,7 +54,10 @@ async def _probe(settings: OpenRouterSettings) -> tuple[bool, bool]:
                 client, messages=message(f"Reply with only this JSON object: {json.dumps(BALLOT)}"),
                 seed=1741, max_tokens=128,
             )
-            return response.choices[0].finish_reason == "stop" and json.loads(extract_chat_completion_text(response)) == BALLOT
+            decoded = _decode_ballot(
+                extract_chat_completion_text(response), response.choices[0].finish_reason, set(), allow_json_fence=True,
+            )
+            return all(decoded[key] == value for key, value in BALLOT.items())
 
         async def check(name, call):
             start = time.monotonic()
@@ -79,7 +83,7 @@ async def _probe(settings: OpenRouterSettings) -> tuple[bool, bool]:
 
 async def _run(settings: OpenRouterSettings, try_fallback: bool) -> int:
     passed, blocked = await _probe(settings)
-    if not passed and not blocked and try_fallback and settings.model != FALLBACK_MODEL:
+    if not passed and not blocked and try_fallback and settings.paid_provider is None and settings.model != FALLBACK_MODEL:
         fallback = replace(settings, model=FALLBACK_MODEL)
         passed, _ = await _probe(fallback)
         if passed:

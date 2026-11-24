@@ -229,7 +229,9 @@ class ForecastBallots:
         if any(reference[key] != value for key, value in summary.items()):
             raise ValueError("Shared starting forecast aggregate disagrees with the ballots")
         result.update(reference)
-        self.report["pre_discussion_reference"] = {"condition": "stock", "phase_sha256": _phase_sha(reference)}
+        self.report["pre_discussion_reference"] = {
+            "condition": shared.get("condition", "stock"), "phase_sha256": _phase_sha(reference),
+        }
 
     async def collect(
         self, phase: str, graph, db: Connection, step: int,
@@ -348,8 +350,10 @@ def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: t
         if any(result[key] != value for key, value in summary.items()):
             raise ValueError(f"Forecast aggregate disagrees with the ballots for {phase}")
         summaries[phase] = summary
-    if "pre_discussion_reference" in report and report["pre_discussion_reference"] != {
-        "condition": "stock", "phase_sha256": _phase_sha(report["phases"]["pre_discussion"]),
-    }:
-        raise ValueError("The shared starting forecast differs from its recorded fingerprint")
+    if "pre_discussion_reference" in report:
+        reference = report["pre_discussion_reference"]
+        if (not isinstance(reference, dict) or set(reference) != {"condition", "phase_sha256"}
+                or reference["condition"] not in ("stock", "text-only")
+                or reference["phase_sha256"] != _phase_sha(report["phases"]["pre_discussion"])):
+            raise ValueError("The shared starting forecast differs from its recorded fingerprint")
     return summaries

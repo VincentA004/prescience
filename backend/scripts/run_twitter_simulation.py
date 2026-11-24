@@ -150,6 +150,7 @@ from app.prescience.multimodal import RUN_INPUT_FILE, load_clip_readouts
 from app.prescience.oasis_compat import fix_quote_feed_renderer
 from app.utils.openai_chat_compat import create_chat_completion
 from app.openrouter import OpenRouterAdapter, OpenRouterSettings, openrouter_enabled
+from app import ollama
 
 
 # IPC相关常量
@@ -441,6 +442,7 @@ class TwitterSimulationRunner:
         self.forecast_ballots = None
         self.shared_pre_discussion = shared_pre_discussion
         self.openrouter = None
+        self.use_ollama = False
         self.env = None
         self.agent_graph = None
         self.ipc_handler = None
@@ -461,6 +463,8 @@ class TwitterSimulationRunner:
     def _model_name(self) -> str:
         if self.openrouter is not None:
             return self.openrouter.settings.model
+        if self.use_ollama:
+            return ollama.MODEL
         return os.environ.get("LLM_MODEL_NAME") or self.config.get("llm_model", "gpt-4o-mini")
     
     def _create_model(self):
@@ -476,6 +480,10 @@ class TwitterSimulationRunner:
             self.openrouter = OpenRouterAdapter(OpenRouterSettings.from_env())
             print(f"LLM provider: OpenRouter, model: {self._model_name()}")
             return self.openrouter.camel_model()
+        if ollama.ollama_enabled():
+            self.use_ollama = True
+            print(f"LLM provider: local Ollama, model: {ollama.MODEL}")
+            return ollama.action_model()
 
         # 优先从 .env 读取配置
         llm_api_key = os.environ.get("LLM_API_KEY", "")
@@ -502,6 +510,8 @@ class TwitterSimulationRunner:
     def _create_forecast_client(self):
         if self.openrouter is not None:
             return self.openrouter.client()
+        if self.use_ollama:
+            return ollama.ballot_client()
         from openai import AsyncOpenAI
 
         return AsyncOpenAI(base_url=os.environ.get("OPENAI_API_BASE_URL") or None)
@@ -511,6 +521,11 @@ class TwitterSimulationRunner:
             async def complete(messages, seed):
                 if self.openrouter is not None:
                     return await self.openrouter.complete(client, messages=messages, seed=seed)
+                if self.use_ollama:
+                    return await client.chat.completions.create(
+                        model=ollama.MODEL, messages=messages, seed=seed, max_tokens=ollama.OUTPUT_TOKENS,
+                        response_format=ollama.BALLOT_FORMAT, **ollama.CHAT_OPTIONS,
+                    )
                 return await create_chat_completion(
                     client, model=self._model_name(), messages=messages, seed=seed, max_tokens=1024,
                 )
@@ -518,7 +533,7 @@ class TwitterSimulationRunner:
             platform = self.env.platform
             await self.forecast_ballots.collect(
                 phase, self.agent_graph, platform.db, platform.sandbox_clock.time_step, complete,
-                parallel=self.openrouter is not None,
+                parallel=self.openrouter is not None or self.use_ollama,
             )
     
     def _get_active_agents_for_round(
@@ -699,7 +714,7 @@ class TwitterSimulationRunner:
             await self._run_simulation(total_rounds, minutes_per_round, db_path)
         finally:
             await self.env.close()
-            if self.openrouter is not None:
+            if self.openrouter is not None or self.use_ollama:
                 await model.aclose()
             if self.ipc_handler is not None:
                 self.ipc_handler.update_status("stopped")

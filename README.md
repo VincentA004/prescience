@@ -139,6 +139,8 @@ OPENROUTER_REQUESTS_PER_MINUTE=20
 
 From the `backend` directory, run `uv run python scripts/smoke_openrouter.py --try-fallback` to check concurrent text, tool, and ballot JSON requests. The fallback candidate is `inclusionai/ling-3.2-flash:free`. Set the model before starting a matched run so all conditions use the same model. The adapter limits request starts per process. OpenRouter applies its free-tier quota across the account.
 
+For a paid ranked pilot, set `OPENROUTER_ALLOW_PAID=1`, `OPENROUTER_MODEL` to a paid model ID, and `OPENROUTER_PAID_PROVIDER` to an exact endpoint slug. Run `uv run python scripts/run_matched_twitter.py --paid-ranked-pilot --config /path/to/simulation_config.json --output-dir /path/to/new-pilot`. The pilot uses one provider endpoint for all three arms and shares the text-only arm's starting ballots. Its report records the exploratory design, model, and endpoint.
+
 **Multimodal TRIBE readouts**
 
 Freeze one video with English narration per source and include separate neutral calibration clips. In `clips.json`, paths are relative to the manifest. Compute each `sha256` from the final video bytes. Use the same transcript and visual description in the source's `content` and its initial simulation post.

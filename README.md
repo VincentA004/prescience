@@ -197,6 +197,20 @@ The evaluator saves `paired-evaluation.json` with both map differences for every
 
 The [held-out narrated clip set](backend/fixtures/clip_readout_validation/held-out.json) used three fresh pairs per emotion. The full variant had 13 of 18 target signs and 10 of 18 neutral signs in the expected direction, with a negative mean target difference for anger. The audio-and-language variant had 12 of 18 target signs and 11 of 18 neutral signs, with a negative mean for fear. Both variants fell short of the gate for nonzero-β forecasting.
 
+**Offline emotion decoder probe**
+
+From the backend directory, run the probe against the original `uploads` archives with FFmpeg and the cached OASIS text encoder.
+
+```bash
+HF_HUB_OFFLINE=1 uv run python scripts/probe_emotion_decoder.py \
+  --uploads uploads --maps uploads/emotion-readout-smoke/aligned-maps.npz \
+  --output uploads/emotion-decoder-probe
+```
+
+The probe fits a class-balanced ridge decoder on development stimuli. It compares pooled cortical responses, the seven map correlations, and source features. The report records directional results for paired stimuli and balanced accuracy for classifying individual stimuli. On the 18 held-out narrated pairs, balanced accuracy was 14.3% with the fixed maps, 38.1% with a learned decoder on the map scores, 48.4% with a decoder on the cortical response, and 65.9% with the transcript alone. Adding the cortical response to the transcript reduced accuracy to 58.7%. These labels describe the intended emotion of each stimulus.
+
+Emo-FilM supplies measured fMRI and independent viewer ratings for the same films. Start with continuous valence and arousal, align the rating and response time series, and hold out whole films. Check for shared stimuli with TRIBE training. Compare the same regularized decoder on measured and predicted cortical responses and on the text, audio, and video embeddings that enter TRIBE. Test whether adding the cortical response to those embeddings improves prediction. Validate transfer to short social posts before using decoder scores as inputs to the actor state. [Emo-FilM study](https://www.nature.com/articles/s41597-025-04803-5) · [LIRIS-ACCEDE ratings](https://liris-accede.ec-lyon.fr/database.php)
+
 **Prospective Kalshi benchmark**
 
 The November 23, 2026 [market snapshot](backend/fixtures/kalshi_benchmark/market-capture-2026-11-23.json.gz) and [dated evidence](backend/fixtures/kalshi_benchmark/evidence-2026-11-23.json) reproduce four development events and 12 held-out events. The scope covers scheduled U.S. economic releases and central-bank decisions. Selection orders unresolved binary markets by close time and ticker and assigns at most one contract to each release or meeting. Evidence appears as four frozen, hashed source posts per event. The benchmark uses a dated free Nemotron endpoint and the cached stock recommendation model at a fixed revision.

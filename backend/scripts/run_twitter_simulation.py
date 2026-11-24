@@ -517,6 +517,12 @@ class TwitterSimulationRunner:
         return AsyncOpenAI(base_url=os.environ.get("OPENAI_API_BASE_URL") or None)
 
     async def _collect_forecast(self, phase: str) -> None:
+        platform = self.env.platform
+        step = platform.sandbox_clock.time_step
+        if (phase == "post_discussion" and self.prescience is not None
+                and self.prescience.belief is not None and self.prescience.belief.forecast_update is not None):
+            self.forecast_ballots.collect_beliefs(platform.db, step, self.env.forecast_snapshots())
+            return
         async with self._create_forecast_client() as client:
             async def complete(messages, seed):
                 if self.openrouter is not None:
@@ -530,9 +536,8 @@ class TwitterSimulationRunner:
                     client, model=self._model_name(), messages=messages, seed=seed, max_tokens=1024,
                 )
 
-            platform = self.env.platform
             await self.forecast_ballots.collect(
-                phase, self.agent_graph, platform.db, platform.sandbox_clock.time_step, complete,
+                phase, self.agent_graph, platform.db, step, complete,
                 parallel=self.openrouter is not None or self.use_ollama,
             )
     

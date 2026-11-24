@@ -337,9 +337,30 @@ uv run python scripts/run_matched_twitter.py --fixture-config "$RANKED_INPUTS/si
 
 A frozen retrospective validation can use `--local-ranked-validation` with the live `--config` option and the pinned local `qwen3.5:9b` model. The semantic-only arm generates the shared starting ballots. The runner records the Ollama checkpoint and uses the same activation and repost schedule across all three learned ranking arms.
 
-**Source-aware actor beliefs and replay**
+**Prescience forecasting engine**
 
-Add a `belief` object inside `prescience` on a ranked forecast run. It supplies `strength`, `neural_weight`, `max_log_odds_shift`, and one `sources` entry per tagged post. Each source supplies its `claim`, `origin`, outcome-blind `log_odds_shift`, `confidence`, and a frozen TRIBE `latent` vector. Actor beliefs start from the shared pre-discussion ballots. The engine deduplicates repeated sources and same-origin claims, discounts similar signals, and records the signed effects. The report exposes the resulting `belief_forecast` separately from the model's post-discussion ballots.
+The matched runner uses `stock`, `beta-zero`, and `prescience` when the config supplies `prescience.belief.forecast_update`. All three share the same starting ballots. Prescience revises each actor's probability from their starting ballot and the tagged sources in their OASIS feed. It publishes the resulting actor probabilities as the standard post-discussion ballots. The audit reconstructs those ballots and checks the citations against the feed and the hash-linked round journal.
+
+`forecast_update` contains `prior_floor`, `update_rate`, `peer_weights` keyed by actor ID, and `sources` keyed by the tagged source IDs in `belief.sources`. Each source entry contains `confidence`, `probability_yes`, and `reference_probability_yes`. A primary document supplies the change from a source forecaster's reference probability. A peer forecast uses a null reference and provides an alternative estimate whose influence depends on the actor's advice-taking profile. Repeated observations and relays of the same claim and origin contribute one proposal. The engine bounds the combined revision and records both the raw and calibrated starting forecast.
+
+`scripts/evaluate_forecast_update.py` fits the floor and update rate on development events before scoring. Its `human` mode replays timestamped Good Judgment Project submissions and compares the personalized engine to a shared advice profile, the previous Bayesian updater, and the starting forecasts. Its `market` mode replays frozen Kalshi sources and verifies the saved matched stock runs. The human replay tests forecasts given advice supplied by the evaluator. The source data records independent submissions.
+
+From `backend`, generate and run the offline demo with the pinned Good Judgment Project tables and BEAST calibration described below. The fixture takes the first chronological seven-day test case and uses its six archived starting forecasts and four pieces of advice. OASIS actions are scripted. The Prescience engine calculates the final ballots.
+
+```bash
+uv run python scripts/evaluate_forecast_update.py --output "$REPORT" human \
+  --source "$GJP_TABLES" --calibration "$BEAST_REPORT" --demo-inputs "$DEMO_INPUTS"
+uv run python scripts/run_matched_twitter.py --fixture-config "$DEMO_INPUTS/simulation_config.json" \
+  --conditions prescience --output-dir "$DEMO_RUN"
+cp "$DEMO_INPUTS/forecast_outcome.json" "$DEMO_RUN/forecast_outcome.json"
+uv run python scripts/run_matched_twitter.py --report-only --output-dir "$DEMO_RUN"
+```
+
+For a live retrospective benchmark, pass `--live-inputs "$MARKET_INPUTS"` to the evaluator's `market` mode. Use `LLM_PROVIDER=ollama` with the pinned local model and run the matched runner with `--config "$MARKET_INPUTS/simulation_config.json"`. The report measures Brier after the outcome record is supplied to `--report-only`.
+
+**Archived belief and TRIBE experiments**
+
+The earlier ranked forecast configs use a `belief` object with `strength`, `neural_weight`, `max_log_odds_shift`, and one `sources` entry per tagged post. Each source supplies its `claim`, `origin`, outcome-blind `log_odds_shift`, `confidence`, and a frozen TRIBE `latent` vector. Actor beliefs start from the shared pre-discussion ballots. This updater deduplicates repeated sources and same-origin claims, discounts similar signals, and records the signed effects. Its report exposes `belief_forecast` alongside the model's post-discussion ballots.
 
 Each completed round writes a hash-linked checkpoint in `prescience_rounds`. The audit reconstructs beliefs from the actual OASIS source observations and checks the checkpoint against the action trace. You can branch one round's fixed candidate sets with `scripts/fork_prescience_round.py --run "$ARM_RUN" --round 0 --variant shuffled --output "$FORK_JSON"`. Use `--job` to export a worker input. Run `scripts/prescience_fork_service.py serve --db "$QUEUE_DB"` on the coordinator and `scripts/prescience_fork_service.py worker --name "$WORKER"` in a separate process. The coordinator accepts jobs as `POST /jobs` with an exported job in the `payload` field and returns results from `GET /jobs/{id}`.
 

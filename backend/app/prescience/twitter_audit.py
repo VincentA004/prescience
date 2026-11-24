@@ -51,6 +51,7 @@ def audit_run(run_dir: Path, config: dict, *, include_replay: bool = False) -> d
         if actors:
             scheduled.update({(step, actor): round_number for actor in actors})
             step += 1
+    forecast_steps = initial_step, step
     actual_activations = json.loads((run_dir / "activations.json").read_text(encoding="utf-8"))
     _require(actual_activations == expected_activations, "Actual activations differ from the matched schedule")
 
@@ -64,11 +65,6 @@ def audit_run(run_dir: Path, config: dict, *, include_replay: bool = False) -> d
             )
         }
         follows = dict(db.execute("SELECT follow_id, followee_id FROM follow"))
-        forecast = {}
-        if "forecast" in config:
-            forecast["forecast"] = audit_ballots(
-                run_dir / BALLOT_FILE, ForecastConfig.from_simulation_config(config), db, (initial_step, step),
-            )
 
     actual_initial = []
     initial_seen = defaultdict(set)
@@ -140,6 +136,16 @@ def audit_run(run_dir: Path, config: dict, *, include_replay: bool = False) -> d
         )
     else:
         controlled = {}
+    forecast = {}
+    if "forecast" in config:
+        belief_report = controlled.get("belief_forecast", {})
+        snapshots = ({row["actor_id"]: row for row in belief_report["actors"]}
+                     if belief_report.get("policy") == "forecast_update" else None)
+        with closing(sqlite3.connect(db_uri, uri=True)) as db:
+            forecast["forecast"] = audit_ballots(
+                run_dir / BALLOT_FILE, ForecastConfig.from_simulation_config(config), db, forecast_steps,
+                beliefs=snapshots,
+            )
     return {
         "activations": len(scheduled),
         "feed_refreshes": len(feeds),
@@ -208,7 +214,7 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
     checkpoints = {}
     comparison = config["prescience"].get("bayesian_comparison")
     if comparison is not None:
-        _require(settings.belief is not None and settings.belief.bayesian is None,
+        _require(settings.belief is not None and settings.belief.bayesian is None and settings.belief.forecast_update is None,
                  "Bayesian comparison requires an existing belief policy as its control")
     if settings.belief is not None:
         saved = json.loads((run_dir / BALLOT_FILE).read_bytes())
@@ -354,6 +360,11 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
                      f"Journal checkpoint disagrees with execution at round {round_number}")
         head = journal_rounds[-1]["sha256"] if journal_rounds else initial["sha256"]
         counts["belief_forecast"] = {**pooled_beliefs(beliefs), "rounds": len(journal_rounds), "journal_sha256": head}
+        if settings.belief.forecast_update is not None:
+            counts["belief_forecast"].update(
+                policy="forecast_update",
+                actors=[{"actor_id": actor, **belief.snapshot()} for actor, belief in sorted(beliefs.items())],
+            )
         if bayesian_beliefs is not None:
             counts["bayesian_forecast"] = {
                 **pooled_beliefs(bayesian_beliefs), "rounds": len(journal_rounds), "journal_sha256": head,

@@ -169,6 +169,23 @@ def summarize_ballots(ballots: list[dict]) -> dict:
     }
 
 
+def _belief_ballots(snapshots: dict[int, dict], observed: dict[int, list]) -> list[dict]:
+    if snapshots.keys() != observed.keys():
+        raise ValueError("Prescience beliefs must cover the forecast actor roster")
+    ballots = []
+    for actor, sources in observed.items():
+        snapshot = snapshots[actor]
+        available = {item["observation_id"] for item in sources}
+        used = snapshot["used_sources"]
+        if not set(used) <= available:
+            raise ValueError(f"Prescience used an unobserved forecast source for actor {actor}")
+        probability = snapshot["probability_yes"]
+        ballots.append({"actor_id": actor, "observed_sources": sources, "probability_yes": probability,
+                        "probability_no": 1.0 - probability, "supporting_observation_ids": used,
+                        "prior_only": not used})
+    return ballots
+
+
 def _audit_ballot(ballot: dict, settings: ForecastConfig, phase: str, sources: list, version: int) -> None:
     actor_id = ballot["actor_id"]
     attempts = ballot["attempts"]
@@ -317,13 +334,24 @@ class ForecastBallots:
         self.report.update(status="failed", error=type(error).__name__)
         self._save()
 
+    def collect_beliefs(self, db: Connection, step: int, snapshots: dict[int, dict]) -> None:
+        actors = [row["actor_id"] for row in self.report["phases"]["pre_discussion"]["ballots"]]
+        observed = observed_sources(db, self.settings, actors, before_step=step)
+        ballots = _belief_ballots(snapshots, observed)
+        self.report["phases"]["post_discussion"] = {
+            "step": step, "method": "prescience", "ballots": ballots, **summarize_ballots(ballots),
+        }
+        self.report["status"] = "completed"
+        self._save()
+
     def _save(self) -> None:
         temp_path = self.path.with_suffix(".tmp")
         temp_path.write_text(json.dumps(self.report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         temp_path.replace(self.path)
 
 
-def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: tuple[int, int]) -> dict:
+def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: tuple[int, int], *,
+                  beliefs: dict[int, dict] | None = None) -> dict:
     """Revalidate saved ballots and their aggregates against the platform trace."""
     report = json.loads(path.read_text(encoding="utf-8"))
     version = report.get("ballot_format_version", 1)
@@ -344,8 +372,16 @@ def audit_ballots(path: Path, settings: ForecastConfig, db: Connection, steps: t
         if not actor_ids or result["step"] != step or [row["actor_id"] for row in ballots] != actor_ids:
             raise ValueError(f"Forecast ballot coverage differs from the run for {phase}")
         observed = observed_sources(db, settings, actor_ids, before_step=step)
-        for ballot in ballots:
-            _audit_ballot(ballot, settings, phase, observed[ballot["actor_id"]], version)
+        if phase == "post_discussion" and beliefs is not None:
+            if (result.get("method") != "prescience" or ballots != _belief_ballots(beliefs, observed)
+                    or any(type(ballot["probability_yes"]) is not float or
+                           type(ballot["probability_no"]) is not float for ballot in ballots)):
+                raise ValueError("Saved forecast disagrees with the replayed Prescience beliefs")
+        else:
+            if "method" in result:
+                raise ValueError("Unexpected forecast method for this run")
+            for ballot in ballots:
+                _audit_ballot(ballot, settings, phase, observed[ballot["actor_id"]], version)
         summary = summarize_ballots(ballots)
         if any(result[key] != value for key, value in summary.items()):
             raise ValueError(f"Forecast aggregate disagrees with the ballots for {phase}")

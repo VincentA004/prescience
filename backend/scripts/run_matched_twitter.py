@@ -30,6 +30,11 @@ POLICIES = ("stock", "beta-zero", "prescience")
 RANKED_POLICIES = ("text-only", "tribe-ranked", "tribe-shuffled")
 
 
+def _has_forecast_update(settings: dict) -> bool:
+    belief = settings.get("belief")
+    return isinstance(belief, dict) and "forecast_update" in belief
+
+
 def _write_json(path: Path, data) -> None:
     with NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as handle:
         temp_path = Path(handle.name)
@@ -127,8 +132,12 @@ def _validate_inputs(config: dict, profiles: str, policies: tuple[str, ...] = PO
     settings = config.get("prescience")
     if not isinstance(settings, dict) or type(settings.get("seed")) is not int:
         raise ValueError("The matched config requires a prescience block with an integer seed")
-    if "prescience" in policies and settings.get("beta", 1.0) == 0:
+    has_forecast_update = _has_forecast_update(settings)
+    if "prescience" in policies and settings.get("beta", 1.0) == 0 and not has_forecast_update:
         raise ValueError("Set a nonzero beta for the Prescience condition")
+    if has_forecast_update and (not isinstance(settings.get("evidence_ranking"), dict)
+                                or "forecast" not in config or set(policies) & set(RANKED_POLICIES)):
+        raise ValueError("The Prescience forecaster needs ranked evidence and forecast ballots in the matched run")
     if set(policies) & set(RANKED_POLICIES) and not isinstance(settings.get("evidence_ranking"), dict):
         raise ValueError("Ranked conditions require prescience.evidence_ranking settings")
     schedule = config.get("activation_schedule")
@@ -356,6 +365,8 @@ def _audit_case(output_dir: Path, name: str, run_config: dict, exit_code: int = 
                         belief = counts[key]
                         belief["brier_before"] = binary_brier(belief["pre_discussion"], outcome)
                         belief["brier_after"] = binary_brier(belief["post_discussion"], outcome)
+                        if "calibrated_pre_discussion" in belief:
+                            belief["brier_calibrated_before"] = binary_brier(belief["calibrated_pre_discussion"], outcome)
         print(f"{name}: {counts['activations']} activations, {counts['observed_reposts']} observed native reposts")
         return {"passed": True, **counts}
     except (RuntimeError, ValueError, OSError, KeyError, sqlite3.Error) as error:
@@ -436,15 +447,17 @@ def _run_matched(
                 or policies != RANKED_POLICIES or stock_reference is not None
                 or "forecast_scores" not in config["prescience"]["evidence_ranking"]):
             raise ValueError("Local ranked validation requires all three learned ranking arms on a live retrospective config")
-    router = OpenRouterSettings.from_env() if not fixture and not local_ranked_validation and openrouter_enabled() else None
+    local_run = not fixture and (local_ranked_validation or
+                                 (_has_forecast_update(config["prescience"]) and ollama.ollama_enabled()))
+    router = OpenRouterSettings.from_env() if not fixture and not local_run and openrouter_enabled() else None
     if paid_ranked_pilot and (
         router is None or router.paid_provider is None or "retrospective_benchmark" not in config
         or "forecast" not in config or policies != RANKED_POLICIES or stock_reference is not None
     ):
         raise ValueError("A paid ranked pilot requires a live retrospective config, a pinned paid route, and all three ranked conditions")
     deadline = _forecast_deadline(config, router, fixture, paid_ranked_pilot=paid_ranked_pilot,
-                                  local_model=ollama.MODEL if local_ranked_validation else None)
-    if local_ranked_validation:
+                                  local_model=ollama.MODEL if local_run else None)
+    if local_run:
         local_digest = ollama.verify_local_model()
     benchmark_design = next((key for key in ("prospective", "retrospective") if f"{key}_benchmark" in config), None)
     recommender = None
@@ -472,11 +485,16 @@ def _run_matched(
     settings = {key: value for key, value in config["prescience"].items() if key != "evidence_ranking"}
     if comparison is not None:
         settings["belief"] = {key: value for key, value in settings["belief"].items() if key != "bayesian"}
+    unranked = {key: value for key, value in settings.items() if key != "belief"}
     conditions = {
         "stock": shared,
-        "beta-zero": {**shared, "prescience": {**settings, "beta": 0.0}},
-        "prescience": {**shared, "prescience": settings},
+        "beta-zero": {**shared, "prescience": {**unranked, "beta": 0.0}},
+        "prescience": {**shared, "prescience": unranked},
     }
+    if _has_forecast_update(config["prescience"]):
+        conditions["prescience"]["prescience"] = {
+            **settings, "evidence_ranking": {**config["prescience"]["evidence_ranking"], "variant": "text"},
+        }
     for policy in ranked_policies:
         conditions[policy] = {**shared, "prescience": {
             **settings, "evidence_ranking": {
@@ -535,7 +553,7 @@ def _run_matched(
         if name != ballot_origin and shared_pre_discussion.is_file():
             command.extend(["--shared-pre-discussion", str(shared_pre_discussion)])
         env = {**os.environ, "OASIS_DB_PATH": str(run_dir / "twitter_simulation.db")}
-        if local_ranked_validation:
+        if local_run:
             env["LLM_PROVIDER"] = "ollama"
         if recommender is not None:
             env["HF_HUB_OFFLINE"] = "1"
@@ -553,7 +571,7 @@ def _run_matched(
             _export_pre_discussion(run_dir, shared_pre_discussion, condition=ballot_origin)
     if shared_pre_discussion.is_file():
         report["shared_pre_discussion"] = {"condition": ballot_origin, "file": SHARED_BALLOT_FILE}
-    if local_ranked_validation and ollama.verify_local_model() != local_digest:
+    if local_run and ollama.verify_local_model() != local_digest:
         report["model_validated"] = False
         _write_json(output_dir / "report.json", report)
         raise ValueError("The local model tag changed during ranked validation")
@@ -627,7 +645,9 @@ def main() -> int:
     else:
         parser.error("choose --fixture, --fixture-config, --config, or --report-only")
     config_dir = config_path.resolve().parent if config_path else Path.cwd()
-    defaults = ("stock", *RANKED_POLICIES) if "evidence_ranking" in config.get("prescience", {}) else POLICIES
+    settings = config.get("prescience", {})
+    defaults = (("stock", *RANKED_POLICIES)
+                if "evidence_ranking" in settings and not _has_forecast_update(settings) else POLICIES)
     if args.fixture and args.bayesian_comparison:
         defaults = ("stock", "tribe-ranked")
     policies = RANKED_POLICIES if ranked_validation else tuple(args.conditions or defaults)

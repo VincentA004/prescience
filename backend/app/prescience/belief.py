@@ -6,6 +6,7 @@ from statistics import fmean
 
 from .actor_encoder import ActorEncoderSettings
 from .bayesian_belief import AdviceProfile, BayesianOdds, peer_trust
+from .forecast_update import ForecastBelief, ForecastUpdateSettings, calibrated_pool
 
 
 def _number(value, name: str, minimum: float, maximum: float) -> float:
@@ -80,11 +81,12 @@ class BeliefSettings:
     neural_weight: float
     max_log_odds_shift: float
     bayesian: BayesianBeliefSettings | None = None
+    forecast_update: ForecastUpdateSettings | None = None
 
     @classmethod
     def from_config(cls, config: dict, known_sources: set[str], readout_sources: dict | None = None) -> "BeliefSettings":
         required = {"strength", "neural_weight", "max_log_odds_shift", "sources"}
-        if (not isinstance(config, dict) or set(config) - {"bayesian"} != required
+        if (not isinstance(config, dict) or set(config) - {"bayesian", "forecast_update"} != required
                 or not isinstance(config["sources"], dict)):
             raise ValueError("belief requires strength, neural_weight, max_log_odds_shift, and sources")
         sources = config["sources"]
@@ -104,9 +106,15 @@ class BeliefSettings:
             parsed = {source: replace(signal, latent=parsed[readout_sources[source]].latent)
                       for source, signal in parsed.items()}
         bayesian = BayesianBeliefSettings.from_config(config["bayesian"], known_sources) if "bayesian" in config else None
+        forecast_update = None
+        if "forecast_update" in config:
+            if bayesian is not None:
+                raise ValueError("Choose one belief update policy")
+            provenance = {source: (signal.claim, signal.origin) for source, signal in parsed.items()}
+            forecast_update = ForecastUpdateSettings.from_config(config["forecast_update"], provenance)
         return cls(parsed, _number(config["strength"], "strength", 0, 1),
                    _number(config["neural_weight"], "neural_weight", 0, 1),
-                   _number(config["max_log_odds_shift"], "max_log_odds_shift", 0, 20), bayesian)
+                   _number(config["max_log_odds_shift"], "max_log_odds_shift", 0, 20), bayesian, forecast_update)
 
 
 class ActorBelief:
@@ -208,7 +216,13 @@ class ActorBelief:
         return {"probability_before": before, "effects": effects, "state": self.snapshot()}
 
 
-def beliefs_from_ballots(settings: BeliefSettings, phase: dict) -> dict[int, ActorBelief]:
+def beliefs_from_ballots(settings: BeliefSettings, phase: dict) -> dict[int, ActorBelief | ForecastBelief]:
+    if settings.forecast_update is not None:
+        if settings.forecast_update.peer_weights.keys() != {str(ballot["actor_id"]) for ballot in phase["ballots"]}:
+            raise ValueError("Forecast update peer weights must match the starting ballot actor IDs")
+        return {b["actor_id"]: ForecastBelief(settings.forecast_update, b["probability_yes"],
+                                             (s["observation_id"] for s in b["observed_sources"]),
+                                             actor_id=b["actor_id"]) for b in phase["ballots"]}
     if settings.bayesian is not None and settings.bayesian.actor_profiles.keys() != {
         ballot["actor_id"] for ballot in phase["ballots"]
     }:
@@ -218,7 +232,10 @@ def beliefs_from_ballots(settings: BeliefSettings, phase: dict) -> dict[int, Act
             for b in phase["ballots"]}
 
 
-def pooled_beliefs(beliefs: dict[int, ActorBelief]) -> dict:
-    return {"pre_discussion": fmean(b.prior for b in beliefs.values()),
-            "post_discussion": fmean(b.probability for b in beliefs.values()),
-            "actor_count": len(beliefs)}
+def pooled_beliefs(beliefs: dict[int, ActorBelief | ForecastBelief]) -> dict:
+    report = {"pre_discussion": fmean(b.prior for b in beliefs.values()),
+              "post_discussion": fmean(b.probability for b in beliefs.values()),
+              "actor_count": len(beliefs)}
+    if isinstance(next(iter(beliefs.values())), ForecastBelief):
+        report["calibrated_pre_discussion"] = calibrated_pool(beliefs)
+    return report

@@ -77,7 +77,10 @@ class PrescienceTwitterEnv(OasisEnv):
         self._journal = RoundJournal(self._trace_path.parent / JOURNAL_DIR, self._belief_checkpoint())
 
     def _belief_checkpoint(self) -> dict:
-        return {str(actor): belief.snapshot() for actor, belief in sorted(self._beliefs.items())}
+        return {str(actor): state for actor, state in self.forecast_snapshots().items()}
+
+    def forecast_snapshots(self) -> dict[int, dict]:
+        return {actor: belief.snapshot() for actor, belief in sorted(self._beliefs.items())}
 
     def record_initial_sources(self) -> None:
         """Bind source IDs to posts published by the existing initial-post step."""

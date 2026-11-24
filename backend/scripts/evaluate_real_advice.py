@@ -60,10 +60,11 @@ class Question:
     opened: date
     closed: date
     outcome: int
+    forecast_days: int = BEFORE_DAYS
 
     @property
     def cutoff(self):
-        return self.opened + timedelta(days=BEFORE_DAYS)
+        return self.opened + timedelta(days=self.forecast_days)
 
 
 @dataclass(frozen=True)
@@ -84,7 +85,7 @@ def read_day(text):
     return date.fromisoformat(day) if "-" in day else datetime.strptime(day, "%m/%d/%y").date()
 
 
-def read_questions(path):
+def read_questions(path, *, before_days=BEFORE_DAYS):
     questions = {}
     with table(path) as stream:
         for row in csv.DictReader(stream):
@@ -94,7 +95,8 @@ def read_questions(path):
             if row["outcome"] not in ("a", "b") or options != "(a)yes(b)no":
                 continue
             question = Question(row["ifp_id"], row["q_text"].strip(), row["q_desc"].strip(),
-                                read_day(row["date_start"]), read_day(row["date_closed"]), int(row["outcome"] == "a"))
+                                read_day(row["date_start"]), read_day(row["date_closed"]), int(row["outcome"] == "a"),
+                                before_days)
             suspended = row.get("date_suspend", "").strip()
             if question.cutoff < question.closed and (not suspended or question.cutoff < read_day(suspended)):
                 if question.key in questions:
@@ -103,9 +105,9 @@ def read_questions(path):
     return questions
 
 
-def read_votes(source, questions):
+def read_votes(source, questions, *, first_days=FIRST_DAYS):
     pairs = {}
-    windows = {key: (q.opened.isoformat(), (q.opened + timedelta(days=FIRST_DAYS)).isoformat(),
+    windows = {key: (q.opened.isoformat(), (q.opened + timedelta(days=first_days)).isoformat(),
                      q.cutoff.isoformat()) for key, q in questions.items()}
     for year in range(1, 5):
         with table(source / f"survey_fcasts.yr{year}.csv") as stream:
@@ -152,7 +154,7 @@ def cases(questions, early, current, windows):
             if not vote.withdrawn and vote.p_yes != 0.5:
                 history[vote.forecaster].append({
                     "question": question.key, "resolved_on": question.closed.isoformat(),
-                    "p_yes": vote.p_yes,
+                    "p_yes": vote.p_yes, "outcome": question.outcome,
                     "correct": int((vote.p_yes > 0.5) == bool(question.outcome)),
                 })
     for question in chronological:
@@ -283,7 +285,7 @@ def run(source, calibration, models):
 
 
 def write_demo(path, case, strength, calibration, checkpoint):
-    question, actors, advice, histories = case
+    _, _, _, histories = case
     profiles, _ = select_profiles(calibration, range(ACTORS))
     base, policy = make_settings(case, strength, profiles, calibration["reference_peer_weight"])
     responses = {name: [row["correct"] for row in past] for name, past in histories.items()}
@@ -292,6 +294,11 @@ def write_demo(path, case, strength, calibration, checkpoint):
         "checkpoint": checkpoint,
         "histories": dict.fromkeys(profiles, {key: as_feedback(past) for key, past in histories.items()}),
     }
+    write_advice_fixture(path, case, {**base, "bayesian": policy})
+
+
+def write_advice_fixture(path, case, belief):
+    question, actors, advice, _ = case
     posts = [{"poster_agent_id": i, "source_id": f"advice-{i}",
               "content": f"Independent Good Judgment Project survey forecast. Adviser {vote.forecaster} "
                          f"submitted {vote.p_yes:.6g} as the Yes probability on {vote.submitted}."}
@@ -305,7 +312,7 @@ def write_demo(path, case, strength, calibration, checkpoint):
             "seed": 1904, "baseline": [0.5] * 7, "noise_scale": 0.0, "beta": 0.0,
             "source_readouts": {post["source_id"]: [0.5] * 7 for post in posts},
             "evidence_ranking": {"neutral_scale": 0.04, "reposts_per_actor": 1},
-            "belief": {**base, "bayesian": policy},
+            "belief": belief,
         },
     }
     path.mkdir(exist_ok=False, parents=True)

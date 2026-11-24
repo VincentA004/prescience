@@ -27,6 +27,7 @@ from tempfile import NamedTemporaryFile
 from types import SimpleNamespace
 
 POLICIES = ("stock", "beta-zero", "prescience")
+RANKED_POLICIES = ("text-only", "tribe-ranked", "tribe-shuffled")
 
 
 def _write_json(path: Path, data) -> None:
@@ -81,6 +82,8 @@ def _validate_inputs(config: dict, profiles: str, policies: tuple[str, ...] = PO
         raise ValueError("The matched config requires a prescience block with an integer seed")
     if "prescience" in policies and settings.get("beta", 1.0) == 0:
         raise ValueError("Set a nonzero beta for the Prescience condition")
+    if set(policies) & set(RANKED_POLICIES) and not isinstance(settings.get("evidence_ranking"), dict):
+        raise ValueError("Ranked conditions require prescience.evidence_ranking settings")
     schedule = config.get("activation_schedule")
     if not isinstance(schedule, list) or not schedule or not any(schedule):
         raise ValueError("activation_schedule must contain at least one active round")
@@ -189,9 +192,25 @@ def _install_fixture(runner) -> None:
             })
             return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=raw))])
 
+    seeded = runner.config.get("event_config", {}).get("initial_posts", [])
+
     async def update_recommendations(platform):
         db = platform.db
         db.execute("DELETE FROM rec")
+        if len(seeded) > 2:
+            sources = [
+                (post_id, actor) for item in seeded
+                for post_id, actor in db.execute(
+                    "SELECT post_id, user_id FROM post WHERE original_post_id IS NULL AND user_id = ? AND content = ?",
+                    (item.get("poster_agent_id", 0), item.get("content", "")),
+                )
+            ]
+            db.executemany("INSERT INTO rec (user_id, post_id) VALUES (?, ?)", [
+                (viewer, post_id) for viewer, _ in runner.agent_graph.get_agents()
+                for post_id, author in sources if viewer != author
+            ])
+            db.commit()
+            return
         source = db.execute("SELECT post_id FROM post WHERE user_id = 0 AND original_post_id IS NULL").fetchone()
         if source:
             copies = dict(db.execute(
@@ -308,11 +327,17 @@ def _run_matched(
     output_dir: Path, config: dict, profiles: str, fixture: bool, *,
     config_dir: Path, policies: tuple[str, ...] = POLICIES, stock_reference: Path | None = None,
 ) -> bool:
+    from app.prescience.evidence_ranking import RANKING_ARMS
     from app.prescience.forecast import SHARED_BALLOT_FILE
     from app.openrouter import OpenRouterSettings, openrouter_enabled
     from app.prescience.multimodal import CACHE_FILE, load_clip_readouts
 
     _validate_inputs(config, profiles, policies)
+    ranked_policies = set(policies).intersection(RANKED_POLICIES)
+    if ranked_policies and "stock" not in policies and stock_reference is None:
+        raise ValueError("Ranked conditions require stock or an audited --stock-reference")
+    if ranked_policies and not fixture and "multimodal_readouts" not in config:
+        raise ValueError("Live ranked conditions require cached TRIBE readouts")
     router = OpenRouterSettings.from_env() if not fixture and openrouter_enabled() else None
     deadline = _forecast_deadline(config, router, fixture)
     benchmark_design = next((key for key in ("prospective", "retrospective") if f"{key}_benchmark" in config), None)
@@ -338,12 +363,18 @@ def _run_matched(
             "file": f"../{CACHE_FILE}", "variant": clip_readouts.variant, "sha256": clip_readouts.sha256,
         }}
     shared = {key: value for key, value in config.items() if key != "prescience"}
-    settings = config["prescience"]
+    settings = {key: value for key, value in config["prescience"].items() if key != "evidence_ranking"}
     conditions = {
         "stock": shared,
         "beta-zero": {**shared, "prescience": {**settings, "beta": 0.0}},
         "prescience": {**shared, "prescience": settings},
     }
+    for policy in ranked_policies:
+        conditions[policy] = {**shared, "prescience": {
+            **settings, "evidence_ranking": {
+                **config["prescience"]["evidence_ranking"], "variant": RANKING_ARMS[policy],
+            },
+        }}
     report = {
         "input_mode": "offline_fixture" if fixture else "live",
         "seed": settings["seed"],
@@ -430,13 +461,14 @@ def main() -> int:
     parser.add_argument("--output-dir", required=True, type=Path)
     input_mode = parser.add_mutually_exclusive_group()
     input_mode.add_argument("--fixture", action="store_true", help="Use an offline fixture with synthetic readouts")
+    input_mode.add_argument("--fixture-config", type=Path, help="Run a config offline with scripted model responses")
     input_mode.add_argument("--config", type=Path, help="Run live with this config and its sibling Twitter profiles")
     input_mode.add_argument("--report-only", action="store_true", help="Score an existing run using its outcome record")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--seed", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--shared-pre-discussion", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--stock-reference", type=Path, help="Reuse starting ballots from this audited stock repeat")
-    parser.add_argument("--conditions", nargs="+", choices=POLICIES, default=POLICIES)
+    parser.add_argument("--conditions", nargs="+", choices=(*POLICIES, *RANKED_POLICIES))
     args = parser.parse_args()
     output_dir = args.output_dir.resolve()
     if args.worker:
@@ -445,20 +477,21 @@ def main() -> int:
     sys.path.insert(0, str(backend_dir))
     if args.report_only:
         return 0 if _report_saved(output_dir) else 1
-    config_path = args.config
+    config_path = args.config or args.fixture_config
     if args.fixture:
         config, profiles = _smoke_inputs()
     elif config_path:
         config = json.loads(config_path.read_text(encoding="utf-8"))
         profiles = config_path.with_name("twitter_profiles.csv").read_text(encoding="utf-8")
     else:
-        parser.error("choose --fixture, --config, or --report-only")
+        parser.error("choose --fixture, --fixture-config, --config, or --report-only")
     config_dir = config_path.resolve().parent if config_path else Path.cwd()
-    policies = tuple(args.conditions)
+    defaults = ("stock", *RANKED_POLICIES) if "evidence_ranking" in config.get("prescience", {}) else POLICIES
+    policies = tuple(args.conditions or defaults)
     if len(set(policies)) != len(policies):
         parser.error("Choose unique conditions")
     stock_reference = args.stock_reference.resolve() if args.stock_reference is not None else None
-    return 0 if _run_matched(output_dir, config, profiles, args.fixture, config_dir=config_dir,
+    return 0 if _run_matched(output_dir, config, profiles, args.fixture or args.fixture_config is not None, config_dir=config_dir,
                              policies=policies, stock_reference=stock_reference) else 1
 
 

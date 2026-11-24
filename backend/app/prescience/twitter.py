@@ -11,6 +11,7 @@ from oasis.environment.env import OasisEnv
 from oasis.social_agent.agent_environment import SocialEnvironment
 
 from .action_controller import ActionController, ObservedPost
+from .evidence_ranking import eligible_evidence
 from .state_engine import ActorState, SourceObservation
 from .twitter_config import PrescienceTwitterConfig
 
@@ -18,7 +19,7 @@ from .twitter_config import PrescienceTwitterConfig
 @dataclass
 class _Actor:
     state: ActorState
-    controller: ActionController
+    controller: ActionController | None
     observed_posts: dict[int, ObservedPost] = field(default_factory=dict)
     reposted_targets: set[int] = field(default_factory=set)
     initial_sources: list[SourceObservation] = field(default_factory=list)
@@ -51,7 +52,8 @@ class PrescienceTwitterEnv(OasisEnv):
         self._actors = {
             actor_id: _Actor(
                 settings.create_actor_state(actor_id),
-                ActionController(actor_id, settings.baseline, seed=settings.seed, beta=settings.beta),
+                (ActionController(actor_id, settings.baseline, seed=settings.seed, beta=settings.beta)
+                 if settings.ranking is None else None),
             )
             for actor_id, _ in self.agent_graph.get_agents()
         }
@@ -142,12 +144,21 @@ class PrescienceTwitterEnv(OasisEnv):
         )
         update = actor.state.activate(self._round_number, actor.initial_sources + feed_sources)
         actor.initial_sources.clear()
-        decision = actor.controller.decide(
-            update.state_after,
-            observed_posts=actor.observed_posts.values(),
-            reposted_target_ids=actor.reposted_targets,
-        )
-        self._trace("decision", actor_id, state=asdict(update), repost=asdict(decision))
+        ranking = self._settings.ranking
+        if ranking is None:
+            decision = actor.controller.decide(
+                update.state_after,
+                observed_posts=actor.observed_posts.values(),
+                reposted_target_ids=actor.reposted_targets,
+            )
+            self._trace("decision", actor_id, state=asdict(update), repost=asdict(decision))
+        else:
+            candidates = eligible_evidence(
+                actor_id, actor.observed_posts.values(), self._source_posts,
+                self._settings.source_assignments.get(actor_id), actor.reposted_targets,
+            )
+            decision, evidence = ranking.decide(actor_id, self._round_number, update.decayed_state, candidates)
+            self._trace("decision", actor_id, state=asdict(update), repost=asdict(decision), evidence=asdict(evidence))
 
         original_env = agent.env
         agent.env = _FeedSnapshot(original_env.action, posts)

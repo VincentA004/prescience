@@ -5,6 +5,7 @@ from collections import Counter
 from dataclasses import dataclass
 from random import Random
 
+from .evidence_ranking import EvidenceRanker
 from .state_engine import DEFAULT_NOISE_SCALE, ActorState, EmotionVector, validate_emotion_vector
 
 
@@ -16,6 +17,7 @@ class PrescienceTwitterConfig:
     source_assignments: dict[int, str]
     beta: float
     noise_scale: float
+    ranking: EvidenceRanker | None = None
 
     @classmethod
     def from_simulation_config(cls, config: dict) -> "PrescienceTwitterConfig":
@@ -57,7 +59,25 @@ class PrescienceTwitterConfig:
             if type(actor_id) is not int or actor_id < 0 or posts_per_actor[actor_id] != 1:
                 raise ValueError(f"Source {source_id!r} needs an actor with exactly one initial post")
             source_assignments[actor_id] = source_id
-        return cls(settings["seed"], baseline, source_readouts, source_assignments, beta, noise_scale)
+        ranking = None
+        if "evidence_ranking" in settings:
+            rank_settings = settings["evidence_ranking"]
+            if not isinstance(rank_settings, dict):
+                raise ValueError("prescience.evidence_ranking must be an object")
+            question = config.get("forecast", {}).get("question")
+            if not isinstance(question, str) or not question.strip():
+                raise ValueError("Evidence ranking requires a forecast question")
+            evidence = {post["source_id"]: post.get("content") for post in initial_posts if "source_id" in post}
+            if len(evidence) != len(source_assignments) or any(
+                not isinstance(content, str) or not content.strip() for content in evidence.values()
+            ):
+                raise ValueError("Ranked initial posts need distinct source IDs and text")
+            ranking = EvidenceRanker.build(
+                rank_settings, seed=settings["seed"], schedule=config.get("activation_schedule"),
+                question=question, sources=evidence, readouts=source_readouts,
+            )
+            source_readouts = dict(ranking.readouts)
+        return cls(settings["seed"], baseline, source_readouts, source_assignments, beta, noise_scale, ranking)
 
     def create_actor_state(self, actor_id: int) -> ActorState:
         return ActorState(

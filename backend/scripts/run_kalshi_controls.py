@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,9 +19,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.openrouter import BASE_URL, OpenRouterSettings
 from app.prescience.event_evaluation import evaluate_events, evaluation_markdown
 from app.prescience.forecast import SHARED_BALLOT_FILE
+from app.prescience.forecast_report import load_forecast, score_forecast
 from app.prescience.kalshi_benchmark import FORECAST_MODEL, SEEDS
 from scripts.prepare_kalshi_exploratory import publish_matched_view, write_exploratory_evaluations
-from scripts.run_matched_twitter import _write_json
+from scripts.run_matched_twitter import RANKED_POLICIES, _write_json
 
 CONTROLS = ("stock", "beta-zero")
 # Reserve room for action and forecast calls, ballot repairs, and standalone retries.
@@ -36,6 +37,7 @@ class Trial:
     folder: Path
     conditions: tuple[str, ...]
     control_folder: Path
+    ranked_pilot: bool = False
 
     @property
     def budget(self) -> int:
@@ -158,6 +160,66 @@ def _pending(root: Path, specs: list, exploratory: bool) -> tuple[list[Trial], b
     return [*prescience, *controls], waiting_for_readouts
 
 
+def _ranked_pilot(pilot: Path, specs: list) -> Trial:
+    path = pilot / "pilot-inputs" / "simulation_config.json"
+    config = json.loads(path.read_bytes())
+    event_id = config["simulation_id"]
+    seed = config["prescience"]["seed"]
+    if "evidence_ranking" not in config["prescience"] or "multimodal_readouts" not in config:
+        raise ValueError("The ranked pilot requires prepared ranking inputs and cached TRIBE readouts")
+    reference = next((folder for split, repeat_seed, _, folder in specs
+                      if split == "development" and repeat_seed == seed and folder.parent.name == event_id), None)
+    if reference is None or _missing(reference, seed, ("stock",)):
+        raise ValueError("The ranked pilot needs an audited development stock run for the same event and seed")
+    return Trial("development", seed, path, pilot / "live-run", RANKED_POLICIES, reference, ranked_pilot=True)
+
+
+def _write_ranked_pilot_evaluation(root: Path, trial: Trial) -> None:
+    saved = _saved_report(trial.folder, trial.seed)
+    if saved is None:
+        return
+    config = json.loads(trial.config.read_bytes())
+    event_id = config["simulation_id"]
+    outcomes = root / "outcomes" / f"{event_id}.json"
+    arms = {}
+    for name in RANKED_POLICIES:
+        audit = saved["conditions"].get(name, {})
+        if audit.get("passed") is not True:
+            continue
+        ballots = load_forecast(trial.folder / name)
+        if ballots is None or ballots["status"] != "completed":
+            raise ValueError(f"The ranked pilot is missing audited ballots for {name}")
+        arms[name] = {**score_forecast(ballots, outcomes), "evidence_ranking": audit["evidence_ranking"]}
+    if arms:
+        first = next(iter(arms.values()))
+        for arm in arms.values():
+            if (arm["phases"]["pre_discussion"] != first["phases"]["pre_discussion"]
+                    or arm["evidence_ranking"]["protocol"] != first["evidence_ranking"]["protocol"]):
+                raise ValueError("The ranked pilot arms used different starting forecasts or repost budgets")
+    interpretation = "One exploratory development repeat using a TRIBE readout that failed validation."
+    _write_json(trial.folder.parent / "live-evaluation.json", {
+        "event_id": event_id, "seed": trial.seed, "interpretation": interpretation,
+        "llm": saved["llm"], "complete": len(arms) == len(RANKED_POLICIES), "arms": arms,
+    })
+    lines = [
+        f"# Ranked pilot for {event_id}", "", interpretation, "",
+        "| Arm | Shared P(Yes) before | P(Yes) after | Brier after | Source reposts |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for name in RANKED_POLICIES:
+        if name not in arms:
+            lines.append(f"| {name} | — | — | — | — |")
+            continue
+        arm = arms[name]
+        before = arm["phases"]["pre_discussion"]["probability_yes"]
+        after = arm["phases"]["post_discussion"]
+        brier = after["brier_score"]
+        score = "—" if brier is None else f"{brier:.3f}"
+        reposts = sum(arm["evidence_ranking"]["successful_source_reposts"].values())
+        lines.append(f"| {name} | {before:.1%} | {after['probability_yes']:.1%} | {score} | {reposts} |")
+    (trial.folder.parent / "live-evaluation.md").write_text("\n".join([*lines, ""]), encoding="utf-8")
+
+
 def _execute(root: Path, runner: Path, trial: Trial, env: dict, remaining: int, exploratory: bool) -> bool:
     folder = trial.folder
     previous = _saved_report(folder, trial.seed)
@@ -178,6 +240,8 @@ def _execute(root: Path, runner: Path, trial: Trial, env: dict, remaining: int, 
     result = subprocess.run(command, env=env)
     if previous is not None and (retry := _saved_report(attempt, trial.seed)) is not None:
         _publish_retry(folder, previous, attempt, retry, trial.conditions)
+    if trial.ranked_pilot:
+        _write_ranked_pilot_evaluation(root, trial)
     if folder == trial.control_folder:
         _refresh_evaluation(root, trial.split)
     if exploratory:
@@ -189,12 +253,15 @@ def _execute(root: Path, runner: Path, trial: Trial, env: dict, remaining: int, 
 
 
 def _run(root: Path, settings: OpenRouterSettings, max_repeats: int | None, wait_for_quota: bool,
-         exploratory: bool = False) -> int:
+         exploratory: bool = False, pilot_path: Path | None = None) -> int:
     env = {**os.environ, "LLM_PROVIDER": "openrouter", "OPENROUTER_MODEL": FORECAST_MODEL,
            "TOKENIZERS_PARALLELISM": "false"}
     runner = Path(__file__).with_name("run_matched_twitter.py")
     completed = 0
     specs = list(_repeat_inputs(root))
+    pilot = _ranked_pilot(pilot_path, specs) if pilot_path is not None else None
+    if pilot is not None and _missing(pilot.folder, pilot.seed, pilot.conditions):
+        print(f"Queued ranked pilot for {pilot.control_folder.parent.name}, seed {pilot.seed}.", flush=True)
     failures = {}
     waiting = None
     if exploratory:
@@ -207,6 +274,12 @@ def _run(root: Path, settings: OpenRouterSettings, max_repeats: int | None, wait
         _verify_free_endpoint(client)
         while True:
             pending, readouts_pending = _pending(root, specs, exploratory)
+            if pilot is not None:
+                missing = _missing(pilot.folder, pilot.seed, pilot.conditions)
+                if missing:
+                    pending.insert(0, replace(pilot, conditions=missing))
+                elif not (pilot.folder.parent / "live-evaluation.json").is_file():
+                    _write_ranked_pilot_evaluation(root, pilot)
             ready = [trial for trial in pending if failures.get(trial.folder, 0) < 2]
             if not ready and not readouts_pending:
                 break
@@ -241,6 +314,7 @@ def main() -> int:
     parser.add_argument("--max-repeats", type=int)
     parser.add_argument("--wait-for-quota", action="store_true")
     parser.add_argument("--include-exploratory", action="store_true")
+    parser.add_argument("--ranked-pilot", type=Path, help="Run this prepared ranked pilot before queued benchmark repeats")
     args = parser.parse_args()
     if args.max_repeats is not None and args.max_repeats < 1:
         parser.error("--max-repeats must be positive")
@@ -256,7 +330,7 @@ def main() -> int:
         except BlockingIOError:
             parser.exit(2, "A control batch is already running for this benchmark.\n")
         return _run(benchmark, OpenRouterSettings.from_env(), args.max_repeats, args.wait_for_quota,
-                    args.include_exploratory)
+                    args.include_exploratory, args.ranked_pilot.resolve() if args.ranked_pilot else None)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,8 @@ def replay_runs(run_dirs: list[Path], betas: list[float]) -> dict:
             config = json.loads((run_dir / "simulation_config.json").read_text(encoding="utf-8"))
             if "prescience" not in config:
                 raise ValueError("Choose a controlled condition directory with a Prescience action trace")
+            if "evidence_ranking" in config["prescience"]:
+                raise ValueError("Use the evidence-ranking replay for fixed-budget conditions")
             audit = audit_run(run_dir, config, include_replay=True)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError, sqlite3.Error) as error:
             report["rejected_runs"].append({"run_dir": name, "error": str(error)})
@@ -38,7 +40,9 @@ def replay_runs(run_dirs: list[Path], betas: list[float]) -> dict:
             "readout_variant": config.get("multimodal_readouts", {}).get("variant", "inline"),
             "audit": audit,
             "sweep": sweep_repost_gates(run_decisions, betas),
-            "activations": [asdict(row) for row in replayed],
+            "activations": [
+                {key: value for key, value in asdict(row).items() if key != "evidence_candidates"} for row in replayed
+            ],
         })
     report["overall"] = sweep_repost_gates(decisions, betas)
     return report

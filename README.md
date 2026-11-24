@@ -236,6 +236,26 @@ Run the batch with `--include-exploratory --wait-for-quota` to share one quota-a
 
 Each new matched forecast repeat collects starting ballots once in stock and reuses them in the other arms. A separately launched arm can use `--stock-reference /path/to/matched/repeat`. The worker checks the ballot seeds, initial observations, and prompt fingerprints where available. The starting ballots are for scoring and never enter agent memory. The event evaluator uses audited stock starting ballots as the shared reference for archived repeats too, preserving historical per-arm ballots and post-discussion scores.
 
+**Evidence ranking experiment**
+
+The ranked controller schedules a seeded, fixed number of repost opportunities per actor. At an opportunity, an actor can share an archived source or one of its native copies from their own observation history. Each source appears once in the candidate set. An opportunity with no eligible source falls back to the normal LLM action.
+
+The text-only arm scores question-term coverage `t`. The TRIBE arm computes the seven-dimensional RMS distance `d` between the source readout and the actor's decayed state. The median distance of development neutral clips to their baseline sets the scale `s`. It ranks candidates by `t × (1 + w × max(0, d − s) / (d + s))`, with neural weight `w` fixed for the match. The shuffled arm uses the same rule with readouts reassigned among the event's sources. Forecast ballots and action prompts keep their ordinary text context. The audit records the opportunity schedule, candidate scores, selected sources, and how many actors saw and cited each source.
+
+```bash
+uv run python scripts/replay_evidence_ranking.py /path/to/archived/prescience \
+  --calibration-cache /path/to/development/multimodal-readouts.json \
+  --output /path/to/ranking-replay.json --pilot-inputs /path/to/pilot
+
+uv run python scripts/run_matched_twitter.py \
+  --config /path/to/pilot/simulation_config.json --output-dir /path/to/pilot-run \
+  --conditions text-only tribe-ranked tribe-shuffled --stock-reference /path/to/stock-repeat
+```
+
+Use `--fixture-config` in place of `--config` to verify the runner with scripted model responses. For a ranked forecast evaluation, list `text-only`, `tribe-ranked`, and `tribe-shuffled` in the event manifest and save three matched repeats per event. The archived stock run or a stock arm in the same match supplies the shared pre-discussion ballots. The evaluator reports paired post-discussion Brier differences for the ranked arms. Replay keeps observed candidates and repost history fixed. A live comparison on fresh events measures changes in evidence reach and forecasts. The saved TRIBE readouts still carry the held-out validation limitation.
+
+Give the quota-aware benchmark worker `--ranked-pilot /path/to/prepared-run-directory` to queue a directory containing `pilot-inputs/`. The worker uses the audited stock repeat for the same event and seed, then writes `live-evaluation.md` and `live-evaluation.json` alongside the pilot inputs.
+
 **Event-level forecast evaluation**
 
 List each event once in an evaluation manifest. Give each event three distinct matched-run directories, relative to the manifest. Use `null` for a replicate that has yet to run. Each directory contains the matched runner's `report.json` and the saved ballots for each condition.

@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .action_controller import ActionController, ObservedPost, RepostDecision
+from .evidence_ranking import EvidenceCandidate, eligible_evidence
 from .forecast import BALLOT_FILE, ForecastConfig, audit_ballots
 from .multimodal import RUN_INPUT_FILE, load_clip_readouts
 from .state_engine import StateUpdate
@@ -22,6 +23,7 @@ class ReplayedActivation:
     state: StateUpdate
     repost: RepostDecision
     successful_repost: bool
+    evidence_candidates: tuple[EvidenceCandidate, ...] = ()
 
 
 def _require(condition: bool, message: str) -> None:
@@ -200,12 +202,14 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
     controllers = {
         actor: ActionController(actor, settings.baseline, seed=settings.seed, beta=settings.beta)
         for actor in actor_ids
-    }
+    } if settings.ranking is None else {}
     succeeded = defaultdict(set)
     replay = []
     attempts = 0
     rejected = 0
     fallbacks = 0
+    opportunities = 0
+    source_reposts = Counter()
     for (step, actor), round_number in scheduled.items():
         label = f"actor {actor}, round {round_number}"
         entries = records[round_number, actor]
@@ -237,9 +241,17 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
         for post_id in seen[actor]:
             author, parent, quote = posts[post_id]
             observed.append(ObservedPost(post_id, author, parent if quote is None else None))
-        recomputed = controllers[actor].decide(
-            state.state_after, observed_posts=observed, reposted_target_ids=succeeded[actor],
-        )
+        candidates = eligible_evidence(
+            actor, observed, source_posts, settings.source_assignments.get(actor), succeeded[actor],
+        ) if include_replay or settings.ranking is not None else ()
+        if settings.ranking is None:
+            recomputed = controllers[actor].decide(
+                state.state_after, observed_posts=observed, reposted_target_ids=succeeded[actor],
+            )
+        else:
+            recomputed, evidence = settings.ranking.decide(actor, round_number, state.decayed_state, candidates)
+            _require(_agrees(decision.get("evidence"), asdict(evidence)), f"Replay mismatch in evidence ranking for {label}")
+            opportunities += evidence.opportunity
         repost = decision["repost"]
         _require(_agrees(repost["actor_id"], actor), f"Decision attributed to the wrong actor for {label}")
         recorded_fields = asdict(recomputed)
@@ -265,6 +277,8 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
                 expected = [("repost", {"reposted_id": target_id, "new_post_id": result["post_id"]})]
                 succeeded[actor].add(target.native_target_id)
                 successful_repost = True
+                if settings.ranking is not None:
+                    source_reposts[evidence.selected_source_id] += 1
             else:
                 rejected += 1
             _require(executed == expected, f"Native attempt disagrees with platform actions for {label}")
@@ -273,11 +287,31 @@ def _audit_decisions(run_dir, config, scheduled, seen, feeds, actions, posts, *,
             _require(outcome["action"] == "llm_fallback" and all(action != "repost" for action, _ in executed),
                      f"LLM fallback executed native repost for {label}")
         if include_replay:
-            replay.append(ReplayedActivation(step, tuple(feed_post_ids), state, recomputed, successful_repost))
+            replay.append(ReplayedActivation(step, tuple(feed_post_ids), state, recomputed, successful_repost, candidates))
     counts = {
         "native_attempts": attempts, "rejected_native_attempts": rejected,
         "llm_fallbacks": fallbacks, "verified_state_updates": len(records),
     }
     if include_replay:
         counts["replay"] = replay
+    if settings.ranking is not None:
+        counts["evidence_ranking"] = {
+            "variant": settings.ranking.variant, "repost_opportunities": opportunities,
+            "successful_source_reposts": dict(sorted(source_reposts.items())),
+            "readouts_from_source": settings.ranking.readout_sources,
+            "protocol": {
+                "neural_weight": settings.ranking.neural_weight, "neutral_scale": settings.ranking.neutral_scale,
+                "readout_sha256": config.get("multimodal_readouts", {}).get("sha256"),
+                "opportunities": {str(actor): sorted(rounds) for actor, rounds in settings.ranking.opportunities.items()},
+            },
+        }
+        if "forecast" in config:
+            forecast = json.loads((run_dir / BALLOT_FILE).read_bytes())
+            ballots = forecast["phases"]["post_discussion"]["ballots"]
+            observed = Counter(source["observation_id"] for ballot in ballots for source in ballot["observed_sources"])
+            cited = Counter(source_id for ballot in ballots for source_id in ballot["supporting_observation_ids"])
+            counts["evidence_ranking"].update({
+                "actors_reached_by_source": dict(sorted(observed.items())),
+                "actors_citing_each_source": dict(sorted(cited.items())),
+            })
     return counts

@@ -8,12 +8,16 @@ from datetime import datetime
 from pathlib import Path
 from statistics import fmean, pstdev
 
+from .evidence_ranking import RANKING_ARMS
 from .forecast import BALLOT_PHASES
 from .forecast_report import binary_brier, load_forecast, read_resolution
 from .kalshi_benchmark import ACTOR_COUNT, ROUNDS, benchmark_source_hashes, utc_time
 
 CONDITIONS = ("stock", "beta-zero", "prescience")
-COMPARISONS = (("prescience", "stock"), ("prescience", "beta-zero"), ("beta-zero", "stock"))
+COMPARISONS = (
+    ("prescience", "stock"), ("prescience", "beta-zero"), ("beta-zero", "stock"),
+    ("tribe-ranked", "text-only"), ("tribe-ranked", "tribe-shuffled"), ("tribe-shuffled", "text-only"),
+)
 ACTORS_PER_RUN = 6
 RUNS_PER_CONDITION = 3
 ACCURACY_THRESHOLD = 0.5
@@ -37,7 +41,7 @@ def _read_manifest(path: Path) -> tuple[list[str], list[Event]]:
     conditions = manifest.get("conditions", list(CONDITIONS))
     if (
         not isinstance(conditions, list) or not conditions
-        or any(condition not in CONDITIONS for condition in conditions)
+        or any(condition not in (*CONDITIONS, *RANKING_ARMS) for condition in conditions)
         or len(conditions) != len(set(conditions))
     ):
         raise ValueError("conditions must list unique stock, beta-zero, or prescience policies")
@@ -114,7 +118,12 @@ def _read_replicate(event: Event, directory: Path | None, conditions: list[str])
     ):
         return {name: {"status": "invalid", "reason": "Run used different inference settings from the frozen benchmark"}
                 for name in conditions}
-    return {name: _read_condition(event, directory, name, saved["conditions"].get(name)) for name in conditions}
+    rows = {name: _read_condition(event, directory, name, saved["conditions"].get(name)) for name in conditions}
+    ranked = [name for name in conditions if name in RANKING_ARMS and rows[name]["status"] == "completed"]
+    if ranked and any(rows[name]["ranking_protocol"] != rows[ranked[0]]["ranking_protocol"] for name in ranked):
+        for name in ranked:
+            rows[name] = {"status": "invalid", "reason": "Ranked arms used different budgets or scoring settings"}
+    return rows
 
 
 def _read_condition(event: Event, directory: Path, name: str, case: dict | None) -> dict:
@@ -126,6 +135,12 @@ def _read_condition(event: Event, directory: Path, name: str, case: dict | None)
         return {"status": "invalid", "reason": "Condition audit is malformed"}
     if not audit["passed"]:
         return {"status": "failed", "reason": audit.get("error") or "Condition audit failed"}
+    ranking = audit.get("evidence_ranking", {})
+    if name in RANKING_ARMS and (
+        not isinstance(ranking, dict) or ranking.get("variant") != RANKING_ARMS[name]
+        or not isinstance(ranking.get("protocol"), dict)
+    ):
+        return {"status": "invalid", "reason": "Run lacks the required evidence-ranking policy or budget"}
     if event.benchmark:
         try:
             started, finished = (datetime.fromisoformat(audit[key]) for key in ("started_at", "finished_at"))
@@ -159,10 +174,13 @@ def _read_condition(event: Event, directory: Path, name: str, case: dict | None)
             for key, value in summary.items()
         ):
             return {"status": "invalid", "reason": "Saved forecast disagrees with the matched-run audit"}
-    return {
+    result = {
         "status": "completed",
         "probability_yes": {phase: row["probability_yes"] for phase, row in saved["phases"].items()},
     }
+    if name in RANKING_ARMS:
+        result["ranking_protocol"] = ranking["protocol"]
+    return result
 
 
 def _pool_phase(runs: list[dict], phase: str, outcome: int | None) -> dict | None:

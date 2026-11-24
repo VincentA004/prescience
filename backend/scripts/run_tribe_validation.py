@@ -91,13 +91,21 @@ def run(manifest, expected_hash, root, output):
     audio.mkdir(exist_ok=True)
     transcripts.mkdir(exist_ok=True)
 
+    configure_environment(root)
+    started = time.monotonic()
+    files = _audio_files(rows, audio)
+    print(f"Prepared {len(files)} audio files in {time.monotonic() - started:.1f}s", flush=True)
+    predict_audio(files, transcripts, root, output, expected_hash, started)
+
+
+def configure_environment(root):
     os.environ["PATH"] = os.pathsep.join((str(root / "bin"), str(root / "tools/bin"), os.environ["PATH"]))
     os.environ.update(HF_HOME=str(root / "hf-cache"), TORCH_HOME=str(root / "torch-cache"),
                       HF_HUB_OFFLINE="1", TOKENIZERS_PARALLELISM="false", MPLBACKEND="Agg",
                       OMP_NUM_THREADS="4", MKL_NUM_THREADS="4")
-    started = time.monotonic()
-    files = _audio_files(rows, audio)
-    print(f"Prepared {len(files)} audio files in {time.monotonic() - started:.1f}s", flush=True)
+
+
+def predict_audio(files, transcripts, root, output, expected_hash, started, *, audio_hashes=None):
     _transcribe(files, transcripts)
     print(f"Prepared {len(files)} word alignments in {time.monotonic() - started:.1f}s total", flush=True)
 
@@ -151,13 +159,23 @@ def run(manifest, expected_hash, root, output):
         np.savez_compressed(handle, source_ids=list(metadata), means=means,
                             timelines=timelines, predictions=predictions)
     (output / "predictions.npz.tmp").replace(output / "predictions.npz")
-    _write_json(output / "inference.json", {
+    receipt = {
         "manifest_sha256": expected_hash, "gpu": torch.cuda.get_device_name(0),
         "source_commit": subprocess.check_output(["git", "-C", str(root / "source"), "rev-parse", "HEAD"], text=True).strip(),
         "samples": metadata, "elapsed_seconds": round(time.monotonic() - started, 2),
         "peak_allocated_vram_mib": round(torch.cuda.max_memory_allocated() / 2**20),
-    })
-    print(f"Saved {len(means)} predictions for {manifest.name}", flush=True)
+    }
+    if audio_hashes is not None:
+        for key, path in (
+            ("predictions_sha256", output / "predictions.npz"),
+            ("checkpoint_sha256", root / "weights/tribev2/best.ckpt"),
+            ("checkpoint_config_sha256", root / "weights/tribev2/config.yaml"),
+        ):
+            with path.open("rb") as handle:
+                receipt[key] = hashlib.file_digest(handle, "sha256").hexdigest()
+        receipt["audio_sha256"] = audio_hashes
+    _write_json(output / "inference.json", receipt)
+    print(f"Saved {len(means)} predictions in {output}", flush=True)
 
 
 if __name__ == "__main__":

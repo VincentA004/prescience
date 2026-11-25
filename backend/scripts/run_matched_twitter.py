@@ -451,8 +451,10 @@ def _run_matched(
                 or policies != RANKED_POLICIES or stock_reference is not None
                 or "forecast_scores" not in config["prescience"]["evidence_ranking"]):
             raise ValueError("Local ranked validation requires all three learned ranking arms on a live retrospective config")
-    local_run = not fixture and (local_ranked_validation or
-                                 (_has_forecast_update(config["prescience"]) and ollama.ollama_enabled()))
+    prospective_model = config.get("prospective_benchmark", {}).get("model")
+    local_run = not fixture and (local_ranked_validation or (
+        ollama.ollama_enabled() and (_has_forecast_update(config["prescience"]) or prospective_model == ollama.MODEL)
+    ))
     router = OpenRouterSettings.from_env() if not fixture and not local_run and openrouter_enabled() else None
     if paid_ranked_pilot and (
         router is None or router.paid_provider is None or "retrospective_benchmark" not in config
@@ -522,7 +524,9 @@ def _run_matched(
                          "action_context_tokens": ollama.ACTION_CONTEXT_TOKENS, "output_tokens": ollama.OUTPUT_TOKENS}
     if recommender is not None:
         report["recommender"] = recommender
-    if benchmark_design == "retrospective":
+    if benchmark_design == "prospective":
+        report["benchmark_design"] = benchmark_design
+    elif benchmark_design == "retrospective":
         report["benchmark_design"] = ("retrospective_ranked_validation" if local_ranked_validation else
                                       "retrospective_ranked_pilot" if paid_ranked_pilot else benchmark_design)
     if clip_readouts is not None:
@@ -578,7 +582,7 @@ def _run_matched(
     if local_run and ollama.verify_local_model() != local_digest:
         report["model_validated"] = False
         _write_json(output_dir / "report.json", report)
-        raise ValueError("The local model tag changed during ranked validation")
+        raise ValueError("The local model tag changed during matched validation")
     _write_json(output_dir / "report.json", report)
     return all(case["passed"] for case in report["conditions"].values())
 

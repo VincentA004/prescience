@@ -22,6 +22,7 @@ class WorldForecaster:
     scope: str
     strength: float
     skills: dict[str, dict]
+    anchor_requires_attention: bool = False
 
     @classmethod
     def from_config(cls, config, world, event):
@@ -55,13 +56,22 @@ class WorldForecaster:
             covered |= {groups[anchor]}
         history = config.get("history", ())
         skills = _strategy_skills(history, set(strategies.values()), scope, event)
-        return cls(anchor, groups, covered, strategies, scope, probability(config["strength"], "forecast strength"), skills)
+        requires_attention = config.get("anchor_requires_attention", False)
+        if type(requires_attention) is not bool or (requires_attention and anchor is None):
+            raise ValueError("Attended forecast anchors require a declared source")
+        return cls(anchor, groups, covered, strategies, scope, probability(config["strength"], "forecast strength"), skills,
+                   requires_attention)
 
     def forecast(self, world, brains, *, starting_probability, forecast_tick):
         available = any(
             event.tick <= forecast_tick and event.kind == "release" and event.source_id == self.anchor_source_id
             for event in world.timeline
         )
+        if available and self.anchor_requires_attention:
+            available = any(
+                source_id == self.anchor_source_id and acceptance > 0 for brain in brains.values()
+                for source_id, acceptance in brain.forecast_observations(forecast_tick)
+            )
         baseline = world.sources[self.anchor_source_id].probability_yes if available else starting_probability
         candidates = defaultdict(dict)
         for actor, brain in sorted(brains.items()):

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.prescience.bayesian_belief import AdviceProfile
 from app.prescience.forecast import BALLOT_FILE, SHARED_BALLOT_FILE
 from app.prescience.kalshi_benchmark import benchmark_source_hashes, utc_time
+from app.prescience.macro_forecast import apply_market_forecast
 from app.prescience.reference_class import WeeklyClaims, claims_evidence
 from app.prescience.twitter_audit import audit_run
 from app.prescience.world_simulation import WorldSimulation
@@ -44,14 +45,14 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def controls(archive, previous, event, model_digest):
+def controls(archive, runs, event, model_digest, *, design="retrospective", arms=ARMS):
     key = event["event_id"]
     original = archive / "inputs" / key / "repeat-1"
-    folder = previous / "runs" / key
+    folder = runs / key
     profile_path = original / "twitter_profiles.csv"
     event_sources = {row["source_id"]: row for row in event["sources"]}
     report = read(folder / "report.json")
-    if (report["input_mode"] != "live" or report["benchmark_design"] != "retrospective"
+    if (report["input_mode"] != "live" or report["benchmark_design"] != design
             or report["llm"]["model_digest"] != model_digest):
         raise ValueError(f"Control provenance changed for {key}")
     shared = read(folder / SHARED_BALLOT_FILE)["pre_discussion"]
@@ -74,7 +75,7 @@ def controls(archive, previous, event, model_digest):
     ):
         raise ValueError(f"Invalid archived activation schedule for {key}")
     results = {}
-    for arm, alias in ARMS.items():
+    for arm, alias in arms.items():
         trace = folder / arm
         config = read(trace / "simulation_config.json")
         saved_forecasts = read(trace / BALLOT_FILE)
@@ -138,7 +139,7 @@ def compile_scenario(event, roster, ballots, cached, grades, reference, history,
                          "confidence": 1.0 if key == anchor else relevance,
                          "salience": 0.9 if key == anchor else 0.4 + 0.55 * relevance})
         events.append({"kind": "release", "tick": 0, "source_id": key, "audience": audience})
-    return {
+    scenario = {
         "version": 1, "seed": seed, "actors": actors, "followers": NETWORK, "evidence": evidence, "events": events,
         "forecast": {key: event[key] for key in ("event_id", "question", "settlement_rule",
                                                 "source_cutoff_at", "forecast_deadline_at")},
@@ -147,6 +148,7 @@ def compile_scenario(event, roster, ballots, cached, grades, reference, history,
                            "strength": STRENGTH, "history": prior_feedback(history, cutoff)},
         "provenance": {"source_sha256": {row["source_id"]: row["sha256"] for row in event["sources"]}},
     }
+    return apply_market_forecast(scenario, event)
 
 
 async def no_relay(scenario):
@@ -184,7 +186,7 @@ async def benchmark(args):
                                 "Cited evidence families are treated as already in the prior.",
         "comparators": "Existing stock, beta-zero and prior Prescience runs are re-audited. "
                        "The new world's follow graph and actions are scenario choices.",
-        "direct": "Historical reference class for initial claims. Shared ballot mean for other questions.",
+        "direct": "Historical reference classes for matching economic releases. Shared ballot mean otherwise.",
         "novel_evidence": "Frozen model per-source probability shifts, graded for semantic relevance. "
                           "Source IDs are grouped by series or committee; related groups may remain correlated.",
         "learning": "Earlier holdout outcomes are eligible only after their archived settlement time. "
@@ -196,7 +198,7 @@ async def benchmark(args):
     results, history = [], []
     for event in sorted(cohorts["held-out"], key=lambda row: (row["source_cutoff_at"], row["event_id"])):
         key = event["event_id"]
-        roster, ballots, previous = controls(args.archive, args.controls, event, forecaster["model_digest"])
+        roster, ballots, previous = controls(args.archive, args.controls / "runs", event, forecaster["model_digest"])
         cached = read_saved_forecast(forecasts / f"{key}.json", event, "reasoned")
         marks = read_grades(grades / f"{key}.json", event)
         seed = read(args.controls / "runs" / key / SHARED_BALLOT_FILE)["seed"]
@@ -212,10 +214,13 @@ async def benchmark(args):
         no_relays = await no_relay(scenario)
         outcome = _resolution(args.archive / "outcomes" / f"{key}.json", event)
         forecast = live["event_forecast"]
+        quantitative = scenario["provenance"].get("quantitative_evidence")
+        direct = quantitative["probability_yes"] if quantitative else forecast["direct_probability_yes"]
         result = scored(key, forecast, live["population_probability_yes"], outcome,
-                        prior=live["starting_probability_yes"], no_relay=no_relays, **previous)
+                        prior=live["starting_probability_yes"], no_relay=no_relays, direct=direct, **previous)
         results.append({**result, "series": event["kalshi_series_ticker"], "scenario_sha256": live["scenario_sha256"],
-                        "verified_journal": verified["journal_sha256"], "oasis_actions": live["platform_operations"]})
+                        "verified_journal": verified["journal_sha256"], "oasis_actions": live["platform_operations"],
+                        **({"quantitative_evidence": quantitative} if quantitative else {})})
         history.append(feedback(event, forecast, outcome, event["settled_at"]))
         print(f"{key} verified", flush=True)
     groups = {"all": results, "claims": [row for row in results if row["series"] == SERIES],

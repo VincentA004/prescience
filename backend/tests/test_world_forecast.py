@@ -86,6 +86,43 @@ def test_forecaster_rejects_future_feedback_and_split_lineages(scenario):
 
 
 @pytest.mark.asyncio
+async def test_numerical_anchor_waits_for_an_actor_to_read_its_source(scenario):
+    scenario["actors"]["alpha"]["profile"]["attention_slots"] = 0
+    scenario["event_forecast"]["anchor_requires_attention"] = True
+    world = WorldSimulation.from_scenario(scenario)
+    await world.step()
+    report = await world.step()
+    assert report["actors"]["alpha"]["observed_source_ids"] == ["direct"]
+    assert report["event_forecast"]["direct_source_id"] is None
+    assert report["probability_yes"] == 0.5
+
+
+@pytest.mark.asyncio
+async def test_novel_evidence_gets_attention_and_share_priority_within_actor_limits(scenario):
+    scenario["actors"]["alpha"]["profile"].update(attention_slots=1, share_threshold=0.45)
+    scenario["followers"] = {"alpha": ["beta"]}
+    for event in scenario["events"]:
+        if event.get("source_id") == "direct":
+            event["tick"] = 2
+    for source in scenario["evidence"]:
+        if source["id"] == "direct":
+            source["salience"] = 0.9
+    baseline = WorldSimulation.from_scenario(scenario)
+    scenario["event_forecast"]["prioritize_novel_evidence"] = True
+    candidate = WorldSimulation.from_scenario(scenario)
+    for _ in range(2):
+        await baseline.step()
+        await candidate.step()
+    before, after = await baseline.step(), await candidate.step()
+    assert before["actors"]["alpha"]["attended_source_ids"] == ["direct"]
+    assert after["actors"]["alpha"]["attended_source_ids"] == ["plus"]
+    assert after["actions"][0]["offered_source"] == "plus"
+    assert after["event_forecast"]["direct_probability_yes"] == before["event_forecast"]["direct_probability_yes"]
+    restored = WorldSimulation.from_snapshot(candidate.snapshot())
+    assert await candidate.step() == await restored.step()
+
+
+@pytest.mark.asyncio
 async def test_world_scoring_creates_chronological_feedback(scenario, tmp_path, monkeypatch):
     scenario["forecast"].update(settlement_rule="The event occurs.", forecast_deadline_at="2026-11-25T00:00:00Z")
     monkeypatch.setattr(runner, "now_utc", lambda: "2026-11-24T01:00:00Z")

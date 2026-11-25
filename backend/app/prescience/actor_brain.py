@@ -181,7 +181,8 @@ class ActorBrain:
                 trust = self._delivery_trust(evidence.origin, entry.via)
                 yield evidence.id, self.profile.openness * trust * evidence.confidence
 
-    def advance(self, tick: int, observations: Iterable[EvidenceView | Observation] = ()) -> dict:
+    def advance(self, tick: int, observations: Iterable[EvidenceView | Observation] = (), *,
+                priority_sources: frozenset[str] | None = None) -> dict:
         if type(tick) is not int or tick <= self._last_tick:
             raise ValueError("Actor ticks must strictly increase from zero")
 
@@ -209,7 +210,7 @@ class ActorBrain:
         self._last_tick = tick
         self._memory.update(arrivals)
         pending = self._rank(
-            entry for entry in self._memory.values() if entry.attended_tick is None
+            (entry for entry in self._memory.values() if entry.attended_tick is None), priority_sources
         )
         attended, deferred = pending[:self.profile.attention_slots], pending[self.profile.attention_slots:]
         attention = [
@@ -217,6 +218,9 @@ class ActorBrain:
              "reason": "attended" if index < self.profile.attention_slots else "attention_limit"}
             for index, entry in enumerate(pending)
         ]
+        if priority_sources is not None:
+            for row in attention:
+                row["novel_forecast_evidence"] = row["source_id"] in priority_sources
         effects = []
         for entry in attended:
             entry.attended_tick = tick
@@ -266,16 +270,20 @@ class ActorBrain:
         age = self._last_tick - entry.observed_tick
         return interest / (1.0 + age)
 
-    def _rank(self, entries: Iterable[_Memory]) -> list[_Memory]:
-        return sorted(entries, key=lambda item: (-self._engagement(item), item.observed_tick, item.evidence.id))
+    def _rank(self, entries: Iterable[_Memory], priority_sources: frozenset[str] | None) -> list[_Memory]:
+        preferred = priority_sources or frozenset()
+        return sorted(entries, key=lambda item: (
+            item.evidence.id not in preferred, -self._engagement(item), item.observed_tick, item.evidence.id,
+        ))
 
-    def suggest_share(self) -> str | None:
+    def suggest_share(self, *, priority_sources: frozenset[str] | None = None) -> str | None:
         shared_lineages = {self._memory[source_id].evidence.lineage for source_id in self._shared}
-        candidates = self._rank(entry for entry in self._memory.values() if entry.attended_tick is not None
-                                and entry.evidence.lineage not in shared_lineages)
-        if candidates and self._engagement(candidates[0]) >= self.profile.share_threshold:
-            return candidates[0].evidence.id
-        return None
+        candidates = self._rank(
+            (entry for entry in self._memory.values() if entry.attended_tick is not None
+             and entry.evidence.lineage not in shared_lineages
+             and self._engagement(entry) >= self.profile.share_threshold), priority_sources,
+        )
+        return candidates[0].evidence.id if candidates else None
 
     def record_share(self, source_id: str) -> None:
         entry = self._attended(source_id)

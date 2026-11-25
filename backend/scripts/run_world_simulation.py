@@ -138,10 +138,13 @@ async def audit(path: Path) -> dict:
     initial, rounds = read_journal(path / JOURNAL)
     simulation = WorldSimulation.from_snapshot(initial["payload"]["actors"]["simulation"])
     actions = 0
+    bank_actions = 0
     for wrapper in rounds:
         data = wrapper["payload"]
         expected = data["events"][0]["transition"]
         actions += len(expected["actions"])
+        if "bank" in expected:
+            bank_actions += len(expected["bank"]["decisions"])
         choices = {row["actor_id"]: row for row in expected["actions"]}
 
         async def recorded_choice(context):
@@ -156,8 +159,11 @@ async def audit(path: Path) -> dict:
         if (fingerprint(actual) != fingerprint(expected)
                 or fingerprint(simulation.snapshot()) != fingerprint(data["actors"]["simulation"])):
             raise ValueError(f"Replay diverged at tick {data['round']}")
-    return {"status": "verified", "ticks_replayed": len(rounds), "decisions_replayed": actions,
-            "journal_sha256": report["journal_sha256"]}
+    result = {"status": "verified", "ticks_replayed": len(rounds), "decisions_replayed": actions,
+              "journal_sha256": report["journal_sha256"]}
+    if "bank" in report:
+        result["bank_decisions_replayed"] = bank_actions
+    return result
 
 
 def _reach(report, source_id, attended_only=False):
@@ -212,6 +218,9 @@ def compare(baseline_path: Path, branch_path: Path) -> dict:
             "baseline": baseline["event_forecast"]["direct_probability_yes"],
             "intervention": branch["event_forecast"]["direct_probability_yes"],
         }
+    if "bank" in baseline:
+        results["bank"] = {name: {**report["bank"], "outcome": report["world_outcome"]}
+                           for name, report in (("baseline", baseline), ("intervention", branch))}
     return results
 
 
@@ -266,8 +275,12 @@ def trace(path: Path, actor: str) -> dict:
     for row in rounds:
         transition = row["payload"]["events"][0]["transition"]
         if actor in transition["actors"]:
-            ticks.append({**transition["actors"][actor],
-                          "social_actions": [action for action in transition["actions"] if action["actor_id"] == actor]})
+            record = {**transition["actors"][actor],
+                      "social_actions": [action for action in transition["actions"] if action["actor_id"] == actor]}
+            if "bank" in transition:
+                record["bank_decisions"] = [row for row in transition["bank"]["decisions"] if row["actor_id"] == actor]
+                record["withdrawals"] = [row for row in transition["bank"]["cleared"] if row["actor_id"] == actor]
+            ticks.append(record)
     return {"actor_id": actor, "parent": report["parent"], "ticks": ticks}
 
 

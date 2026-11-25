@@ -6,9 +6,11 @@ from dataclasses import asdict
 from statistics import fmean
 
 from .actor_brain import ActorBrain, BrainProfile, Observation
+from .bank_world import BankWorld
 from .round_journal import fingerprint
 from .state_engine import EMOTIONS
 from .world import Evidence, WorldEvent, WorldRuntime
+from .world_attention import MediaAttention
 from .world_forecast import WorldForecaster
 
 PUBLISHER = "world-publisher"
@@ -24,6 +26,8 @@ class WorldSimulation:
             raise ValueError("Unsupported world scenario version")
         if {PUBLISHER, OPERATOR} & scenario["actors"].keys():
             raise ValueError("The scenario uses reserved actor IDs")
+        if scenario.get("bank") is not None and any(row["kind"] == "settlement" for row in scenario["events"]):
+            raise ValueError("Bank outcomes are set by the withdrawal ledger")
         world = WorldRuntime(
             seed=scenario["seed"], groups={key: row["group"] for key, row in scenario["actors"].items()},
             sources=[Evidence(**row) for row in scenario["evidence"]],
@@ -50,6 +54,21 @@ class WorldSimulation:
         self._failed = False
         settings = self.scenario.get("event_forecast")
         self.forecaster = WorldForecaster.from_config(settings, world, scenario["forecast"]) if settings is not None else None
+        prioritize_novel = settings.get("prioritize_novel_evidence", False) if settings is not None else False
+        if type(prioritize_novel) is not bool:
+            raise ValueError("Novel evidence priority must be a boolean")
+        self.priority_sources = None
+        if prioritize_novel:
+            self.priority_sources = frozenset(
+                source_id for source_id, group in self.forecaster.source_groups.items()
+                if group not in self.forecaster.covered_groups and world.sources[source_id].confidence
+                and world.sources[source_id].probability_yes is not None
+                and world.sources[source_id].probability_yes != world.sources[source_id].reference_probability_yes
+            )
+        attention = self.scenario.get("media_attention")
+        self.media_attention = MediaAttention(attention, world.sources, world.groups) if attention is not None else None
+        bank = self.scenario.get("bank")
+        self.bank = BankWorld(bank, world) if bank is not None else None
 
     @property
     def probability_yes(self):
@@ -75,7 +94,7 @@ class WorldSimulation:
 
     def snapshot(self):
         self._require_checkpoint_boundary()
-        return {
+        state = {
             "version": 1, "scenario": deepcopy(self.scenario), "world": self.world.snapshot(),
             "brains": {actor: brain.snapshot() for actor, brain in sorted(self.brains.items())},
             "starting_probability": self.starting_probability, "last_forecast": self.last_forecast,
@@ -83,6 +102,9 @@ class WorldSimulation:
             "known_posts": {actor: posts.copy() for actor, posts in sorted(self.known_posts.items())},
             "platform_operations": deepcopy(self.platform_operations),
         }
+        if self.bank is not None:
+            state["bank"] = self.bank.snapshot()
+        return state
 
     @classmethod
     def from_snapshot(cls, snapshot):
@@ -97,6 +119,8 @@ class WorldSimulation:
         simulation.budgets = dict(snapshot["budgets"])
         simulation.known_posts = {actor: posts.copy() for actor, posts in snapshot["known_posts"].items()}
         simulation.platform_operations = deepcopy(snapshot["platform_operations"])
+        if simulation.bank is not None:
+            simulation.bank.restore(snapshot["bank"])
         return simulation
 
     async def replay_platform(self, platform):
@@ -154,7 +178,10 @@ class WorldSimulation:
             for message, delivery in by_message.items():
                 self.known_posts[actor].setdefault(delivery.evidence.id, message)
                 via = delivery.from_actor if delivery.kind == "share" else None
-                observations[actor].append(Observation(delivery.evidence, via=via))
+                source = delivery.evidence
+                if self.media_attention is not None:
+                    source = self.media_attention.deliver(actor, source)
+                observations[actor].append(Observation(source, via=via))
         return observations
 
     def _require_checkpoint_boundary(self):
@@ -179,14 +206,23 @@ class WorldSimulation:
         observed = await self._deliver(step, platform)
         reports = {}
         actions = []
+        bank = {}
         if step.outcome is None:
             offers = {}
             for actor, brain in sorted(self.brains.items()):
-                reports[actor] = brain.advance(step.tick, observed.get(actor, ()))
+                reports[actor] = brain.advance(step.tick, observed.get(actor, ()), priority_sources=self.priority_sources)
+                if self.media_attention is not None:
+                    for row in reports[actor]["attention"]:
+                        explanation = self.media_attention.explain(actor, self.world.sources[row["source_id"]])
+                        if explanation is not None:
+                            row["media_attention"] = explanation
                 if self.budgets[actor] and self.scenario["followers"].get(actor):
-                    if source_id := brain.suggest_share():
+                    if source_id := brain.suggest_share(priority_sources=self.priority_sources):
                         offers[actor] = source_id
             actions = await self._decide(step.tick, offers, choose)
+            if self.bank is not None:
+                beliefs = {actor: brain.probability_yes for actor, brain in self.brains.items()}
+                bank["bank"] = self.bank.advance(step.tick, beliefs)
             self.forecast_tick = step.tick
         forecasts = self._event_forecast_fields()
         if step.outcome is None:
@@ -194,7 +230,7 @@ class WorldSimulation:
         return {
             "tick": step.tick, "events": [asdict(event) | {"id": event.event_id} for event in step.events],
             "actors": reports, "actions": actions, "probability_yes": self.last_forecast,
-            "outcome": step.outcome, **forecasts,
+            "outcome": step.outcome, **forecasts, **bank,
         }
 
     async def _decide(self, tick, offers, choose):
@@ -225,7 +261,7 @@ class WorldSimulation:
 
     def report(self):
         self._require_checkpoint_boundary()
-        return {
+        result = {
             "scenario_sha256": fingerprint(self.scenario), "forecast": deepcopy(self.scenario["forecast"]),
             "through_tick": self.world.tick, "forecast_tick": self.forecast_tick,
             "starting_probability_yes": self.starting_probability, "probability_yes": self.last_forecast,
@@ -233,3 +269,6 @@ class WorldSimulation:
             "actors": {key: brain.snapshot() for key, brain in sorted(self.brains.items())},
             **self._event_forecast_fields(),
         }
+        if self.bank is not None:
+            result["bank"] = self.bank.report()
+        return result

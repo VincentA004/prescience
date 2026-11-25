@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "seed": 1904,
+  "forecast": {
+    "event_id": "synthetic-liquidity-run",
+    "question": "Will the fictional bank fail to pay a withdrawal by the end of tick 3?",
+    "settlement_rule": "Yes if the simulated bank receives a withdrawal request that exceeds available cash before the window closes."
+  },
+  "actors": {
+    "shopkeeper": {"group": "customers", "role": "Needs cash for payroll now.", "prior_yes": 0.18, "profile": {"openness": 1, "default_trust": 1}, "share_budget": 1},
+    "broker": {"group": "contact-leads", "role": "Weighs immediate access to savings against the return for waiting.", "prior_yes": 0.18, "profile": {"openness": 1, "default_trust": 1}, "share_budget": 2},
+    "caretaker": {"group": "contact-leads", "role": "Watches close contacts and worries about losing savings.", "prior_yes": 0.18, "profile": {"openness": 1, "default_trust": 1}, "share_budget": 2},
+    "household": {"group": "customers", "role": "Takes other depositors' decisions into account.", "prior_yes": 0.18, "profile": {"openness": 1, "default_trust": 1}, "share_budget": 1},
+    "clerk": {"group": "customers", "role": "Looks for a verified statement when the evidence is ambiguous.", "prior_yes": 0.18, "profile": {"openness": 1, "default_trust": 1}, "share_budget": 1},
+    "technician": {"group": "customers", "role": "Can wait and values the higher payout.", "prior_yes": 0.18, "profile": {"openness": 1, "default_trust": 1}, "share_budget": 1}
+  },
+  "followers": {
+    "shopkeeper": ["broker", "caretaker"],
+    "broker": ["household", "clerk"],
+    "caretaker": ["household", "technician"],
+    "household": ["broker", "caretaker"],
+    "clerk": ["household"],
+    "technician": ["caretaker"]
+  },
+  "evidence": [
+    {
+      "id": "rumor",
+      "claim": "rumored-cash-shortfall",
+      "origin": "community-feed",
+      "content": "A community post says the fictional bank may have a near-term cash shortfall. The claim remains unverified.",
+      "probability_yes": 0.30,
+      "salience": 0.75
+    },
+    {
+      "id": "reserve-disclosure",
+      "claim": "opening-reserve",
+      "origin": "independent-verifier",
+      "content": "The fictional bank opened the session with 60 cash units. The verifier found no unexpected opening cash loss. Withdrawals can still reduce the cash available to later customers.",
+      "probability_yes": 0.08,
+      "available_tick": 1,
+      "salience": 0.90
+    }
+  ],
+  "events": [{"tick": 0, "kind": "release", "source_id": "rumor"}],
+  "bank": {
+    "liquid_reserve": 60,
+    "close_tick": 4,
+    "appraisal_weight": 0.5,
+    "decision_noise": 0.06,
+    "verification_source_id": "reserve-disclosure",
+    "verification_delay": 3,
+    "participants": {
+      "shopkeeper": {"deposit": 20, "cash_need": 0.6, "cash_due_tick": 0, "wait_reward": 0.4, "loss_sensitivity": 0.5, "peer_sensitivity": 0.5},
+      "broker": {"deposit": 20, "cash_need": 0, "cash_due_tick": 0, "wait_reward": 0.47, "loss_sensitivity": 0.5, "peer_sensitivity": 0.6},
+      "caretaker": {"deposit": 20, "cash_need": 0, "cash_due_tick": 0, "wait_reward": 0.45, "loss_sensitivity": 0.57, "peer_sensitivity": 0.75},
+      "household": {"deposit": 20, "cash_need": 0, "cash_due_tick": 0, "wait_reward": 0.46, "loss_sensitivity": 0.55, "peer_sensitivity": 0.65},
+      "clerk": {"deposit": 20, "cash_need": 0, "cash_due_tick": 0, "wait_reward": 0.5, "loss_sensitivity": 0.5, "peer_sensitivity": 0.65, "verification_threshold": 0.8},
+      "technician": {"deposit": 20, "cash_need": 0, "cash_due_tick": 0, "wait_reward": 0.62, "loss_sensitivity": 0.52, "peer_sensitivity": 0.7}
+    }
+  },
+  "demo_intervention": {"source_id": "reserve-disclosure", "audience": ["contact-leads"], "tick": 1}
+}

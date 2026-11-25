@@ -39,8 +39,11 @@ def load_emotion_maps(maps_path: Path) -> tuple[np.ndarray, np.ndarray]:
         return bundle["maps"], bundle["cortex_mask"]
 
 
-def load_clip_responses(run_dir: Path) -> tuple[list[dict], dict, dict, dict]:
+def load_clip_responses(run_dir: Path, *, leading_seconds: int | None = None) -> tuple[list[dict], dict, dict, dict]:
     """Average full and ablated predictions over the same validated segments."""
+    if leading_seconds is not None and leading_seconds <= 0:
+        raise ValueError("The aligned opening window must include at least one second")
+    window = None if leading_seconds is None else [(float(second), 1.0) for second in range(leading_seconds)]
     raw = (run_dir / "input-manifest.json").read_bytes()
     clips = load_manifest(raw)
     inference = json.loads((run_dir / "inference.json").read_text(encoding="utf-8"))
@@ -74,6 +77,10 @@ def load_clip_responses(run_dir: Path) -> tuple[list[dict], dict, dict, dict]:
             for variant in VARIANTS
         }
         common = sorted(series["full"].keys() & series["audio_language"].keys())
+        if window is not None:
+            if common[:len(window)] != window:
+                raise ValueError(f"{source_id} lacks the requested aligned opening window")
+            common = window
         if not common:
             raise ValueError(f"No corresponding full and audio/language segments for {source_id}")
         alignment[source_id] = {

@@ -5,7 +5,15 @@ import os
 import httpx
 from openai import AsyncOpenAI
 
-BASE_URL = "http://127.0.0.1:11434"
+
+def _loopback_url() -> str:
+    port = os.environ.get("PRESCIENCE_OLLAMA_PORT", "11434")
+    if not port.isascii() or not port.isdecimal() or len(port) > 5 or not 1 <= int(port) <= 65535:
+        raise ValueError("PRESCIENCE_OLLAMA_PORT must be a valid TCP port")
+    return f"http://127.0.0.1:{int(port)}"
+
+
+BASE_URL = _loopback_url()
 MODEL = "qwen3.5:9b"
 ACTION_CONTEXT_TOKENS = 24_576
 OUTPUT_TOKENS = 384

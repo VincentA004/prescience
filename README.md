@@ -26,7 +26,9 @@
 
 ## ⚡ Overview
 
-This fork adds the [Prescience world simulation](#prescience-world-simulation), with persistent actors, targeted interventions, and replayable forecasts on OASIS.
+Prescience builds on MiroFish and OASIS to test whether neural response estimates can make simulated populations better at forecasting real events. Actors encounter news through their own feeds. The proposed mechanism updates each actor's emotional state from the articles they see, then uses that state to change their native repost probability. The resulting discussion shapes what actors know when they submit private Yes/No forecasts. The [original proposal](docs/proposal.pdf) defines the experiment against stock MiroFish, the same controller with β = 0, and the starting forecasts before discussion.
+
+The actor state, repost controller, and [auditable forecast comparison](#event-level-forecast-evaluation) are implemented. The original TRIBE emotion readout fell short of its held-out validation criteria, so the proposed neural effect on forecast accuracy remains unverified. The [Prescience world simulation](#prescience-world-simulation) adds persistent actors and replayable interventions that help inspect how information spreads.
 
 **MiroFish** is a next-generation AI prediction engine powered by multi-agent technology. By extracting seed information from the real world (such as breaking news, policy drafts, or financial signals), it automatically constructs a high-fidelity parallel digital world. Within this space, thousands of intelligent agents with independent personalities, long-term memory, and behavioral logic freely interact and undergo social evolution. You can inject variables dynamically from a "God's-eye view" to precisely deduce future trajectories — **rehearse the future in a digital sandbox, and win decisions after countless simulations**.
 
@@ -227,6 +229,8 @@ On 55 held-out iNews posts, adding TRIBE to the source features lowered mean abs
 
 `replay_post_affect.py --archive "$ARCHIVE" --affect-report "$TEMPORAL_REPORT" --output "$REPLAY"` matches source IDs and text hashes, audits the original OASIS runs, and updates a scalar arousal state using each actor's recorded exposure order. It applies the existing repost probability with the original targets and random draws. With β=1, the three arousal conditions and β=0 each opened 49 of 187 gates across six saved runs. The replay keeps the feed and successful repost history fixed.
 
+`replay_tribe_magnitude.py` tests a simpler cortical RMS threshold. It compares the first eight aligned seconds of each clip with the six development neutral maps and sets the cutoff from leave-one-out neutral distances. Full TRIBE flagged 6 of 18 held-out target clips and 6 of 18 held-out neutral clips. All 33 market clips crossed the threshold in both the full and audio-only-with-language variants. The threshold changed zero of 187 repost decisions in the six audited β=0 runs, leaving 49 gates open.
+
 **Human sharing benchmarks**
 
 `prepare_sharing_validation.py` prepares the public unprompted broadcast-sharing responses from Study 4 of the sharing-motivation repository. It accepts the pinned Git tree receipt, stimuli, and responses under the source directory. Run the frozen texts through the post audio runner and cache the speech-affect baseline. `evaluate_sharing_validation.py --study "$STUDY" --pilot "$INEWS_PILOT" --maps "$ALIGNED_MAPS" --output "$REPORT"` fits only on the other topic for each scored article. It compares pooled arousal and pooled cortical patterns against matched direct features and within-topic shuffles. The report includes MAE on the sharing-intent scale and Brier score for rating above the scale midpoint. [Study materials and responses](https://github.com/cnlab/sharing-motivation)
@@ -410,7 +414,78 @@ uv run python scripts/benchmark_world_validation.py --archive "$KALSHI_ARCHIVE" 
 
 Each new world uses the six archived starting ballots, their initial source assignments, and three OASIS ticks. The benchmark verifies the prior stock, β=0, and Prescience runs, then writes event forecasts, Brier scores, and journal digests. The no-relay control uses the same initial feeds and actor profiles. The report groups weekly claims and the other questions so that the claims reference class can be assessed separately.
 
+Run the evidence-priority diagnostic on the saved retrospective worlds. The candidate prioritizes scored evidence outside the families credited to the starting forecast, while using the usual actor attention limits and sharing thresholds. The full-access comparison gives every actor the capacity to read every release. This policy is experimental.
+
+```bash
+uv run python scripts/evaluate_world_evidence_priority.py \
+  --archive "$WORLD_VALIDATION" --output "$WORLD_DIAGNOSTIC"
+```
+
+For a prospective comparison, use the first three rounds of the frozen prospective configurations and set their `prospective_benchmark.model` to `qwen3.5:9b` and `source_cutoff_at` to the manifest cutoff. Run stock and β=0 with `LLM_PROVIDER=ollama` under one output directory per event. The world run reuses the stock starting ballots and checks the pinned checkpoint and source hashes. Use the same command with `--outcomes` in place of `--controls` and `--event` to score saved probabilities once Kalshi has finalized the outcomes.
+
+Prescience market worlds automatically apply the bundled calibration when an unemployment, monthly headline CPI, or monthly core PCE contract has a matching dated release in its evidence pack. The compiled world records the source, estimate, and calibration hash. The model enters the world forecast after an actor reads that source. The report includes the same numerical estimate as a standalone baseline, alongside stock, β=0, and a world without reposts.
+
+```bash
+uv run python scripts/run_world_prospective.py --archive "$PROSPECTIVE_ARCHIVE" \
+  --controls "$PROSPECTIVE_CONTROLS" --output "$PROSPECTIVE_WORLD" \
+  --event KXFEDDECISION-26DEC-C25 KXCPICOREYOY-26NOV-T2.0
+```
+
+**Experimental clip attention**
+
+A world scenario can supply a `media_attention` object with a `method`, `artifact_sha256`, `actor_weights`, and `sources` keyed by evidence ID. Each source row contains a `clip_sha256`, the SHA-256 of its exact post text in `content_sha256`, clip-relative `start_seconds` and `end_seconds`, and a `score` from zero to one. An actor's weight blends the readout with the source's ordinary salience after delivery. The attention trace records both scores, the weight, and the excerpt provenance.
+
+`run_tribe_tvsum.py` prepares and scores original TVSum excerpts. Use `prepare --exclude "$PILOT_MANIFEST"` on the 4090 to select fresh videos, then run `infer` to cache the matched audio, video, and TRIBE features. Score the fresh clips with `score --study "$FRESH" --training "$PILOT"`. The output contains readouts for ordinary media, TRIBE, and shuffled TRIBE.
+
+```bash
+uv run python scripts/replay_world_media_attention.py --study "$FRESH" \
+  --readouts "$FRESH/report.json" --output "$MEDIA_WORLDS"
+```
+
+The replay uses the same actors, source texts, initial feeds, and follower graph in all three arms. It scores first attention and native reposts against human importance ratings after all of the worlds have run. The excerpts in this benchmark carry timestamps and media links. The scores come from the original footage.
+
+**Fork a liquidity run**
+
+The [liquidity scenario](backend/fixtures/world_simulation/liquidity-run.json) gives six actors deposits, cash deadlines, different rewards for waiting, and different responses to risk. Actors form their bank beliefs from OASIS feeds. They can wait, request verification, or withdraw. Social warnings use native reposts. Financial decisions use a separate ledger, and actors see prior withdrawal requests from people they follow. The ledger clears all requests for a tick in an order derived from the seed. It records a liquidity failure when it cannot fund a request and settles that outcome at the scenario's closing tick.
+
+From `backend`, run the baseline, then fork its checkpoint after tick zero. Both worlds have already paid the shopkeeper at that point. Deliver the verified opening-reserve statement to two connected depositors in the fork.
+
+```bash
+BANK_RUN=uploads/liquidity-demo
+BANK_SCENARIO=fixtures/world_simulation/liquidity-run.json
+uv run python scripts/run_world_simulation.py run --scenario "$BANK_SCENARIO" \
+  --through 4 --output "$BANK_RUN/baseline"
+uv run python scripts/run_world_simulation.py branch --from-run "$BANK_RUN/baseline" \
+  --at 0 --through 4 --intervene reserve-disclosure --audience contact-leads \
+  --output "$BANK_RUN/disclosure"
+uv run python scripts/run_world_simulation.py compare --baseline "$BANK_RUN/baseline" \
+  --branch "$BANK_RUN/disclosure"
+uv run python scripts/run_world_simulation.py trace --run "$BANK_RUN/disclosure" --actor broker
+uv run python scripts/run_world_simulation.py audit --run "$BANK_RUN/disclosure"
+uv run python scripts/evaluate_bank_forks.py --scenario "$BANK_SCENARIO" \
+  --output "$BANK_RUN/seed-sweep.json"
+```
+
+The sweep reuses paired actor decision draws across each fork and compares with the fear term set to zero. The actors, opening balance, mood dynamics, and action rules are synthetic assumptions. The reported frequencies describe this scenario.
+
+To check the fear-memory feature against human choices, download `BTV_datacontagion_MS.tab` from the authors’ replication data and set `BANK_CHOICE_TABLE` to its path. The benchmark compares withdrawal predictions from the lab payoffs and participants’ pre-choice beliefs with and without computed threat and fear memory. It holds out entire four-person groups. [Replication data](https://doi.org/10.11588/DATA/10074/PTD43I)
+
+```bash
+uv run python scripts/evaluate_bank_choices.py --choices "$BANK_CHOICE_TABLE" \
+  --output "$BANK_RUN/human-choices.json"
+```
+
 **Structured evidence experiments**
+
+`scripts/collect_macro_releases.py` saves the original BLS and BEA releases from ALFRED, pairing each inflation index with its previous-month level as published in the same vintage. `scripts/evaluate_macro_evidence.py` fits earlier releases, tests later ones, and compares the new estimates with archived OASIS controls. It also exports `macro_calibration.json`, the artifact bundled with the market-world compiler. [ALFRED initial releases](https://alfred.stlouisfed.org/help/downloaddata#outputformats)
+
+```bash
+uv run python scripts/collect_macro_releases.py --output "$MACRO_RELEASES"
+uv run python scripts/evaluate_macro_evidence.py --releases "$MACRO_RELEASES" \
+  --archive "$KALSHI_ARCHIVE" --worlds "$WORLD_VALIDATION" --output "$MACRO_VALIDATION"
+```
+
+`scripts/evaluate_actor_revisions.py --source "$GJP_TABLES" --output "$REVISION_REPORT" --worlds "$REVISION_WORLDS"` tests how much predictive value comes from the same people's revisions and from distinct outside forecasters. The weights are fitted on earlier questions. The OASIS replay uses genuine archived probabilities with a simulated social network, verifies each contribution against observed evidence, and counts forwarded copies once. [Good Judgment Project dataset](https://doi.org/10.7910/DVN/BPCDH5)
 
 `scripts/evaluate_joint_forecast.py` compares prior-conditioned joint assessment with the stock ballot prompt over the same frozen sources. It records the model digest, request hashes, probability, and evidence citations. The prompt comparison uses no OASIS conversation history. On the 12 archived test events the stock-style prompt scored 0.0929 Brier and the joint assessment scored 0.1897 before shrinkage. The update weight selected on the four development events was zero. This prompt remains an offline experiment.
 

@@ -6,6 +6,7 @@ from dataclasses import asdict
 from statistics import fmean
 
 from .actor_brain import ActorBrain, BrainProfile, Observation
+from .actor_revision import RevisionForecaster
 from .bank_world import BankWorld
 from .round_journal import fingerprint
 from .state_engine import EMOTIONS
@@ -54,6 +55,11 @@ class WorldSimulation:
         self._failed = False
         settings = self.scenario.get("event_forecast")
         self.forecaster = WorldForecaster.from_config(settings, world, scenario["forecast"]) if settings is not None else None
+        revisions = self.scenario.get("revision_forecast")
+        if revisions is not None:
+            if self.forecaster is not None:
+                raise ValueError("A world uses one event forecasting model")
+            self.forecaster = RevisionForecaster.from_config(revisions, world)
         prioritize_novel = settings.get("prioritize_novel_evidence", False) if settings is not None else False
         if type(prioritize_novel) is not bool:
             raise ValueError("Novel evidence priority must be a boolean")

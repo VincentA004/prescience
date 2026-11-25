@@ -8,6 +8,7 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 from statistics import fmean
@@ -123,7 +124,10 @@ def read_votes(source, questions, *, first_days=FIRST_DAYS):
                 value = float(row["value"])
                 if not 0 <= value <= 1:
                     raise ValueError(f"Invalid survey probability for {question}")
-                key = (question, learner, stamp, year, int(row["forecast_id"]), kind)
+                identifier = Decimal(row["forecast_id"])
+                if not identifier.is_finite() or identifier != identifier.to_integral_value():
+                    raise ValueError(f"Invalid survey forecast ID for {question}")
+                key = (question, learner, stamp, year, int(identifier), kind)
                 alternatives = pairs.setdefault(key, {})
                 if alternatives.setdefault(answer, value) != value:
                     raise ValueError("Conflicting duplicate survey forecast value")

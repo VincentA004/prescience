@@ -25,7 +25,7 @@ class WorldForecaster:
     anchor_requires_attention: bool = False
 
     @classmethod
-    def from_config(cls, config, world, event):
+    def from_config(cls, config, world, event, *, requestable_sources=()):
         anchor = config["baseline_source_id"]
         groups = dict(config["source_groups"])
         strategies = dict(config["strategies"])
@@ -49,10 +49,11 @@ class WorldForecaster:
         if covered - set(groups.values()):
             raise ValueError("The baseline names an unknown evidence group")
         if anchor is not None:
+            scheduled = any(row.kind == "release" and row.source_id == anchor
+                            for row in (*world.timeline, *world.pending_events))
             if (anchor not in groups or world.sources[anchor].probability_yes is None
-                    or not any(row.kind == "release" and row.source_id == anchor
-                               for row in (*world.timeline, *world.pending_events))):
-                raise ValueError("The direct baseline needs a scored, scheduled release")
+                    or not (scheduled or (anchor in requestable_sources and config.get("anchor_requires_attention")))):
+                raise ValueError("The direct baseline needs a scored scheduled or requestable release")
             covered |= {groups[anchor]}
         history = config.get("history", ())
         skills = _strategy_skills(history, set(strategies.values()), scope, event)

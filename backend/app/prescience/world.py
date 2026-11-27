@@ -8,8 +8,9 @@ from typing import Literal
 from .round_journal import fingerprint
 from .state_engine import EMOTIONS, EmotionVector, validate_emotion_vector
 
-EventKind = Literal["release", "intervention", "share", "settlement"]
-EVENT_PRIORITY = {"release": 0, "intervention": 0, "share": 1, "settlement": 2}
+EventKind = Literal["release", "intervention", "share", "evidence_reply", "settlement"]
+EVENT_PRIORITY = {"release": 0, "intervention": 0, "share": 1, "evidence_reply": 1, "settlement": 2}
+FORWARDED_EVIDENCE = frozenset({"share", "evidence_reply"})
 NEUTRAL_AFFECT = tuple(float(emotion == "neutral") for emotion in EMOTIONS)
 
 
@@ -85,10 +86,10 @@ class WorldEvent:
         _identifier(self.source_id, "Evidence ID")
         if self.outcome is not None:
             raise ValueError("Only settlement events may carry an outcome")
-        if self.kind == "share":
-            _identifier(self.actor_id, "Sharing actor ID")
+        if self.kind in FORWARDED_EVIDENCE:
+            _identifier(self.actor_id, "Forwarding actor ID")
         elif self.actor_id is not None:
-            raise ValueError("Only shares may identify a transmitting actor")
+            raise ValueError("Only forwarded evidence may identify a transmitting actor")
 
     @property
     def event_id(self) -> str:
@@ -129,6 +130,7 @@ class WorldRuntime:
         if type(seed) is not int:
             raise ValueError("World seed must be an integer")
         self.seed = seed
+        self._seed_epochs: tuple[tuple[int, int], ...] = ()
         groups = dict(groups)
         if not groups:
             raise ValueError("World requires at least one actor")
@@ -189,14 +191,32 @@ class WorldRuntime:
         """Return the first-observed sources in the actor's local order."""
         return tuple(delivery.evidence for delivery in self._observed[actor_id].values())
 
+    def seed_at(self, tick: int) -> int:
+        """Select the latest seed whose branch starts strictly before this tick."""
+        for after_tick, seed in reversed(self._seed_epochs):
+            if after_tick < tick:
+                return seed
+        return self.seed
+
+    def fork_future(self, seed: int) -> None:
+        if type(seed) is not int:
+            raise ValueError("Future seed must be an integer")
+        if self.outcome is not None:
+            raise ValueError("A settled world has no future to branch")
+        self._seed_epochs = tuple(epoch for epoch in self._seed_epochs if epoch[0] < self.tick) + ((self.tick, seed),)
+
     def _ordered(self, events: Iterable[WorldEvent]) -> list[WorldEvent]:
         return sorted(events, key=lambda event: (
-            EVENT_PRIORITY[event.kind], fingerprint([self.seed, event.event_id]),
+            EVENT_PRIORITY[event.kind], fingerprint([self.seed_at(event.tick), event.event_id]),
         ))
 
     def _recipients(self, event: WorldEvent) -> tuple[str, ...]:
         if event.kind == "settlement":
             return ()
+        if event.kind == "evidence_reply":
+            if len(event.audience) != 1 or event.audience[0] not in self.groups or event.audience[0] == event.actor_id:
+                raise ValueError("An evidence reply requires exactly one other actor")
+            return event.audience
         allowed = self.followers[event.actor_id] if event.kind == "share" else tuple(self.groups)
         if not event.audience:
             return allowed
@@ -222,8 +242,8 @@ class WorldRuntime:
             source = self.sources.get(event.source_id)
             if source is None or event.tick < source.available_tick:
                 raise ValueError("Evidence must exist and be available by its event tick")
-            if event.kind == "share" and event.actor_id not in self.groups:
-                raise ValueError("Sharing actor must exist in the world")
+            if event.kind in FORWARDED_EVIDENCE and event.actor_id not in self.groups:
+                raise ValueError("Forwarding actor must exist in the world")
             self._recipients(event)
             if event.kind == "share":
                 lineage = (event.actor_id, source.claim, source.origin)
@@ -236,7 +256,7 @@ class WorldRuntime:
         tick = self.tick + 1
         events = tuple(self._ordered(self._pending.get(tick, ())))
         for event in events:
-            if event.kind == "share" and event.source_id not in self._observed[event.actor_id]:
+            if event.kind in FORWARDED_EVIDENCE and event.source_id not in self._observed[event.actor_id]:
                 raise ValueError(f"{event.actor_id} cannot share evidence unseen before tick {tick}")
 
         deliveries = {actor: [] for actor in self.groups}
@@ -262,13 +282,16 @@ class WorldRuntime:
 
     def snapshot(self) -> dict:
         """Return a JSON checkpoint for the runner, including pending hidden events."""
-        return {
+        snapshot = {
             "version": 1, "seed": self.seed, "tick": self.tick,
             "groups": dict(self.groups), "followers": {actor: list(ids) for actor, ids in self.followers.items()},
             "sources": [{**asdict(source), "affect": list(source.affect)} for source in self.sources.values()],
             "events": [{**asdict(event), "audience": list(event.audience)}
                        for event in (*self.timeline, *self.pending_events)],
         }
+        if self._seed_epochs:
+            snapshot["seed_epochs"] = [{"after_tick": tick, "seed": seed} for tick, seed in self._seed_epochs]
+        return snapshot
 
     @classmethod
     def from_snapshot(cls, snapshot: dict) -> "WorldRuntime":
@@ -278,6 +301,11 @@ class WorldRuntime:
         _tick(last_tick, -1)
         runtime = cls(snapshot["seed"], snapshot["groups"], (Evidence(**row) for row in snapshot["sources"]),
                       (WorldEvent(**row) for row in snapshot["events"]), followers=snapshot["followers"])
+        epochs = tuple((row["after_tick"], row["seed"]) for row in snapshot.get("seed_epochs", ()))
+        if (any(type(tick) is not int or not -1 <= tick <= last_tick or type(seed) is not int for tick, seed in epochs)
+                or any(before[0] >= after[0] for before, after in zip(epochs, epochs[1:]))):
+            raise ValueError("Invalid future seed epochs in world checkpoint")
+        runtime._seed_epochs = epochs
         for tick in sorted(runtime._pending):
             if tick > last_tick:
                 break

@@ -17,6 +17,15 @@ def fingerprint(value) -> str:
     return hashlib.sha256(canonical(value)).hexdigest()
 
 
+def initial_payload(actors: dict) -> dict:
+    return {"version": 1, "actors": actors}
+
+
+def round_payload(round_number: int, events: list[dict], actors: dict, previous: str) -> dict:
+    return {"round": round_number, "previous": previous,
+            "events": sorted(events, key=lambda event: event["actor_id"]), "actors": actors}
+
+
 def _publish(path: Path, payload: dict) -> str:
     digest = fingerprint(payload)
     with NamedTemporaryFile(dir=path.parent, delete=False) as handle:
@@ -35,14 +44,13 @@ class RoundJournal:
     def __init__(self, directory: Path, initial: dict):
         self.directory = directory
         directory.mkdir(exist_ok=False)
-        self.head = _publish(directory / "initial.json", {"version": 1, "actors": initial})
+        self.head = _publish(directory / "initial.json", initial_payload(initial))
         self.last_round = -1
 
     def append(self, round_number: int, events: list[dict], actors: dict) -> None:
         if type(round_number) is not int or round_number <= self.last_round:
             raise ValueError("Journal rounds must be committed in increasing order")
-        payload = {"round": round_number, "previous": self.head,
-                   "events": sorted(events, key=lambda event: event["actor_id"]), "actors": actors}
+        payload = round_payload(round_number, events, actors, self.head)
         self.head = _publish(self.directory / f"round-{round_number:08d}.json", payload)
         self.last_round = round_number
 

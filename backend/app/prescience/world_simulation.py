@@ -98,6 +98,10 @@ class WorldSimulation:
         self.world.schedule(event)
         return event
 
+    def fork_future(self, seed: int) -> None:
+        self._require_checkpoint_boundary()
+        self.world.fork_future(seed)
+
     def snapshot(self):
         self._require_checkpoint_boundary()
         state = {

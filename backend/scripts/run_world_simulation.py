@@ -117,7 +117,7 @@ def summarize(initial: dict, rounds: list[dict]) -> dict:
     model_actions = list(decisions(rounds)) if initial_data["run"]["policy"] == "ollama" else []
     return {
         **simulation.report(), **initial_data["run"], "committed_at": committed_at,
-        "committed_before_deadline": utc_time(committed_at) < utc_time(deadline) if deadline else None,
+        "committed_before_deadline": utc_time(committed_at) < utc_time(deadline) if deadline and committed_at else None,
         "journal_sha256": rounds[-1]["sha256"],
         "platform_operations": dict(Counter(op["method"] for op in simulation.platform_operations)),
         "policy_calls": sum(not row["reused"] for row in model_actions),
@@ -128,7 +128,11 @@ def summarize(initial: dict, rounds: list[dict]) -> dict:
 def load_run(path: Path) -> dict:
     initial, rounds = read_journal(path / JOURNAL)
     report = summarize(initial, rounds)
-    if fingerprint(report) != fingerprint(json.loads((path / "report.json").read_bytes())):
+    saved = json.loads((path / "report.json").read_bytes())
+    if report["policy_reuses"] == 0:
+        # Reports created before reuse tracking omitted the empty counter.
+        saved.setdefault("policy_reuses", 0)
+    if fingerprint(report) != fingerprint(saved):
         raise ValueError(f"Run report disagrees with the committed world at {path}")
     return report
 

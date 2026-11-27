@@ -181,6 +181,9 @@ class ActorBrain:
                 trust = self._delivery_trust(evidence.origin, entry.via)
                 yield evidence.id, self.profile.openness * trust * evidence.confidence
 
+    def attended_sources(self) -> tuple[str, ...]:
+        return tuple(source_id for source_id, entry in self._memory.items() if entry.attended_tick is not None)
+
     def advance(self, tick: int, observations: Iterable[EvidenceView | Observation] = (), *,
                 priority_sources: frozenset[str] | None = None) -> dict:
         if type(tick) is not int or tick <= self._last_tick:

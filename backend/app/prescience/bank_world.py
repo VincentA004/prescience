@@ -84,7 +84,7 @@ class BankWorld:
         self.fear[actor] = update_fear(previous_fear, feared_loss)
         urgent_need = depositor.cash_need if tick >= depositor.cash_due_tick else 0.0
         expected_reward = (1 - combined_risk) * depositor.wait_reward
-        shock = self.decision_noise * (2 * _draw(self.world.seed, tick, actor, "preference") - 1)
+        shock = self.decision_noise * (2 * _draw(self.world.seed_at(tick), tick, actor, "preference") - 1)
         advantage = urgent_need + feared_loss + self.appraisal_weight * self.fear[actor] - expected_reward + shock
         verification_tick = self._verification_tick(tick, actor, bank_risk, depositor.verification_threshold)
         action = "withdraw" if advantage > 0 else "verify" if verification_tick is not None else "wait"
@@ -118,7 +118,7 @@ class BankWorld:
                 self.verifications[actor] = due
 
         requests = [row["actor_id"] for row in decisions if row["action"] == "withdraw"]
-        requests.sort(key=lambda actor: _draw(self.world.seed, tick, actor, "payment-order"))
+        requests.sort(key=lambda actor: _draw(self.world.seed_at(tick), tick, actor, "payment-order"))
         cleared = []
         for actor in requests:
             amount = self.participants[actor].deposit

@@ -1,0 +1,780 @@
+{
+  "liquidity_fork": {
+    "scenario": "backend/fixtures/world_simulation/liquidity-run.json",
+    "kind": "synthetic scenario",
+    "platform": "oasis",
+    "seed": 1904,
+    "through_tick": 4,
+    "intervention": {
+      "source_id": "reserve-disclosure",
+      "audience": [
+        "contact-leads"
+      ],
+      "tick": 1
+    },
+    "pairs": 1024,
+    "local_workers": 4,
+    "verified_futures": 2048,
+    "retried_futures": 0,
+    "elapsed_seconds_approximate": 73,
+    "arms": {
+      "baseline": {
+        "futures": 1024,
+        "failures": 1024,
+        "failure_probability": 1.0
+      },
+      "intervention": {
+        "futures": 1024,
+        "failures": 12,
+        "failure_probability": 0.01171875
+      }
+    },
+    "report_sha256": "b9b9df3ebe032e7782ba9c25993ce469ce678eb1698eb6afaa09accf0012784b"
+  },
+  "matched_kalshi": {
+    "kind": "retrospective replay",
+    "design": {
+      "model": "qwen/qwen3.5-9b-20260310",
+      "provider_endpoint": "deepinfra/bf16",
+      "provider": "openrouter",
+      "arms": [
+        "stock",
+        "beta-zero"
+      ],
+      "events_sha256": "9bfd76b8f709d2ca1107371b3d168d32988ec3ce852ffb244fa9bff8dc37125b",
+      "actors": 6,
+      "rounds": 3,
+      "comparisons_sha256": "171715f462a06a6b2e336ae37925149a0be640754efd2ac1371eb8611e527fbf",
+      "original_prescience_report_sha256": "d4927342696f967ff2d4a7b6833f84e26b88cd4e2882cb680da1d666032e54f1"
+    },
+    "verified_prescience_futures": 384,
+    "flat_50_percent_brier": 0.25,
+    "metrics": {
+      "all": {
+        "events": 24,
+        "mean_brier": {
+          "shared_pre_discussion": 0.35739629629629627,
+          "stock": 0.29193113425925926,
+          "beta-zero": 0.2956887731481482,
+          "prescience": 0.2527794211212187,
+          "prescience_original": 0.2527794211212187
+        },
+        "prescience_comparisons": {
+          "shared_pre_discussion": {
+            "wins": 15,
+            "losses": 9,
+            "ties": 0,
+            "mean_brier_delta": -0.10461687517507762
+          },
+          "stock": {
+            "wins": 13,
+            "losses": 11,
+            "ties": 0,
+            "mean_brier_delta": -0.03915171313804058
+          },
+          "beta-zero": {
+            "wins": 15,
+            "losses": 9,
+            "ties": 0,
+            "mean_brier_delta": -0.04290935202692948
+          }
+        },
+        "market_comparison": {
+          "events": 19,
+          "mean_brier": {
+            "shared_pre_discussion": 0.3534361111111111,
+            "stock": 0.2817675438596491,
+            "beta-zero": 0.28249883040935675,
+            "prescience": 0.25611919636488434,
+            "prescience_original": 0.25611919636488434,
+            "kalshi_midpoint": 0.13153684210526315
+          }
+        }
+      },
+      "KXCPI": {
+        "events": 8,
+        "mean_brier": {
+          "shared_pre_discussion": 0.36618125,
+          "stock": 0.3452708333333333,
+          "beta-zero": 0.3621090277777778,
+          "prescience": 0.22117751175626565,
+          "prescience_original": 0.22117751175626565
+        },
+        "prescience_comparisons": {
+          "shared_pre_discussion": {
+            "wins": 6,
+            "losses": 2,
+            "ties": 0,
+            "mean_brier_delta": -0.14500373824373436
+          },
+          "stock": {
+            "wins": 5,
+            "losses": 3,
+            "ties": 0,
+            "mean_brier_delta": -0.12409332157706765
+          },
+          "beta-zero": {
+            "wins": 6,
+            "losses": 2,
+            "ties": 0,
+            "mean_brier_delta": -0.14093151602151216
+          }
+        },
+        "market_comparison": {
+          "events": 5,
+          "mean_brier": {
+            "shared_pre_discussion": 0.34839000000000003,
+            "stock": 0.4268816666666666,
+            "beta-zero": 0.43304,
+            "prescience": 0.21925042678648107,
+            "prescience_original": 0.21925042678648107,
+            "kalshi_midpoint": 0.10991
+          }
+        }
+      },
+      "KXPCECORE": {
+        "events": 8,
+        "mean_brier": {
+          "shared_pre_discussion": 0.32493125,
+          "stock": 0.34116875,
+          "beta-zero": 0.3520767361111112,
+          "prescience": 0.40102633743074795,
+          "prescience_original": 0.40102633743074795
+        },
+        "prescience_comparisons": {
+          "shared_pre_discussion": {
+            "wins": 3,
+            "losses": 5,
+            "ties": 0,
+            "mean_brier_delta": 0.07609508743074793
+          },
+          "stock": {
+            "wins": 4,
+            "losses": 4,
+            "ties": 0,
+            "mean_brier_delta": 0.059857587430747886
+          },
+          "beta-zero": {
+            "wins": 4,
+            "losses": 4,
+            "ties": 0,
+            "mean_brier_delta": 0.048949601319636785
+          }
+        },
+        "market_comparison": {
+          "events": 6,
+          "mean_brier": {
+            "shared_pre_discussion": 0.3207875,
+            "stock": 0.2840574074074074,
+            "beta-zero": 0.30320555555555556,
+            "prescience": 0.4468228805978763,
+            "prescience_original": 0.4468228805978763,
+            "kalshi_midpoint": 0.15246666666666664
+          }
+        }
+      },
+      "KXU3": {
+        "events": 8,
+        "mean_brier": {
+          "shared_pre_discussion": 0.3810763888888889,
+          "stock": 0.18935381944444443,
+          "beta-zero": 0.17288055555555554,
+          "prescience": 0.13613441417664246,
+          "prescience_original": 0.13613441417664246
+        },
+        "prescience_comparisons": {
+          "shared_pre_discussion": {
+            "wins": 6,
+            "losses": 2,
+            "ties": 0,
+            "mean_brier_delta": -0.24494197471224644
+          },
+          "stock": {
+            "wins": 4,
+            "losses": 4,
+            "ties": 0,
+            "mean_brier_delta": -0.05321940526780196
+          },
+          "beta-zero": {
+            "wins": 5,
+            "losses": 3,
+            "ties": 0,
+            "mean_brier_delta": -0.036746141378913064
+          }
+        },
+        "market_comparison": {
+          "events": 8,
+          "mean_brier": {
+            "shared_pre_discussion": 0.3810763888888889,
+            "stock": 0.18935381944444443,
+            "beta-zero": 0.17288055555555554,
+            "prescience": 0.13613441417664246,
+            "prescience_original": 0.13613441417664246,
+            "kalshi_midpoint": 0.12935625
+          }
+        }
+      }
+    },
+    "events": [
+      {
+        "event_id": "KXCPI-26JAN-T0.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.6816666666666666,
+          "beta-zero": 0.9983333333333334,
+          "prescience": 0.4967637540453074,
+          "prescience_original": 0.4967637540453074,
+          "kalshi_midpoint": 0.42
+        },
+        "brier": {
+          "shared_pre_discussion": 0.0625,
+          "stock": 0.4646694444444444,
+          "beta-zero": 0.9966694444444446,
+          "prescience": 0.24677422733318669,
+          "prescience_original": 0.24677422733318669,
+          "kalshi_midpoint": 0.17639999999999997
+        }
+      },
+      {
+        "event_id": "KXPCECORE-26JAN-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.8316666666666667,
+          "beta-zero": 0.9733333333333333,
+          "prescience": 0.3832236842105263,
+          "prescience_original": 0.3832236842105263
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.02833611111111111,
+          "beta-zero": 0.0007111111111111144,
+          "prescience": 0.38041302371883656,
+          "prescience_original": 0.38041302371883656
+        }
+      },
+      {
+        "event_id": "KXU3-26JAN-T4.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.715,
+          "beta-zero": 0.715,
+          "prescience": 0.7912621359223301,
+          "prescience_original": 0.7912621359223301,
+          "kalshi_midpoint": 0.915
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.08122500000000002,
+          "beta-zero": 0.08122500000000002,
+          "prescience": 0.0435714958997078,
+          "prescience_original": 0.0435714958997078,
+          "kalshi_midpoint": 0.007224999999999994
+        }
+      },
+      {
+        "event_id": "KXCPI-26FEB-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.16,
+          "beta-zero": 0.24333333333333332,
+          "prescience": 0.4223300970873786,
+          "prescience_original": 0.4223300970873786,
+          "kalshi_midpoint": 0.395
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.7055999999999999,
+          "beta-zero": 0.5725444444444445,
+          "prescience": 0.33370251673107737,
+          "prescience_original": 0.33370251673107737,
+          "kalshi_midpoint": 0.366025
+        }
+      },
+      {
+        "event_id": "KXPCECORE-26FEB-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.9983333333333334,
+          "beta-zero": 0.8233333333333334,
+          "prescience": 0.1299342105263158,
+          "prescience_original": 0.1299342105263158,
+          "kalshi_midpoint": 0.97
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 2.777777777777536e-06,
+          "beta-zero": 0.031211111111111103,
+          "prescience": 0.7570144780124654,
+          "prescience_original": 0.7570144780124654,
+          "kalshi_midpoint": 0.0009000000000000016
+        }
+      },
+      {
+        "event_id": "KXU3-26FEB-T4.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 1.0,
+          "beta-zero": 0.9983333333333334,
+          "prescience": 0.5744336569579288,
+          "prescience_original": 0.5744336569579288,
+          "kalshi_midpoint": 0.74
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.0,
+          "beta-zero": 2.777777777777536e-06,
+          "prescience": 0.1811067123302018,
+          "prescience_original": 0.1811067123302018,
+          "kalshi_midpoint": 0.06760000000000001
+        }
+      },
+      {
+        "event_id": "KXCPI-26MAR-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.9983333333333334,
+          "beta-zero": 0.8316666666666667,
+          "prescience": 0.4967637540453074,
+          "prescience_original": 0.4967637540453074
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 2.777777777777536e-06,
+          "beta-zero": 0.02833611111111111,
+          "prescience": 0.2532467192425719,
+          "prescience_original": 0.2532467192425719
+        }
+      },
+      {
+        "event_id": "KXPCECORE-26MAR-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.915,
+          "beta-zero": 0.7416666666666667,
+          "prescience": 0.1299342105263158,
+          "prescience_original": 0.1299342105263158,
+          "kalshi_midpoint": 0.675
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.007224999999999994,
+          "beta-zero": 0.0667361111111111,
+          "prescience": 0.7570144780124654,
+          "prescience_original": 0.7570144780124654,
+          "kalshi_midpoint": 0.10562499999999997
+        }
+      },
+      {
+        "event_id": "KXU3-26MAR-T4.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.8316666666666667,
+          "beta-zero": 0.7733333333333333,
+          "prescience": 0.7912621359223301,
+          "prescience_original": 0.7912621359223301,
+          "kalshi_midpoint": 0.925
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.02833611111111111,
+          "beta-zero": 0.051377777777777786,
+          "prescience": 0.0435714958997078,
+          "prescience_original": 0.0435714958997078,
+          "kalshi_midpoint": 0.005624999999999994
+        }
+      },
+      {
+        "event_id": "KXCPI-26APR-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.4566666666666667,
+          "beta-zero": 0.45999999999999996,
+          "prescience": 0.8106796116504854,
+          "prescience_original": 0.8106796116504854
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.295211111111111,
+          "beta-zero": 0.2916,
+          "prescience": 0.03584220944481102,
+          "prescience_original": 0.03584220944481102
+        }
+      },
+      {
+        "event_id": "KXPCECORE-26APR-T0.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.9983333333333334,
+          "beta-zero": 0.915,
+          "prescience": 0.6266447368421053,
+          "prescience_original": 0.6266447368421053,
+          "kalshi_midpoint": 0.845
+        },
+        "brier": {
+          "shared_pre_discussion": 0.0625,
+          "stock": 0.9966694444444446,
+          "beta-zero": 0.8372250000000001,
+          "prescience": 0.39268362621191144,
+          "prescience_original": 0.39268362621191144,
+          "kalshi_midpoint": 0.7140249999999999
+        }
+      },
+      {
+        "event_id": "KXU3-26APR-T4.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.9733333333333333,
+          "beta-zero": 0.89,
+          "prescience": 0.5744336569579288,
+          "prescience_original": 0.5744336569579288,
+          "kalshi_midpoint": 0.655
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.0007111111111111144,
+          "beta-zero": 0.012099999999999998,
+          "prescience": 0.1811067123302018,
+          "prescience_original": 0.1811067123302018,
+          "kalshi_midpoint": 0.11902499999999998
+        }
+      },
+      {
+        "event_id": "KXCPI-26MAY-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.5733333333333334,
+          "beta-zero": 0.915,
+          "prescience": 0.6974110032362459,
+          "prescience_original": 0.6974110032362459,
+          "kalshi_midpoint": 0.975
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.18204444444444443,
+          "beta-zero": 0.007224999999999994,
+          "prescience": 0.09156010096249516,
+          "prescience_original": 0.09156010096249516,
+          "kalshi_midpoint": 0.0006250000000000011
+        }
+      },
+      {
+        "event_id": "KXPCECORE-26MAY-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.9166666666666666,
+          "beta-zero": 0.8233333333333334,
+          "prescience": 0.1299342105263158,
+          "prescience_original": 0.1299342105263158,
+          "kalshi_midpoint": 0.965
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.006944444444444451,
+          "beta-zero": 0.031211111111111103,
+          "prescience": 0.7570144780124654,
+          "prescience_original": 0.7570144780124654,
+          "kalshi_midpoint": 0.0012250000000000021
+        }
+      },
+      {
+        "event_id": "KXU3-26MAY-T4.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.9066666666666667,
+          "beta-zero": 0.9483333333333333,
+          "prescience": 0.5744336569579288,
+          "prescience_original": 0.5744336569579288,
+          "kalshi_midpoint": 0.705
+        },
+        "brier": {
+          "shared_pre_discussion": 0.5625,
+          "stock": 0.008711111111111098,
+          "beta-zero": 0.002669444444444453,
+          "prescience": 0.1811067123302018,
+          "prescience_original": 0.1811067123302018,
+          "kalshi_midpoint": 0.08702500000000002
+        }
+      },
+      {
+        "event_id": "KXCPI-26JUN-T0.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.5766666666666667,
+          "beta-zero": 0.6416666666666667,
+          "prescience": 0.6197411003236246,
+          "prescience_original": 0.6197411003236246
+        },
+        "brier": {
+          "shared_pre_discussion": 0.0625,
+          "stock": 0.3325444444444444,
+          "beta-zero": 0.4117361111111112,
+          "prescience": 0.38407903143033695,
+          "prescience_original": 0.38407903143033695
+        }
+      },
+      {
+        "event_id": "KXPCECORE-26JUN-T0.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.125,
+          "beta-zero": 0.125,
+          "prescience": 0.018092105263157895,
+          "prescience_original": 0.018092105263157895,
+          "kalshi_midpoint": 0.055
+        },
+        "brier": {
+          "shared_pre_discussion": 0.0625,
+          "stock": 0.015625,
+          "beta-zero": 0.015625,
+          "prescience": 0.0003273242728531856,
+          "prescience_original": 0.0003273242728531856,
+          "kalshi_midpoint": 0.003025
+        }
+      },
+      {
+        "event_id": "KXU3-26JUN-T4.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.3333333333333333,
+          "stock": 0.9733333333333333,
+          "beta-zero": 0.84,
+          "prescience": 0.5744336569579288,
+          "prescience_original": 0.5744336569579288,
+          "kalshi_midpoint": 0.735
+        },
+        "brier": {
+          "shared_pre_discussion": 0.1111111111111111,
+          "stock": 0.9473777777777777,
+          "beta-zero": 0.7055999999999999,
+          "prescience": 0.3299740262460594,
+          "prescience_original": 0.3299740262460594,
+          "kalshi_midpoint": 0.540225
+        }
+      },
+      {
+        "event_id": "KXCPI-26JUL-T0.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.33499999999999996,
+          "stock": 0.12833333333333333,
+          "beta-zero": 0.295,
+          "prescience": 0.1407766990291262,
+          "prescience_original": 0.1407766990291262,
+          "kalshi_midpoint": 0.07
+        },
+        "brier": {
+          "shared_pre_discussion": 0.11222499999999998,
+          "stock": 0.016469444444444443,
+          "beta-zero": 0.08702499999999999,
+          "prescience": 0.019818078989537184,
+          "prescience_original": 0.019818078989537184,
+          "kalshi_midpoint": 0.004900000000000001
+        }
+      },
+      {
+        "event_id": "KXPCECORE-26JUL-T0.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.33499999999999996,
+          "stock": 0.8233333333333334,
+          "beta-zero": 0.915,
+          "prescience": 0.1299342105263158,
+          "prescience_original": 0.1299342105263158,
+          "kalshi_midpoint": 0.3
+        },
+        "brier": {
+          "shared_pre_discussion": 0.11222499999999998,
+          "stock": 0.6778777777777778,
+          "beta-zero": 0.8372250000000001,
+          "prescience": 0.016882899065096952,
+          "prescience_original": 0.016882899065096952,
+          "kalshi_midpoint": 0.09
+        }
+      },
+      {
+        "event_id": "KXU3-26JUL-T4.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.405,
+          "beta-zero": 0.48833333333333334,
+          "prescience": 0.3284789644012945,
+          "prescience_original": 0.3284789644012945,
+          "kalshi_midpoint": 0.405
+        },
+        "brier": {
+          "shared_pre_discussion": 0.0625,
+          "stock": 0.16402500000000003,
+          "beta-zero": 0.23846944444444446,
+          "prescience": 0.10789843005414688,
+          "prescience_original": 0.10789843005414688,
+          "kalshi_midpoint": 0.16402500000000003
+        }
+      },
+      {
+        "event_id": "KXCPI-26AUG-T0.2",
+        "outcome": 1,
+        "probability_yes": {
+          "shared_pre_discussion": 0.33499999999999996,
+          "stock": 0.125,
+          "beta-zero": 0.2916666666666667,
+          "prescience": 0.3640776699029126,
+          "prescience_original": 0.3640776699029126,
+          "kalshi_midpoint": 0.96
+        },
+        "brier": {
+          "shared_pre_discussion": 0.44222500000000003,
+          "stock": 0.765625,
+          "beta-zero": 0.501736111111111,
+          "prescience": 0.4043972099161089,
+          "prescience_original": 0.4043972099161089,
+          "kalshi_midpoint": 0.001600000000000003
+        }
+      },
+      {
+        "event_id": "KXPCECORE-26AUG-T0.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.33499999999999996,
+          "stock": 0.9983333333333334,
+          "beta-zero": 0.9983333333333334,
+          "prescience": 0.3832236842105263,
+          "prescience_original": 0.3832236842105263
+        },
+        "brier": {
+          "shared_pre_discussion": 0.11222499999999998,
+          "stock": 0.9966694444444446,
+          "beta-zero": 0.9966694444444446,
+          "prescience": 0.14686039213988922,
+          "prescience_original": 0.14686039213988922
+        }
+      },
+      {
+        "event_id": "KXU3-26AUG-T4.2",
+        "outcome": 0,
+        "probability_yes": {
+          "shared_pre_discussion": 0.25,
+          "stock": 0.5333333333333333,
+          "beta-zero": 0.5399999999999999,
+          "prescience": 0.14401294498381878,
+          "prescience_original": 0.14401294498381878,
+          "kalshi_midpoint": 0.21000000000000002
+        },
+        "brier": {
+          "shared_pre_discussion": 0.0625,
+          "stock": 0.28444444444444444,
+          "beta-zero": 0.2915999999999999,
+          "prescience": 0.020739728322912414,
+          "prescience_original": 0.020739728322912414,
+          "kalshi_midpoint": 0.04410000000000001
+        }
+      }
+    ],
+    "report_sha256": "7b19c014ad1ebc5d9daaae4bbf7dae433f56cfa0576de82fa80dcf0ac64dbc4d"
+  },
+  "tribe_held_out_text_readout": {
+    "pairs": 18,
+    "target_expected_sign_count": 9,
+    "neutral_expected_sign_count": 5,
+    "passes_proposal_criterion": false
+  },
+  "claims_with_independent_evidence": {
+    "fresh_2025_archive": {
+      "events": 13,
+      "scheduled": 32,
+      "mean_brier": {
+        "market": 0.2898903846153846,
+        "direct": 0.23722060974523673,
+        "numeric_with_context": 0.23902065231228112,
+        "world": 0.23725754264671012,
+        "no_relay": 0.23708220624880816,
+        "market_plus_no_relay": 0.2727378901714378,
+        "market_plus_direct": 0.27270743513101314,
+        "market_plus_world": 0.27277073509536354,
+        "market_plus_numeric_with_context": 0.27380520731732394
+      },
+      "comparisons": {
+        "incremental_over_market": {
+          "mean_brier_gain": 0.017119649520021055,
+          "paired_95_interval": null
+        },
+        "incremental_over_direct": {
+          "mean_brier_gain": -6.329996435040145e-05,
+          "paired_95_interval": null
+        },
+        "incremental_over_no_relay": {
+          "mean_brier_gain": -3.284492392576584e-05,
+          "paired_95_interval": null
+        },
+        "incremental_over_numeric_with_context": {
+          "mean_brier_gain": 0.001034472221960402,
+          "paired_95_interval": null
+        }
+      },
+      "report_sha256": "f40e5fedb692e5c0c4483213dc9170b824ef879d0d51c84eb4c1a6d057a29753"
+    },
+    "earlier_2026_cohort_replay": {
+      "events": 26,
+      "scheduled": 37,
+      "mean_brier": {
+        "market": 0.20580576923076924,
+        "direct": 0.2511400584064126,
+        "numeric_with_context": 0.24926932234372334,
+        "world": 0.25064172915705607,
+        "no_relay": 0.25052041487443355,
+        "market_plus_world": 0.21337196182117865,
+        "market_plus_direct": 0.2134444649060569,
+        "market_plus_numeric_with_context": 0.21298946845456848,
+        "market_plus_no_relay": 0.21335304057405502
+      },
+      "comparisons": {
+        "incremental_over_market": {
+          "mean_brier_gain": -0.007566192590409406,
+          "paired_95_interval": [
+            -0.016851213167970298,
+            0.002067923754404615
+          ]
+        },
+        "incremental_over_direct": {
+          "mean_brier_gain": 7.250308487825821e-05,
+          "paired_95_interval": [
+            -0.00021853939086781583,
+            0.00036257760873773003
+          ]
+        },
+        "incremental_over_no_relay": {
+          "mean_brier_gain": -1.892124712362792e-05,
+          "paired_95_interval": [
+            -0.00010176786248967639,
+            6.180391658728334e-05
+          ]
+        },
+        "incremental_over_numeric_with_context": {
+          "mean_brier_gain": -0.00038249336661015226,
+          "paired_95_interval": [
+            -0.0034143199054413606,
+            0.0025983680549800906
+          ]
+        }
+      },
+      "report_sha256": "023c27d54c2c13f0d44cd4584697cb9702a48a4eaa70efe1350deecace2e7105"
+    }
+  }
+}

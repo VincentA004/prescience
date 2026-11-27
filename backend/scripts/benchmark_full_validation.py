@@ -15,6 +15,7 @@ from statistics import fmean
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import ollama
+from app.openrouter import OpenRouterSettings
 from app.prescience.forecast import BALLOT_FILE, SHARED_BALLOT_FILE
 from app.prescience.forecast_report import binary_brier
 from app.prescience.kalshi_benchmark import benchmark_source_hashes
@@ -101,7 +102,7 @@ def locked_inputs(root, event, expected):
     return config, profiles
 
 
-def run_event(root: Path, event: str, expected: dict) -> bool:
+def run_event(root: Path, event: str, expected: dict, *, arms=POLICIES, provider="ollama") -> bool:
     config, _ = locked_inputs(root, event, expected)
     target = root / "runs" / event
     attempts = root / "attempts"
@@ -109,7 +110,7 @@ def run_event(root: Path, event: str, expected: dict) -> bool:
     for _ in range(2):
         report = read_json(target / "report.json") if (target / "report.json").is_file() else None
         passed = {name for name, row in (report or {}).get("conditions", {}).items() if row["passed"]}
-        pending = [name for name in POLICIES if name not in passed]
+        pending = [name for name in arms if name not in passed]
         if not pending:
             return True
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -117,13 +118,14 @@ def run_event(root: Path, event: str, expected: dict) -> bool:
         command = [sys.executable, str(RUNNER), "--config", str(config)]
         if "stock" in passed:
             output = attempt
-            command += ["--stock-reference", str(target), "--conditions", *pending]
+            command += ["--stock-reference", str(target)]
         else:
             if target.exists():
                 target.rename(attempt)
             output = target
+        command += ["--conditions", *pending]
         with (attempts / f"{event}-{stamp}.log").open("x") as log:
-            subprocess.run([*command, "--output-dir", str(output)], env={**os.environ, "LLM_PROVIDER": "ollama",
+            subprocess.run([*command, "--output-dir", str(output)], env={**os.environ, "LLM_PROVIDER": provider,
                            "TOKENIZERS_PARALLELISM": "false", "PYTHONUNBUFFERED": "1"},
                            stdout=log, stderr=subprocess.STDOUT)
         if report is not None and output == attempt and (attempt / "report.json").is_file():
@@ -131,19 +133,24 @@ def run_event(root: Path, event: str, expected: dict) -> bool:
     if not (target / "report.json").is_file():
         return False
     conditions = read_json(target / "report.json")["conditions"]
-    return all(conditions.get(arm, {}).get("passed") for arm in POLICIES)
+    return all(conditions.get(arm, {}).get("passed") for arm in arms)
 
 
 def run(root: Path, workers: int) -> bool:
     design = read_json(root / "design.json")
-    if ollama.verify_local_model() != design["model_digest"]:
+    provider = design.get("provider", "ollama")
+    if provider == "openrouter":
+        settings = OpenRouterSettings.from_env()
+        if (settings.model, settings.paid_provider) != (design["model"], design["provider_endpoint"]):
+            raise ValueError("The hosted model and endpoint must match the frozen benchmark")
+    elif provider != "ollama" or ollama.verify_local_model() != design["model_digest"]:
         raise ValueError("The live model must match the pinned calibration checkpoint")
     (root / "runs").mkdir(exist_ok=True)
 
     def one(item):
         event, expected = item
         try:
-            passed = run_event(root, event, expected)
+            passed = run_event(root, event, expected, arms=tuple(design["arms"]), provider=provider)
         except (KeyError, OSError, ValueError) as error:
             print(f"{event}: {error}", file=sys.stderr, flush=True)
             passed = False

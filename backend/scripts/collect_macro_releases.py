@@ -20,13 +20,13 @@ LAST_OBSERVATION = "2025-11-30"
 LAST_VINTAGE = "2025-12-31"
 
 
-def initial_releases(client, series):
+def initial_releases(client, series, *, start=FIRST_OBSERVATION, end=LAST_OBSERVATION, vintage=LAST_VINTAGE):
     page = client.get(f"{BASE}/series/downloaddata", params={"seid": series}).raise_for_status()
     select = page.text.split('id="form_selected_vintage_dates"')[1].split("</select>")[0]
     vintages = [stamp for stamp in re.findall(r'<option value="(\d{4}-\d\d-\d\d)"', select)
-                if FIRST_OBSERVATION <= stamp <= LAST_VINTAGE]
+                if start <= stamp <= vintage]
     response = client.post(page.url, data={
-        "form[obs_start_date]": FIRST_OBSERVATION, "form[obs_end_date]": LAST_OBSERVATION,
+        "form[obs_start_date]": start, "form[obs_end_date]": end,
         "form[units]": "lin", "form[file_type]": "4", "form[file_format]": "csv", "form[download_data]": "",
         "form[selected_vintage_dates][]": vintages,
     }).raise_for_status()
@@ -67,11 +67,13 @@ def paired_levels(client, series, raw):
             yield month, vintage, float(current), float(prior)
 
 
-def collect(output):
+def collect(output, *, start=FIRST_OBSERVATION, end=LAST_OBSERVATION, vintage=LAST_VINTAGE):
+    if not date.fromisoformat(start) <= date.fromisoformat(end) <= date.fromisoformat(vintage):
+        raise ValueError("Use ordered observation dates and a vintage on or after the last observation")
     output.mkdir(parents=True, exist_ok=False)
     with httpx.Client(timeout=45, follow_redirects=True) as client:
         for series in FIRST_RELEASES.values():
-            raw = initial_releases(client, series)
+            raw = initial_releases(client, series, start=start, end=end, vintage=vintage)
             (output / f"{series}-initial.csv").write_bytes(raw)
             if series == "UNRATE":
                 continue
@@ -86,4 +88,8 @@ def collect(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    collect(parser.parse_args().output)
+    parser.add_argument("--start", default=FIRST_OBSERVATION)
+    parser.add_argument("--end", default=LAST_OBSERVATION)
+    parser.add_argument("--vintage", default=LAST_VINTAGE)
+    args = parser.parse_args()
+    collect(args.output, start=args.start, end=args.end, vintage=args.vintage)

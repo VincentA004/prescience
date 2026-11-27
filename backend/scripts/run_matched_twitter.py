@@ -176,7 +176,7 @@ def _forecast_deadline(config: dict, router, fixture: bool, *, paid_ranked_pilot
     benchmark = prospective if prospective is not None else retrospective
     if benchmark is None:
         return None
-    if benchmark_source_hashes(config) != benchmark["source_sha256"]:
+    if benchmark_source_hashes(config, source_count=benchmark.get("source_count", 4)) != benchmark["source_sha256"]:
         raise ValueError("Initial posts differ from the frozen benchmark evidence")
     if fixture:
         return None
@@ -188,6 +188,8 @@ def _forecast_deadline(config: dict, router, fixture: bool, *, paid_ranked_pilot
         raise ValueError("Live benchmark runs require the frozen OpenRouter model")
     deadline = utc_time(benchmark["forecast_deadline_at"])
     if retrospective is not None:
+        if "source_cutoff_at" in retrospective and utc_time(retrospective["source_cutoff_at"]) > deadline:
+            raise ValueError("Retrospective evidence cutoff must be at or before the forecast deadline")
         if datetime.now(timezone.utc) <= deadline:
             raise ValueError("Retrospective benchmarks require a past evidence cutoff")
         return None
@@ -451,9 +453,10 @@ def _run_matched(
                 or policies != RANKED_POLICIES or stock_reference is not None
                 or "forecast_scores" not in config["prescience"]["evidence_ranking"]):
             raise ValueError("Local ranked validation requires all three learned ranking arms on a live retrospective config")
-    prospective_model = config.get("prospective_benchmark", {}).get("model")
+    benchmark_model = next((config[key]["model"] for key in ("prospective_benchmark", "retrospective_benchmark")
+                            if key in config), None)
     local_run = not fixture and (local_ranked_validation or (
-        ollama.ollama_enabled() and (_has_forecast_update(config["prescience"]) or prospective_model == ollama.MODEL)
+        ollama.ollama_enabled() and (_has_forecast_update(config["prescience"]) or benchmark_model == ollama.MODEL)
     ))
     router = OpenRouterSettings.from_env() if not fixture and not local_run and openrouter_enabled() else None
     if paid_ranked_pilot and (

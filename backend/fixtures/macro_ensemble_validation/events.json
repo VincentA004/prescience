@@ -1,0 +1,501 @@
+{
+  "candidate_count": 24,
+  "design": "One fixed strike per reference month and metric. UTC midnight before scheduled settlement-day trading closes. Inputs are pre-cutoff original release vintages.",
+  "events": [
+    {
+      "event_id": "KXCPI-26JAN-T0.2",
+      "forecast_deadline_at": "2026-02-13T13:29:00Z",
+      "kalshi_series_ticker": "KXCPI",
+      "question": "Will CPI rise more than 0.2% in January 2026?",
+      "settlement_rule": "If the Consumer Price Index (CPI) increases by more than 0.2% (single-decimal) in January 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-02-13T00:00:00Z",
+      "sources": [
+        {
+          "post": "Seasonally adjusted headline CPI rose 0.3% month to month.",
+          "published_on": "2026-01-13",
+          "publisher": "BLS",
+          "sha256": "16b3fa9997026447a3f32e05ed8194e2b9c9a1af2ee1707338654e10286bb1a2",
+          "source_id": "bls-headline_cpi-2025-12",
+          "title": "December 2025 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPIAUCSL",
+          "vintage": "CPIAUCSL and its 2026-01-13 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXPCECORE-26JAN-T0.2",
+      "forecast_deadline_at": "2026-03-13T12:25:00Z",
+      "kalshi_series_ticker": "KXPCECORE",
+      "question": "Will the rate of core PCE inflation be above 0.2% in January 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in January 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-03-13T00:00:00Z",
+      "sources": [
+        {
+          "post": "CPI excluding food and energy rose 0.3% month to month.",
+          "published_on": "2026-02-13",
+          "publisher": "BLS",
+          "sha256": "d3df3901890c792f266c8de9cb657bdaef92248b70d057ff781878889cb21408",
+          "source_id": "bls-core_cpi-2026-01",
+          "title": "January 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPILFESL",
+          "vintage": "CPILFESL and its 2026-02-13 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXU3-26JAN-T4.2",
+      "forecast_deadline_at": "2026-02-11T15:00:00Z",
+      "kalshi_series_ticker": "KXU3",
+      "question": "Will the unemployment rate (U-3) be above 4.2% in January?",
+      "settlement_rule": "If the seasonally adjusted unemployment rate (U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report is above 4.2% in January 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-02-11T00:00:00Z",
+      "sources": [
+        {
+          "post": "The unemployment rate was 4.4%.",
+          "published_on": "2026-01-09",
+          "publisher": "BLS",
+          "sha256": "87594028a5e7253d317d8c78a4030a1cbe4da7503b87c1969ea78cd0c1ac288d",
+          "source_id": "bls-unemployment-2025-12",
+          "title": "December 2025 Employment Situation",
+          "url": "https://alfred.stlouisfed.org/series?seid=UNRATE",
+          "vintage": "UNRATE and its 2026-01-09 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXCPI-26FEB-T0.2",
+      "forecast_deadline_at": "2026-03-11T12:29:00Z",
+      "kalshi_series_ticker": "KXCPI",
+      "question": "Will CPI rise more than 0.2% in February 2026?",
+      "settlement_rule": "If the Consumer Price Index (CPI) increases by more than 0.2% (single-decimal) in February 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-03-11T00:00:00Z",
+      "sources": [
+        {
+          "post": "Seasonally adjusted headline CPI rose 0.2% month to month.",
+          "published_on": "2026-02-13",
+          "publisher": "BLS",
+          "sha256": "dfdee32ed0ab44ac9fa10d87d1ebfafdb472e875b1abac571f882b87345ec875",
+          "source_id": "bls-headline_cpi-2026-01",
+          "title": "January 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPIAUCSL",
+          "vintage": "CPIAUCSL and its 2026-02-13 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXPCECORE-26FEB-T0.2",
+      "forecast_deadline_at": "2026-04-09T12:29:00Z",
+      "kalshi_series_ticker": "KXPCECORE",
+      "question": "Will the rate of core PCE inflation be above 0.2% in February 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in February 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-04-09T00:00:00Z",
+      "sources": [
+        {
+          "post": "CPI excluding food and energy rose 0.2% month to month.",
+          "published_on": "2026-03-11",
+          "publisher": "BLS",
+          "sha256": "d3f46b4cb709504fa2cc094853a2546a597e7c082246b2d9c930a131ffa2997b",
+          "source_id": "bls-core_cpi-2026-02",
+          "title": "February 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPILFESL",
+          "vintage": "CPILFESL and its 2026-03-11 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXU3-26FEB-T4.2",
+      "forecast_deadline_at": "2026-03-06T13:25:00Z",
+      "kalshi_series_ticker": "KXU3",
+      "question": "Will the unemployment rate (U-3) be above 4.2% in February?",
+      "settlement_rule": "If the seasonally adjusted unemployment rate (U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report is above 4.2% in February 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-03-06T00:00:00Z",
+      "sources": [
+        {
+          "post": "The unemployment rate was 4.3%.",
+          "published_on": "2026-02-11",
+          "publisher": "BLS",
+          "sha256": "25ee3fdc7838ef3d15843140c1f6164f8b78dbaf39e0de08b3ca286d8ba0b52c",
+          "source_id": "bls-unemployment-2026-01",
+          "title": "January 2026 Employment Situation",
+          "url": "https://alfred.stlouisfed.org/series?seid=UNRATE",
+          "vintage": "UNRATE and its 2026-02-11 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXCPI-26MAR-T0.2",
+      "forecast_deadline_at": "2026-04-10T12:25:00Z",
+      "kalshi_series_ticker": "KXCPI",
+      "question": "Will CPI rise more than 0.2% in March 2026?",
+      "settlement_rule": "If the Consumer Price Index (CPI) increases by more than 0.2% (single-decimal) in March 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-04-10T00:00:00Z",
+      "sources": [
+        {
+          "post": "Seasonally adjusted headline CPI rose 0.3% month to month.",
+          "published_on": "2026-03-11",
+          "publisher": "BLS",
+          "sha256": "16b3fa9997026447a3f32e05ed8194e2b9c9a1af2ee1707338654e10286bb1a2",
+          "source_id": "bls-headline_cpi-2026-02",
+          "title": "February 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPIAUCSL",
+          "vintage": "CPIAUCSL and its 2026-03-11 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXPCECORE-26MAR-T0.2",
+      "forecast_deadline_at": "2026-04-30T12:25:00Z",
+      "kalshi_series_ticker": "KXPCECORE",
+      "question": "Will the rate of core PCE inflation be above 0.2% in March 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in March 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-04-30T00:00:00Z",
+      "sources": [
+        {
+          "post": "CPI excluding food and energy rose 0.2% month to month.",
+          "published_on": "2026-04-10",
+          "publisher": "BLS",
+          "sha256": "d3f46b4cb709504fa2cc094853a2546a597e7c082246b2d9c930a131ffa2997b",
+          "source_id": "bls-core_cpi-2026-03",
+          "title": "March 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPILFESL",
+          "vintage": "CPILFESL and its 2026-04-10 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXU3-26MAR-T4.2",
+      "forecast_deadline_at": "2026-04-03T12:29:00Z",
+      "kalshi_series_ticker": "KXU3",
+      "question": "Will the unemployment rate (U-3) be above 4.2% in March?",
+      "settlement_rule": "If the seasonally adjusted unemployment rate (U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report is above 4.2% in March 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-04-03T00:00:00Z",
+      "sources": [
+        {
+          "post": "The unemployment rate was 4.4%.",
+          "published_on": "2026-03-06",
+          "publisher": "BLS",
+          "sha256": "87594028a5e7253d317d8c78a4030a1cbe4da7503b87c1969ea78cd0c1ac288d",
+          "source_id": "bls-unemployment-2026-02",
+          "title": "February 2026 Employment Situation",
+          "url": "https://alfred.stlouisfed.org/series?seid=UNRATE",
+          "vintage": "UNRATE and its 2026-03-06 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXCPI-26APR-T0.2",
+      "forecast_deadline_at": "2026-05-12T12:25:00Z",
+      "kalshi_series_ticker": "KXCPI",
+      "question": "Will CPI rise more than 0.2% in April 2026?",
+      "settlement_rule": "If the Consumer Price Index (CPI) increases by more than 0.2% (single-decimal) in April 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-05-12T00:00:00Z",
+      "sources": [
+        {
+          "post": "Seasonally adjusted headline CPI rose 0.9% month to month.",
+          "published_on": "2026-04-10",
+          "publisher": "BLS",
+          "sha256": "b8fa0e7155435ee15f52a2789e1d4471edf7342631752c368290eecd968e2f45",
+          "source_id": "bls-headline_cpi-2026-03",
+          "title": "March 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPIAUCSL",
+          "vintage": "CPIAUCSL and its 2026-04-10 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXPCECORE-26APR-T0.2",
+      "forecast_deadline_at": "2026-05-28T12:25:00Z",
+      "kalshi_series_ticker": "KXPCECORE",
+      "question": "Will the rate of core PCE inflation be above 0.2% in April 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in April 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-05-28T00:00:00Z",
+      "sources": [
+        {
+          "post": "CPI excluding food and energy rose 0.4% month to month.",
+          "published_on": "2026-05-12",
+          "publisher": "BLS",
+          "sha256": "d1ca702e43183f2596d3bf4a4f811b35299871553b7433919ecfec4c36e51d80",
+          "source_id": "bls-core_cpi-2026-04",
+          "title": "April 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPILFESL",
+          "vintage": "CPILFESL and its 2026-05-12 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXU3-26APR-T4.2",
+      "forecast_deadline_at": "2026-05-08T12:29:00Z",
+      "kalshi_series_ticker": "KXU3",
+      "question": "Will the unemployment rate (U-3) be above 4.2% in April?",
+      "settlement_rule": "If the seasonally adjusted unemployment rate (U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report is above 4.2% in April 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-05-08T00:00:00Z",
+      "sources": [
+        {
+          "post": "The unemployment rate was 4.3%.",
+          "published_on": "2026-04-03",
+          "publisher": "BLS",
+          "sha256": "25ee3fdc7838ef3d15843140c1f6164f8b78dbaf39e0de08b3ca286d8ba0b52c",
+          "source_id": "bls-unemployment-2026-03",
+          "title": "March 2026 Employment Situation",
+          "url": "https://alfred.stlouisfed.org/series?seid=UNRATE",
+          "vintage": "UNRATE and its 2026-04-03 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXCPI-26MAY-T0.2",
+      "forecast_deadline_at": "2026-06-10T12:25:00Z",
+      "kalshi_series_ticker": "KXCPI",
+      "question": "Will CPI rise more than 0.2% in May 2026?",
+      "settlement_rule": "If the Consumer Price Index (CPI) increases by more than 0.2% (single-decimal) in May 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-06-10T00:00:00Z",
+      "sources": [
+        {
+          "post": "Seasonally adjusted headline CPI rose 0.6% month to month.",
+          "published_on": "2026-05-12",
+          "publisher": "BLS",
+          "sha256": "02334cbf2ce28600852e7200a421088396809701c9cbf4a0c7301f4067024c86",
+          "source_id": "bls-headline_cpi-2026-04",
+          "title": "April 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPIAUCSL",
+          "vintage": "CPIAUCSL and its 2026-05-12 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXPCECORE-26MAY-T0.2",
+      "forecast_deadline_at": "2026-06-25T12:25:00Z",
+      "kalshi_series_ticker": "KXPCECORE",
+      "question": "Will the rate of core PCE inflation be above 0.2% in May 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in May 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-06-25T00:00:00Z",
+      "sources": [
+        {
+          "post": "CPI excluding food and energy rose 0.2% month to month.",
+          "published_on": "2026-06-10",
+          "publisher": "BLS",
+          "sha256": "d3f46b4cb709504fa2cc094853a2546a597e7c082246b2d9c930a131ffa2997b",
+          "source_id": "bls-core_cpi-2026-05",
+          "title": "May 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPILFESL",
+          "vintage": "CPILFESL and its 2026-06-10 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXU3-26MAY-T4.2",
+      "forecast_deadline_at": "2026-06-05T12:29:00Z",
+      "kalshi_series_ticker": "KXU3",
+      "question": "Will the unemployment rate (U-3) be above 4.2% in May?",
+      "settlement_rule": "If the seasonally adjusted unemployment rate (U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report is above 4.2% in May 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-06-05T00:00:00Z",
+      "sources": [
+        {
+          "post": "The unemployment rate was 4.3%.",
+          "published_on": "2026-05-08",
+          "publisher": "BLS",
+          "sha256": "25ee3fdc7838ef3d15843140c1f6164f8b78dbaf39e0de08b3ca286d8ba0b52c",
+          "source_id": "bls-unemployment-2026-04",
+          "title": "April 2026 Employment Situation",
+          "url": "https://alfred.stlouisfed.org/series?seid=UNRATE",
+          "vintage": "UNRATE and its 2026-05-08 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXCPI-26JUN-T0.2",
+      "forecast_deadline_at": "2026-07-14T12:25:00Z",
+      "kalshi_series_ticker": "KXCPI",
+      "question": "Will CPI rise more than 0.2% in June 2026?",
+      "settlement_rule": "If the Consumer Price Index (CPI) increases by more than 0.2% (single-decimal) in June 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-07-14T00:00:00Z",
+      "sources": [
+        {
+          "post": "Seasonally adjusted headline CPI rose 0.5% month to month.",
+          "published_on": "2026-06-10",
+          "publisher": "BLS",
+          "sha256": "f094d4d6e9602add4e4ebd247ead8e3caa08247633c0e434ccd9732b9cb799e8",
+          "source_id": "bls-headline_cpi-2026-05",
+          "title": "May 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPIAUCSL",
+          "vintage": "CPIAUCSL and its 2026-06-10 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXPCECORE-26JUN-T0.2",
+      "forecast_deadline_at": "2026-07-30T12:25:00Z",
+      "kalshi_series_ticker": "KXPCECORE",
+      "question": "Will the rate of core PCE inflation be above 0.2% in June 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in June 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-07-30T00:00:00Z",
+      "sources": [
+        {
+          "post": "CPI excluding food and energy was unchanged month to month.",
+          "published_on": "2026-07-14",
+          "publisher": "BLS",
+          "sha256": "e769e47d5a6e34f365e456a2e1102b0242837c8e3c2e46f961fefe935160ed18",
+          "source_id": "bls-core_cpi-2026-06",
+          "title": "June 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPILFESL",
+          "vintage": "CPILFESL and its 2026-07-14 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXU3-26JUN-T4.2",
+      "forecast_deadline_at": "2026-07-02T12:29:00Z",
+      "kalshi_series_ticker": "KXU3",
+      "question": "Will the unemployment rate (U-3) be above 4.2% in June?",
+      "settlement_rule": "If the seasonally adjusted unemployment rate (U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report is above 4.2% in June 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-07-02T00:00:00Z",
+      "sources": [
+        {
+          "post": "The unemployment rate was 4.3%.",
+          "published_on": "2026-06-05",
+          "publisher": "BLS",
+          "sha256": "25ee3fdc7838ef3d15843140c1f6164f8b78dbaf39e0de08b3ca286d8ba0b52c",
+          "source_id": "bls-unemployment-2026-05",
+          "title": "May 2026 Employment Situation",
+          "url": "https://alfred.stlouisfed.org/series?seid=UNRATE",
+          "vintage": "UNRATE and its 2026-06-05 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXCPI-26JUL-T0.2",
+      "forecast_deadline_at": "2026-08-12T12:25:00Z",
+      "kalshi_series_ticker": "KXCPI",
+      "question": "Will CPI rise more than 0.2% in July 2026?",
+      "settlement_rule": "If the Consumer Price Index (CPI) increases by more than 0.2% (single-decimal) in July 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-08-12T00:00:00Z",
+      "sources": [
+        {
+          "post": "Seasonally adjusted headline CPI fell 0.4% month to month.",
+          "published_on": "2026-07-14",
+          "publisher": "BLS",
+          "sha256": "51594014ba6c8ebbeb3908b9688a26c3f6f52ecf6144cf575b52e67a518c1fe5",
+          "source_id": "bls-headline_cpi-2026-06",
+          "title": "June 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPIAUCSL",
+          "vintage": "CPIAUCSL and its 2026-07-14 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXPCECORE-26JUL-T0.2",
+      "forecast_deadline_at": "2026-08-26T12:25:00Z",
+      "kalshi_series_ticker": "KXPCECORE",
+      "question": "Will the rate of core PCE inflation be above 0.2% in July 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in July 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-08-26T00:00:00Z",
+      "sources": [
+        {
+          "post": "CPI excluding food and energy rose 0.2% month to month.",
+          "published_on": "2026-08-12",
+          "publisher": "BLS",
+          "sha256": "d3f46b4cb709504fa2cc094853a2546a597e7c082246b2d9c930a131ffa2997b",
+          "source_id": "bls-core_cpi-2026-07",
+          "title": "July 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPILFESL",
+          "vintage": "CPILFESL and its 2026-08-12 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXU3-26JUL-T4.2",
+      "forecast_deadline_at": "2026-08-07T12:29:00Z",
+      "kalshi_series_ticker": "KXU3",
+      "question": "Will the unemployment rate (U-3) be above 4.2% in July?",
+      "settlement_rule": "If the seasonally adjusted unemployment rate (U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report is above 4.2% in July 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-08-07T00:00:00Z",
+      "sources": [
+        {
+          "post": "The unemployment rate was 4.2%.",
+          "published_on": "2026-07-02",
+          "publisher": "BLS",
+          "sha256": "05da76023c0f7227640cc8cb346b4e7801d5fc9b60f19b48600c5d9779106c33",
+          "source_id": "bls-unemployment-2026-06",
+          "title": "June 2026 Employment Situation",
+          "url": "https://alfred.stlouisfed.org/series?seid=UNRATE",
+          "vintage": "UNRATE and its 2026-07-02 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXCPI-26AUG-T0.2",
+      "forecast_deadline_at": "2026-09-11T12:25:00Z",
+      "kalshi_series_ticker": "KXCPI",
+      "question": "Will CPI rise more than 0.2% in August 2026?",
+      "settlement_rule": "If the Consumer Price Index (CPI) increases by more than 0.2% (single-decimal) in August 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-09-11T00:00:00Z",
+      "sources": [
+        {
+          "post": "Seasonally adjusted headline CPI rose 0.1% month to month.",
+          "published_on": "2026-08-12",
+          "publisher": "BLS",
+          "sha256": "c80b48510d8805c8633818babf7374ddc37e12c10d38d6e0c14176f85511f06a",
+          "source_id": "bls-headline_cpi-2026-07",
+          "title": "July 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPIAUCSL",
+          "vintage": "CPIAUCSL and its 2026-08-12 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXPCECORE-26AUG-T0.2",
+      "forecast_deadline_at": "2026-09-30T12:25:00Z",
+      "kalshi_series_ticker": "KXPCECORE",
+      "question": "Will the rate of core PCE inflation be above 0.2% in August 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in August 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-09-30T00:00:00Z",
+      "sources": [
+        {
+          "post": "CPI excluding food and energy rose 0.3% month to month.",
+          "published_on": "2026-09-11",
+          "publisher": "BLS",
+          "sha256": "d3df3901890c792f266c8de9cb657bdaef92248b70d057ff781878889cb21408",
+          "source_id": "bls-core_cpi-2026-08",
+          "title": "August 2026 Consumer Price Index",
+          "url": "https://alfred.stlouisfed.org/series?seid=CPILFESL",
+          "vintage": "CPILFESL and its 2026-09-11 first-release vintage"
+        }
+      ]
+    },
+    {
+      "event_id": "KXU3-26AUG-T4.2",
+      "forecast_deadline_at": "2026-09-04T12:29:00Z",
+      "kalshi_series_ticker": "KXU3",
+      "question": "Will the unemployment rate (U-3) be above 4.2% in August?",
+      "settlement_rule": "If the seasonally adjusted unemployment rate (U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report is above 4.2% in August 2026, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-09-04T00:00:00Z",
+      "sources": [
+        {
+          "post": "The unemployment rate was 4.1%.",
+          "published_on": "2026-08-07",
+          "publisher": "BLS",
+          "sha256": "032dc4b852b938b9ba1745fb88223f48469ad41bd9f8b4215f914c4c934aa453",
+          "source_id": "bls-unemployment-2026-07",
+          "title": "July 2026 Employment Situation",
+          "url": "https://alfred.stlouisfed.org/series?seid=UNRATE",
+          "vintage": "UNRATE and its 2026-08-07 first-release vintage"
+        }
+      ]
+    }
+  ],
+  "excluded": [],
+  "release_sha256": {
+    "CPIAUCSL-initial-change.csv": "b82c9c05500e7e21afe9a494a8e4357af2a23cd4d5e38a23b578942d3a6ca54d",
+    "CPIAUCSL-initial.csv": "65bb3edca3092eeb4703b7179002d8ac743a820e0055125adf3f9345232b88ec",
+    "CPILFESL-initial-change.csv": "7572ad808699e11ae620ab021b72bf6b2f71dc30b39c2231832cee40fa9443af",
+    "CPILFESL-initial.csv": "750060376479b3c1922a1576adda1b8d1f3c46235b111ec84300e7caf3874f9c",
+    "PCEPILFE-initial-change.csv": "c3a3a6fede8d6d0553b9df68c76e10da624a4d1a900596d5bf196cf3fefefa32",
+    "PCEPILFE-initial.csv": "af4ea4fa1183bf3a31072863096f54ca5455486090d33aad0fc29da1472d6a2e",
+    "UNRATE-initial.csv": "8d2ef18b349a7aa6706fc3f07347f0529b855c619eb63c7f578eee58676cabbf"
+  },
+  "strikes": {
+    "KXCPI": "0.2",
+    "KXPCECORE": "0.2",
+    "KXU3": "4.2"
+  }
+}

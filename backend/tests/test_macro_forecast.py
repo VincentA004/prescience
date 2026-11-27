@@ -26,6 +26,10 @@ def test_cpi_signal_requires_the_actual_prior_month_and_dated_monthly_value():
     assert (estimate.source_id, estimate.signal, estimate.threshold) == ("cpi-oct", -0.4, Decimal("0.1"))
     report["post"] = "Headline CPI increased 2.5% year over year."
     assert market_evidence(event) is None
+    report["post"] = "Headline CPI was unchanged year over year."
+    assert market_evidence(event) is None
+    report["post"] = "Headline CPI was unchanged month to month."
+    assert market_evidence(event).signal == 0.0
     report.update(post="Headline CPI fell 0.4% in October.", published_on="2026-11-26")
     assert market_evidence(event) is None
 

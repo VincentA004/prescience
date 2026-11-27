@@ -68,7 +68,7 @@ class ForecastConfig:
             sources[actor_id] = (source_id, content)
             source_ids.add(source_id)
         retrospective = config.get("retrospective_benchmark")
-        as_of = (retrospective["forecast_deadline_at"] if retrospective is not None
+        as_of = (retrospective.get("source_cutoff_at", retrospective["forecast_deadline_at"]) if retrospective is not None
                  else config.get("prospective_benchmark", {}).get("source_cutoff_at"))
         if as_of is not None:
             utc_time(as_of)

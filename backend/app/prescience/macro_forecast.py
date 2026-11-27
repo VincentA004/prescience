@@ -17,6 +17,7 @@ from statistics import fmean
 MONTHS = "January February March April May June July August September October November December".split()
 MONTH_PATTERN = "(" + "|".join(MONTHS) + r") (\d{4})"
 RATE = r"(-?\d+(?:\.\d+)?)%"
+MONTHLY_CHANGE = rf"(?:(rose|increased|fell|declined|decreased)\s+{RATE}|was unchanged(?=\s+month to month))"
 FIRST_RELEASES = {"unemployment": "UNRATE", "headline_cpi": "CPIAUCSL",
                   "core_pce": "PCEPILFE", "core_cpi": "CPILFESL"}
 RULES = {
@@ -148,18 +149,21 @@ def market_evidence(event) -> MarketEvidence | None:
             prefix = "" if "employment situation" in source["title"].casefold() else "national "
             phrase = rf"\b{prefix}unemployment rate\s+(?:was|at|rose to|fell to)\s+{RATE}"
         elif family == "headline_cpi":
-            phrase = rf"\b(?:headline CPI|CPI)\s+(rose|increased|fell|declined|decreased)\s+{RATE}"
+            phrase = rf"\b(?:headline CPI|CPI)\s+{MONTHLY_CHANGE}"
             if "consumer price index" not in source["title"].casefold():
                 continue
         else:
-            phrase = rf"\bCPI excluding food and energy\s+(rose|increased|fell|declined|decreased)\s+{RATE}\s+month to month"
+            phrase = rf"\bCPI excluding food and energy\s+{MONTHLY_CHANGE}\s+month to month"
             if "consumer price index" not in source["title"].casefold():
                 continue
         measurement = re.search(phrase, source["post"], re.IGNORECASE)
         if measurement is not None:
-            value = float(measurement.groups()[-1])
-            if family != "unemployment" and measurement[1].casefold() in {"fell", "declined", "decreased"}:
-                value = -abs(value)
+            if family == "unemployment":
+                value = float(measurement[1])
+            else:
+                value = float(measurement[2]) if measurement[2] is not None else 0.0
+                if measurement[1] and measurement[1].casefold() in {"fell", "declined", "decreased"}:
+                    value = -abs(value)
             trailing = source["post"][measurement.end():].lstrip().casefold()
             if family == "headline_cpi" and trailing.startswith(("year", "over the year", "over the last 12")):
                 continue

@@ -1,0 +1,320 @@
+{
+  "events": [
+    {
+      "event_id": "KXCPI-26JAN-T0.2",
+      "first_released_on": "2026-02-13",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26JAN-T0.2",
+      "outcome": 0,
+      "published_value": 0.2,
+      "quote": {
+        "ask": 0.43,
+        "bid": 0.41,
+        "hour_ended_at": 1770940800
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26JAN-T0.2/candlesticks?start_ts=1770854400&end_ts=1770940800&period_interval=60",
+      "settled_at": "2026-02-13T15:08:40.596381Z"
+    },
+    {
+      "event_id": "KXPCECORE-26JAN-T0.2",
+      "first_released_on": "2026-03-13",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26JAN-T0.2",
+      "outcome": 1,
+      "published_value": 0.4,
+      "quote": null,
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26JAN-T0.2/candlesticks?start_ts=1773273600&end_ts=1773360000&period_interval=60",
+      "settled_at": "2026-03-13T14:33:28.695210Z"
+    },
+    {
+      "event_id": "KXU3-26JAN-T4.2",
+      "first_released_on": "2026-02-11",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26JAN-T4.2",
+      "outcome": 1,
+      "published_value": 4.3,
+      "quote": {
+        "ask": 0.92,
+        "bid": 0.91,
+        "hour_ended_at": 1770768000
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26JAN-T4.2/candlesticks?start_ts=1770681600&end_ts=1770768000&period_interval=60",
+      "settled_at": "2026-02-11T18:18:09.807872Z"
+    },
+    {
+      "event_id": "KXCPI-26FEB-T0.2",
+      "first_released_on": "2026-03-11",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26FEB-T0.2",
+      "outcome": 1,
+      "published_value": 0.3,
+      "quote": {
+        "ask": 0.4,
+        "bid": 0.39,
+        "hour_ended_at": 1773187200
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26FEB-T0.2/candlesticks?start_ts=1773100800&end_ts=1773187200&period_interval=60",
+      "settled_at": "2026-03-11T13:37:26.823177Z"
+    },
+    {
+      "event_id": "KXPCECORE-26FEB-T0.2",
+      "first_released_on": "2026-04-09",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26FEB-T0.2",
+      "outcome": 1,
+      "published_value": 0.4,
+      "quote": {
+        "ask": 0.98,
+        "bid": 0.96,
+        "hour_ended_at": 1775692800
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26FEB-T0.2/candlesticks?start_ts=1775606400&end_ts=1775692800&period_interval=60",
+      "settled_at": "2026-04-09T15:02:15.630575Z"
+    },
+    {
+      "event_id": "KXU3-26FEB-T4.2",
+      "first_released_on": "2026-03-06",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26FEB-T4.2",
+      "outcome": 1,
+      "published_value": 4.4,
+      "quote": {
+        "ask": 0.75,
+        "bid": 0.73,
+        "hour_ended_at": 1772755200
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26FEB-T4.2/candlesticks?start_ts=1772668800&end_ts=1772755200&period_interval=60",
+      "settled_at": "2026-03-06T16:14:38.613586Z"
+    },
+    {
+      "event_id": "KXCPI-26MAR-T0.2",
+      "first_released_on": "2026-04-10",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26MAR-T0.2",
+      "outcome": 1,
+      "published_value": 0.9,
+      "quote": null,
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26MAR-T0.2/candlesticks?start_ts=1775692800&end_ts=1775779200&period_interval=60",
+      "settled_at": "2026-04-10T13:06:04.496954Z"
+    },
+    {
+      "event_id": "KXPCECORE-26MAR-T0.2",
+      "first_released_on": "2026-04-30",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26MAR-T0.2",
+      "outcome": 1,
+      "published_value": 0.3,
+      "quote": {
+        "ask": 0.68,
+        "bid": 0.67,
+        "hour_ended_at": 1777507200
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26MAR-T0.2/candlesticks?start_ts=1777420800&end_ts=1777507200&period_interval=60",
+      "settled_at": "2026-04-30T15:08:26.737329Z"
+    },
+    {
+      "event_id": "KXU3-26MAR-T4.2",
+      "first_released_on": "2026-04-03",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26MAR-T4.2",
+      "outcome": 1,
+      "published_value": 4.3,
+      "quote": {
+        "ask": 0.93,
+        "bid": 0.92,
+        "hour_ended_at": 1775174400
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26MAR-T4.2/candlesticks?start_ts=1775088000&end_ts=1775174400&period_interval=60",
+      "settled_at": "2026-04-03T13:40:23.436890Z"
+    },
+    {
+      "event_id": "KXCPI-26APR-T0.2",
+      "first_released_on": "2026-05-12",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26APR-T0.2",
+      "outcome": 1,
+      "published_value": 0.6,
+      "quote": null,
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26APR-T0.2/candlesticks?start_ts=1778457600&end_ts=1778544000&period_interval=60",
+      "settled_at": "2026-05-12T13:36:45.214766Z"
+    },
+    {
+      "event_id": "KXPCECORE-26APR-T0.2",
+      "first_released_on": "2026-05-28",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26APR-T0.2",
+      "outcome": 0,
+      "published_value": 0.2,
+      "quote": {
+        "ask": 0.86,
+        "bid": 0.83,
+        "hour_ended_at": 1779926400
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26APR-T0.2/candlesticks?start_ts=1779840000&end_ts=1779926400&period_interval=60",
+      "settled_at": "2026-05-28T14:59:29.963811Z"
+    },
+    {
+      "event_id": "KXU3-26APR-T4.2",
+      "first_released_on": "2026-05-08",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26APR-T4.2",
+      "outcome": 1,
+      "published_value": 4.3,
+      "quote": {
+        "ask": 0.66,
+        "bid": 0.65,
+        "hour_ended_at": 1778198400
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26APR-T4.2/candlesticks?start_ts=1778112000&end_ts=1778198400&period_interval=60",
+      "settled_at": "2026-05-08T14:02:25.046588Z"
+    },
+    {
+      "event_id": "KXCPI-26MAY-T0.2",
+      "first_released_on": "2026-06-10",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26MAY-T0.2",
+      "outcome": 1,
+      "published_value": 0.5,
+      "quote": {
+        "ask": 0.98,
+        "bid": 0.97,
+        "hour_ended_at": 1781035200
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26MAY-T0.2/candlesticks?start_ts=1780963200&end_ts=1781049600&period_interval=60",
+      "settled_at": "2026-06-10T13:35:04.522844Z"
+    },
+    {
+      "event_id": "KXPCECORE-26MAY-T0.2",
+      "first_released_on": "2026-06-25",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26MAY-T0.2",
+      "outcome": 1,
+      "published_value": 0.3,
+      "quote": {
+        "ask": 0.97,
+        "bid": 0.96,
+        "hour_ended_at": 1782345600
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26MAY-T0.2/candlesticks?start_ts=1782259200&end_ts=1782345600&period_interval=60",
+      "settled_at": "2026-06-25T15:09:14.428603Z"
+    },
+    {
+      "event_id": "KXU3-26MAY-T4.2",
+      "first_released_on": "2026-06-05",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26MAY-T4.2",
+      "outcome": 1,
+      "published_value": 4.3,
+      "quote": {
+        "ask": 0.71,
+        "bid": 0.7,
+        "hour_ended_at": 1780617600
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26MAY-T4.2/candlesticks?start_ts=1780531200&end_ts=1780617600&period_interval=60",
+      "settled_at": "2026-06-05T14:13:14.455702Z"
+    },
+    {
+      "event_id": "KXCPI-26JUN-T0.2",
+      "first_released_on": "2026-07-14",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26JUN-T0.2",
+      "outcome": 0,
+      "published_value": -0.4,
+      "quote": null,
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26JUN-T0.2/candlesticks?start_ts=1783900800&end_ts=1783987200&period_interval=60",
+      "settled_at": "2026-07-14T12:43:19.492803Z"
+    },
+    {
+      "event_id": "KXPCECORE-26JUN-T0.2",
+      "first_released_on": "2026-07-30",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26JUN-T0.2",
+      "outcome": 0,
+      "published_value": 0.1,
+      "quote": {
+        "ask": 0.06,
+        "bid": 0.05,
+        "hour_ended_at": 1785369600
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26JUN-T0.2/candlesticks?start_ts=1785283200&end_ts=1785369600&period_interval=60",
+      "settled_at": "2026-07-30T14:06:30.926028Z"
+    },
+    {
+      "event_id": "KXU3-26JUN-T4.2",
+      "first_released_on": "2026-07-02",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26JUN-T4.2",
+      "outcome": 0,
+      "published_value": 4.2,
+      "quote": {
+        "ask": 0.78,
+        "bid": 0.69,
+        "hour_ended_at": 1782950400
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26JUN-T4.2/candlesticks?start_ts=1782864000&end_ts=1782950400&period_interval=60",
+      "settled_at": "2026-07-02T13:05:34.458674Z"
+    },
+    {
+      "event_id": "KXCPI-26JUL-T0.2",
+      "first_released_on": "2026-08-12",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26JUL-T0.2",
+      "outcome": 0,
+      "published_value": 0.1,
+      "quote": {
+        "ask": 0.08,
+        "bid": 0.06,
+        "hour_ended_at": 1786492800
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26JUL-T0.2/candlesticks?start_ts=1786406400&end_ts=1786492800&period_interval=60",
+      "settled_at": "2026-08-12T12:56:49.124857Z"
+    },
+    {
+      "event_id": "KXPCECORE-26JUL-T0.2",
+      "first_released_on": "2026-08-26",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26JUL-T0.2",
+      "outcome": 0,
+      "published_value": 0.2,
+      "quote": {
+        "ask": 0.37,
+        "bid": 0.23,
+        "hour_ended_at": 1787702400
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXPCECORE-26JUL-T0.2/candlesticks?start_ts=1787616000&end_ts=1787702400&period_interval=60",
+      "settled_at": "2026-08-26T13:44:27.047572Z"
+    },
+    {
+      "event_id": "KXU3-26JUL-T4.2",
+      "first_released_on": "2026-08-07",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26JUL-T4.2",
+      "outcome": 0,
+      "published_value": 4.1,
+      "quote": {
+        "ask": 0.41,
+        "bid": 0.4,
+        "hour_ended_at": 1786060800
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26JUL-T4.2/candlesticks?start_ts=1785974400&end_ts=1786060800&period_interval=60",
+      "settled_at": "2026-08-07T14:05:35.469220Z"
+    },
+    {
+      "event_id": "KXCPI-26AUG-T0.2",
+      "first_released_on": "2026-09-11",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26AUG-T0.2",
+      "outcome": 1,
+      "published_value": 0.4,
+      "quote": {
+        "ask": 0.98,
+        "bid": 0.94,
+        "hour_ended_at": 1789084800
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXCPI-26AUG-T0.2/candlesticks?start_ts=1788998400&end_ts=1789084800&period_interval=60",
+      "settled_at": "2026-09-11T13:28:53.706257Z"
+    },
+    {
+      "event_id": "KXPCECORE-26AUG-T0.2",
+      "first_released_on": "2026-09-30",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/markets/KXPCECORE-26AUG-T0.2",
+      "outcome": 0,
+      "published_value": 0.2,
+      "quote": null,
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/series/KXPCECORE/markets/KXPCECORE-26AUG-T0.2/candlesticks?start_ts=1790640000&end_ts=1790726400&period_interval=60",
+      "settled_at": "2026-09-30T14:09:36.446962Z"
+    },
+    {
+      "event_id": "KXU3-26AUG-T4.2",
+      "first_released_on": "2026-09-04",
+      "market_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26AUG-T4.2",
+      "outcome": 0,
+      "published_value": 4.1,
+      "quote": {
+        "ask": 0.22,
+        "bid": 0.2,
+        "hour_ended_at": 1788480000
+      },
+      "quote_api": "https://external-api.kalshi.com/trade-api/v2/historical/markets/KXU3-26AUG-T4.2/candlesticks?start_ts=1788393600&end_ts=1788480000&period_interval=60",
+      "settled_at": "2026-09-04T13:04:40.646810Z"
+    }
+  ]
+}

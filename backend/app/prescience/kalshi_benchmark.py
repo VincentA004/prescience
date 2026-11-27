@@ -40,11 +40,13 @@ def _digest(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def benchmark_source_hashes(config: dict) -> dict[str, str]:
+def benchmark_source_hashes(config: dict, *, source_count: int = 4) -> dict[str, str]:
     posts = config["event_config"]["initial_posts"]
     hashes = {post["source_id"]: _digest(post["content"].encode("utf-8")) for post in posts}
-    if len(posts) != 4 or len(hashes) != 4:
-        raise ValueError("Expected four distinct benchmark sources")
+    if type(source_count) is not int or source_count < 1:
+        raise ValueError("Benchmark source count must be a positive integer")
+    if len(posts) != source_count or len(hashes) != source_count:
+        raise ValueError(f"Expected {source_count} distinct benchmark sources")
     return hashes
 
 

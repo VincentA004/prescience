@@ -1,4 +1,4 @@
-"""Independent evidence update and an optional per-actor latent redundancy state."""
+"""Evidence updates for the neural-memory experiment."""
 
 import math
 from dataclasses import dataclass

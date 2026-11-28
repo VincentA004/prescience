@@ -18,7 +18,7 @@ from app.prescience.round_journal import RoundJournal, fingerprint, read_journal
 from app.prescience.world_oasis import WorldOasis
 from app.prescience.world_policy import OllamaWorldPolicy
 from app.prescience.world_simulation import WorldSimulation
-from scripts.run_tribe_clips import write_json
+from scripts.artifact_io import write_json
 
 JOURNAL = "world_rounds"
 

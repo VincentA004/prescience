@@ -23,21 +23,11 @@ from scripts.evaluate_bayesian_market import select_profiles
 from scripts.evaluate_belief_replay import _resolution
 from scripts.evaluate_source_ranking import read_experiment_inputs
 from scripts.evaluate_world_forecast import feedback, prior_feedback, scored, summary
-from scripts.prepare_world_claims import ROLES
-from scripts.run_tribe_clips import sha256_file, write_json
+from scripts.artifact_io import sha256_file, write_json
 from scripts.run_world_simulation import audit, run
+from scripts.world_presets import NETWORK, PROFILES, ROLES
 
 ARMS = {"stock": "archived_stock", "beta-zero": "archived_beta_zero", "prescience": "archived_prescience"}
-NETWORK = {
-    "reporter": ["analyst", "researcher", "observer"],
-    "analyst": ["editor", "researcher"],
-    "researcher": ["analyst", "editor"],
-    "editor": ["reader", "observer"],
-    "observer": ["reporter", "reader"],
-    "reader": ["observer", "editor"],
-}
-PROFILES = {"reporter": "reporter", "analyst": "analyst", "editor": "editor",
-            "observer": "moderator", "reader": "resident", "researcher": "organizer"}
 STRENGTH = 0.5
 
 

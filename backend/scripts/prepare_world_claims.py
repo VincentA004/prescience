@@ -12,16 +12,9 @@ from app.prescience.kalshi_benchmark import utc_time
 from app.prescience.reference_class import CLAIMS_RELEASE, WeeklyClaims, claims_evidence
 from scripts.benchmark_claims_forecasts import VINTAGE
 from scripts.evaluate_bayesian_market import select_profiles
-from scripts.run_tribe_clips import sha256_file, write_json
+from scripts.artifact_io import sha256_file, write_json
+from scripts.world_presets import ROLES
 
-ROLES = {
-    "reporter": ("research", "Labor reporter who shares relevant official releases.", 2, 0.50, 0.9),
-    "analyst": ("research", "Analyst who compares claims data with historical changes.", 2, 0.66, 0.95),
-    "editor": ("research", "Editor with a high threshold for forwarding material to the other community.", 1, 0.96, 0.85),
-    "moderator": ("community", "Community moderator who forwards evidence to regular readers.", 1, 0.50, 0.85),
-    "resident": ("community", "Reader who pays attention to timely stories shared by neighbors.", 1, 0.51, 0.72),
-    "organizer": ("community", "Organizer who prefers evidence relevant to the community.", 1, 0.65, 0.78),
-}
 FOLLOWERS = {
     "reporter": ["analyst", "editor"], "analyst": ["editor"], "editor": ["moderator"],
     "moderator": ["organizer", "resident"], "organizer": ["resident"], "resident": ["organizer"],

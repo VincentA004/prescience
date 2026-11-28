@@ -12,7 +12,7 @@ import httpx
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.prescience.kalshi_benchmark import utc_time
 from app.prescience.macro_forecast import FIRST_RELEASES, MONTHS, load_releases, market_evidence, previous_month, rounded
-from scripts.run_tribe_clips import write_json
+from scripts.artifact_io import write_json
 
 API = "https://external-api.kalshi.com/trade-api/v2"
 STRIKES = {"KXCPI": "0.2", "KXPCECORE": "0.2", "KXU3": "4.2"}

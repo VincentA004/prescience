@@ -1,4 +1,4 @@
-"""Compare information-gain attention on every frozen Kalshi macro contract."""
+"""Compare information-gain attention on one or all frozen Kalshi macro contracts."""
 
 import argparse
 import asyncio
@@ -15,9 +15,13 @@ from statistics import fmean
 from app.prescience.forecast_report import binary_brier
 from app.prescience.information_forecast import JointReleaseModel
 from app.prescience.macro_forecast import market_evidence, previous_month
-from scripts.compare_june_attention import MACRO, WORLD, _fit, compile_attention_scenario, run_attention, score_attention
-from scripts.run_tribe_clips import sha256_file, write_json
+from scripts.artifact_io import sha256_file, write_json
+from scripts.attention_experiment import compile_attention_scenario, run_attention, score_attention
 
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+MACRO = FIXTURES / "macro_ensemble_validation"
+WORLD = FIXTURES / "world_simulation"
+JUNE_EVENT_ID = "KXPCECORE-26JUN-T0.2"
 TRAINING_END = date(2025, 12, 31)
 FAMILY_FEATURES = {
     "core_pce": ("core_cpi", "core_ppi", "prior_core_pce"),
@@ -33,10 +37,33 @@ SERIES = {
 }
 TRAINING = MACRO / "attention-training.csv"
 MEASUREMENTS = MACRO / "attention-evidence.csv"
+PCE_HISTORY = WORLD / "june-core-pce-first-releases.csv"
 
 
-def calibrations(training, pce_history):
-    pce = _fit(pce_history, date(2026, 1, 1))
+def _fit_core_pce(path, target_month):
+    with path.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    months = [date.fromisoformat(row["reference_month"]) for row in rows]
+    for month, row in zip(months, rows, strict=True):
+        target = date.fromisoformat(row["pce_released_on"])
+        if not month < target < target_month or any(
+            date.fromisoformat(row[column]) >= target
+            for column in ("cpi_released_on", "ppi_released_on", "prior_pce_released_on")
+        ):
+            raise ValueError("Calibration must use earlier targets and predictors released before their targets")
+    if months != sorted(set(months)):
+        raise ValueError("Expected one ordered calibration row per reference month")
+    features = FAMILY_FEATURES["core_pce"]
+    model = JointReleaseModel.fit(features, [[float(row[name]) for name in ("core_pce", *features)] for row in rows])
+    return model, {
+        "matched_months": len(rows), "first_month": months[0].isoformat(), "last_month": months[-1].isoformat(),
+        "last_target_release": max(row["pce_released_on"] for row in rows), "dataset_sha256": sha256_file(path),
+        "series": {"core_pce": "PCEPILFE", "core_cpi": "CPILFESL", "core_ppi": "WPSFD49116"},
+    }
+
+
+def calibrations(training, pce_history, *, pce_cutoff=date(2026, 1, 1)):
+    pce = _fit_core_pce(pce_history, pce_cutoff)
     by_family = defaultdict(list)
     with training.open(newline="") as stream:
         for row in csv.DictReader(stream):
@@ -141,8 +168,27 @@ async def benchmark(args):
     events = json.loads(events_path.read_bytes())["events"]
     if len(events) != 24 or len({event["event_id"] for event in events}) != 24:
         raise ValueError("Expected the complete frozen 24-contract macro validation set")
-    models = calibrations(TRAINING, WORLD / "june-core-pce-first-releases.csv")
+    selected_id = getattr(args, "event", None)
+    history = getattr(args, "history", None)
+    pce_cutoff = date(2026, 1, 1)
+    if selected_id:
+        selected = next((event for event in events if event["event_id"] == selected_id), None)
+        if selected is None:
+            raise ValueError(f"Unknown frozen contract {selected_id}")
+        if history is not None and (anchor := market_evidence(selected)) and anchor.family == "core_pce":
+            pce_cutoff = anchor.month
+    models = calibrations(TRAINING, history or PCE_HISTORY, pce_cutoff=pce_cutoff)
     cohort = list(compile_cohort(events, MEASUREMENTS, models))
+    if selected_id:
+        scenario, = [scenario for scenario, _, _ in cohort if scenario["forecast"]["event_id"] == selected_id]
+        forecast = await run_attention(scenario, args.output, platform=args.platform, pairs=args.pairs,
+                                       workers=args.workers)
+        settlement, = [row for row in json.loads(outcomes_path.read_bytes())["events"]
+                       if row["event_id"] == selected_id]
+        report = score_attention(forecast, settlement)
+        write_json(args.output / "comparison.json", report)
+        return report
+
     args.output.mkdir(parents=True, exist_ok=False)
     forecasts = []
     for scenario, family, month in cohort:
@@ -185,12 +231,19 @@ async def benchmark(args):
     return report
 
 
-if __name__ == "__main__":
+def main(default_event=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--event", default=default_event, help="One frozen contract ID. The default is the full cohort.")
+    parser.add_argument("--history", type=Path, help="Override the bundled core PCE first-release training data.")
     parser.add_argument("--pairs", type=int, default=16)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--platform", choices=("oasis", "memory"), default="oasis")
+    args = parser.parse_args()
     with redirect_stdout(sys.stderr):
-        result = asyncio.run(benchmark(parser.parse_args()))
-    print(json.dumps(result["metrics"], indent=2))
+        result = asyncio.run(benchmark(args))
+    print(json.dumps(result["metrics"] if args.event is None else result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

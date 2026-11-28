@@ -13,14 +13,14 @@ from statistics import fmean
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.prescience.exposure_memory import Evidence, ExposureMemory
+from scripts.research.exposure_memory import Evidence, ExposureMemory
 from app.prescience.forecast_ranker import ResponseProjection
 from app.prescience.forecast_report import binary_brier, read_resolution
 from app.prescience.kalshi_benchmark import RECOMMENDER_MODEL, RECOMMENDER_REVISION
 from scripts.collect_neural_memory_evidence import LEVELS, read_evidence
 from scripts.collect_source_forecasts import SPLITS, read_cohorts
 from scripts.prepare_kalshi_exploratory import MODEL_FIELDS
-from scripts.run_tribe_clips import sha256_file, write_json
+from scripts.artifact_io import sha256_file, write_json
 from scripts.score_tribe_clips import load_clip_responses, load_emotion_maps
 
 

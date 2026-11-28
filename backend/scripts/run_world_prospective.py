@@ -15,10 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import ollama
 from app.prescience.forecast_report import binary_brier, read_resolution
 from app.prescience.kalshi_benchmark import utc_time
-from scripts.benchmark_world_validation import NETWORK, SERIES, compile_scenario, controls
+from scripts.artifact_io import sha256_file, write_json
+from scripts.benchmark_world_validation import SERIES, compile_scenario, controls
 from scripts.collect_semantic_relevance import _check_grade, semantic_request
 from scripts.collect_source_forecasts import _predict, body_digest, local_json_completion, request_body
-from scripts.run_tribe_clips import sha256_file, write_json
+from scripts.world_presets import NETWORK
 from scripts.run_world_simulation import audit, checkpoint, load_run, run
 
 ARMS = {"stock": "stock", "beta-zero": "beta_zero"}

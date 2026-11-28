@@ -3,10 +3,10 @@ import json
 import numpy as np
 import pytest
 
-from app.prescience.exposure_memory import Evidence, ExposureMemory
+from scripts.research.exposure_memory import Evidence, ExposureMemory
 from scripts.collect_neural_memory_evidence import evidence_request, validate_evidence
 from scripts.evaluate_neural_memory import exposure_run, score, synthetic
-from scripts.run_tribe_clips import sha256_file
+from scripts.artifact_io import sha256_file
 
 
 def test_synthetic_world_matches_bayes_and_only_independent_sharing_helps_more():

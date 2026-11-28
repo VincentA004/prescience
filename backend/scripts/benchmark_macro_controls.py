@@ -17,7 +17,7 @@ from app.prescience.twitter_audit import audit_run
 from scripts.benchmark_full_validation import ACTORS, ROUNDS, locked_inputs, read_json, run
 from scripts.benchmark_macro_ensemble import SEED, forecast, score
 from scripts.run_kalshi_controls import CONTROLS
-from scripts.run_tribe_clips import sha256_file, write_json
+from scripts.artifact_io import sha256_file, write_json
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "macro_ensemble_validation"
 HOSTED_MODEL = "qwen/qwen3.5-9b-20260310"

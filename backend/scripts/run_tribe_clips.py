@@ -11,21 +11,15 @@ import time
 from collections import Counter
 from pathlib import Path
 
+if __package__:
+    from .artifact_io import sha256_file, write_json
+else:
+    from artifact_io import sha256_file, write_json
+
 VARIANTS = ("full", "audio_language")
 VISION_REPO = "facebook/vjepa2-vitg-fpc64-256"
 VISION_REVISION = "875c192b7b704b87d1e1d99345769632dd5f739a"
 N_VERTICES = 20_484
-
-
-def sha256_file(path: Path) -> str:
-    with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
-
-
-def write_json(path: Path, value) -> None:
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    temp.replace(path)
 
 
 def load_manifest(raw: bytes) -> list[dict]:

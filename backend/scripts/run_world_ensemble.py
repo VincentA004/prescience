@@ -19,7 +19,7 @@ from app.prescience.forecast_report import binary_brier, read_resolution
 from app.prescience.fork_queue import ForkQueue, STATUS_BATCH_LIMIT
 from app.prescience.round_journal import fingerprint
 from app.prescience.world_ensemble import aggregate, members, plan
-from scripts.run_tribe_clips import write_json
+from scripts.artifact_io import write_json
 from scripts.run_world_simulation import audit, checkpoint, load_run
 from scripts.world_future import execute_world_future, materialize_world_future, verify_world_future
 

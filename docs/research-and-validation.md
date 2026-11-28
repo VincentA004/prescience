@@ -4,6 +4,52 @@ The [project README](../README.md) walks through the liquidity fork and the matc
 
 Run the Python examples from `backend` unless a section specifies another directory. The variables in examples refer to the relevant input and output paths for each experiment.
 
+## Reproduce the 24-contract Kalshi benchmark
+
+From `backend`, run the frozen Prescience benchmark using the bundled evidence and separate outcomes. This step requires no inference provider.
+
+```bash
+mkdir -p uploads
+RUN=$(mktemp -d "$PWD/uploads/macro-validation.XXXXXX")
+MACRO_SET=fixtures/macro_ensemble_validation
+
+uv run python scripts/benchmark_macro_ensemble.py --events "$MACRO_SET/events.json" \
+  --comparisons "$MACRO_SET/comparisons.json" --futures 16 --workers 4 \
+  --output "$RUN/prescience"
+```
+
+For the matched controls, cache the stock recommender at its pinned revision.
+
+```bash
+uv run python -c 'from huggingface_hub import snapshot_download; snapshot_download("Twitter/twhin-bert-base", revision="82ac392ce81f94560c391311ee2ddd024c5ac1fc")'
+```
+
+The recorded comparison used OpenRouter and incurred about $0.18 in inference charges. Supply `OPENROUTER_API_KEY` through the environment before running the hosted controls.
+
+```bash
+export OPENROUTER_ALLOW_PAID=1
+export OPENROUTER_MODEL=qwen/qwen3.5-9b-20260310
+export OPENROUTER_PAID_PROVIDER=deepinfra/bf16
+
+uv run python scripts/benchmark_macro_controls.py prepare --provider openrouter --root "$RUN/controls"
+uv run python scripts/benchmark_macro_controls.py run --root "$RUN/controls"
+uv run python scripts/benchmark_macro_controls.py score --root "$RUN/controls" \
+  --prescience "$RUN/prescience/report.json"
+```
+
+The scorer audits both control traces and reruns Prescience with their shared starting ballots. It writes `$RUN/controls/comparison.json`. To make a local comparison, serve `qwen3.5:9b` in Ollama and run `prepare` with its default provider in a fresh output directory. The local result records its own model digest.
+
+## Refresh the browser bank replay
+
+After reproducing the [bank fork](../README.md#an-illustrative-bank-fork), export the verified frames from `backend`.
+
+```bash
+uv run python -m scripts.export_liquidity_replay --ensemble "$RUN/futures" \
+  --output ../frontend/src/replays/liquidity-replay.json
+```
+
+The recorded capacity run verified 2,048 futures in about 73 seconds with four local workers. [Recorded results](results.json)
+
 ## Inference for archived experiments
 
 To use OpenRouter free inference for simulations and reports, set these in `.env`:
@@ -94,7 +140,7 @@ Emo-FilM supplies measured fMRI and independent viewer ratings for the same film
 
 Use `prepare_post_affect.py` with a directory containing the public iNews `train.csv` and `test_generalization_public.csv` at the same revision, their dataset API metadata as `dataset.json`, and an archived Kalshi held-out manifest. The script pools unique ratings by post and uses April 2024 for development and June and July for evaluation. The public files supply felt valence and arousal scores for the original news posts. The pilot represents each headline and message as fixed-voice narration. It also writes a Kalshi rating packet with archived pre-close source summaries and no market outcomes. [iNews public dataset](https://huggingface.co/datasets/pitehu/inews_public)
 
-Run `run_post_affect_audio.py render --posts "$FROZEN/posts.json" --output "$NARRATION"` on macOS. Copy that directory and the audio runner, `run_tribe_validation.py` and `run_tribe_clips.py`, to the TRIBE CUDA machine. Run `run_post_affect_audio.py infer --manifest "$NARRATION/manifest.json" --expected-sha "$MANIFEST_SHA" --output "$INFERENCE"` in the existing TRIBE environment. After copying the prediction bundle back, run `evaluate_post_affect.py --frozen "$FROZEN" --audio "$NARRATION" --inference "$INFERENCE" --maps "$ALIGNED_MAPS" --output "$REPORT"` with the cached OASIS encoder and FFmpeg. The report compares held-out rating errors with and without TRIBE and records the unlabeled Kalshi transfer predictions.
+Run `run_post_affect_audio.py render --posts "$FROZEN/posts.json" --output "$NARRATION"` on macOS. Copy that directory and the audio runner, `run_tribe_validation.py`, `run_tribe_clips.py`, and `artifact_io.py` to the TRIBE CUDA machine. Run `run_post_affect_audio.py infer --manifest "$NARRATION/manifest.json" --expected-sha "$MANIFEST_SHA" --output "$INFERENCE"` in the existing TRIBE environment. After copying the prediction bundle back, run `evaluate_post_affect.py --frozen "$FROZEN" --audio "$NARRATION" --inference "$INFERENCE" --maps "$ALIGNED_MAPS" --output "$REPORT"` with the cached OASIS encoder and FFmpeg. The report compares held-out rating errors with and without TRIBE and records the unlabeled Kalshi transfer predictions.
 
 On 55 held-out iNews posts, adding TRIBE to the source features lowered mean absolute arousal error from 0.487 to 0.467 and raised valence error from 0.688 to 0.748 on the seven-point scales. The pilot ran on nine unique Kalshi source summaries from five events. Measuring transfer accuracy and willingness to share requires viewer ratings for those summaries.
 

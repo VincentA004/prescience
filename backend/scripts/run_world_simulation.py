@@ -281,6 +281,9 @@ def trace(path: Path, actor: str) -> dict:
         if actor in transition["actors"]:
             record = {**transition["actors"][actor],
                       "social_actions": [action for action in transition["actions"] if action["actor_id"] == actor]}
+            forecast = transition.get("event_forecast", {})
+            if forecast.get("forecaster_actor_id") == actor:
+                record["event_forecast"] = forecast
             if "bank" in transition:
                 record["bank_decisions"] = [row for row in transition["bank"]["decisions"] if row["actor_id"] == actor]
                 record["withdrawals"] = [row for row in transition["bank"]["cleared"] if row["actor_id"] == actor]

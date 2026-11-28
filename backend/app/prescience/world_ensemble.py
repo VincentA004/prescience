@@ -24,10 +24,10 @@ def plan(checkpoint, *, count, seed, through, platform, intervention=None):
     if simulation.bank is not None and through < simulation.bank.close_tick:
         raise ValueError("Bank ensembles must run through settlement")
     if intervention is not None:
-        if not simulation.world.tick < intervention["tick"] <= through:
-            raise ValueError("The intervention must happen inside the future horizon")
-        event = simulation.intervene(intervention["source_id"], tuple(intervention["audience"]), intervention["tick"])
-        intervention = {"source_id": event.source_id, "audience": list(event.audience), "tick": event.tick}
+        if isinstance(intervention, dict) and isinstance(intervention.get("audience"), tuple):
+            intervention = {**intervention, "audience": list(intervention["audience"])}
+        intervention = simulation.apply_future_intervention(intervention, through)
+        intervention.pop("event_id", None)
     return {"version": VERSION, "checkpoint": checkpoint, "count": count, "seed": seed, "through": through,
             "platform": platform, "intervention": intervention}
 

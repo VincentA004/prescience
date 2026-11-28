@@ -75,6 +75,41 @@ uv run python scripts/benchmark_macro_controls.py score --root "$RUN/controls" \
 
 The scorer audits both control traces and reruns Prescience with their shared starting ballots. It writes `$RUN/controls/comparison.json`. To make a local comparison, serve `qwen3.5:9b` in Ollama and run `prepare` with its default provider in a fresh output directory. The local result records its own model digest.
 
+### Compare attention policies on June core PCE
+
+The June attention experiment uses the same real Kalshi contract and a joint forecast fitted to [126 historical first-release months](backend/fixtures/world_simulation/june-core-pce-first-releases.csv). The reporter reads June CPI first. Two native OASIS reposts deliver June PPI and May core PCE at the final tick, when the reporter has one reading slot. Each pair shares a checkpoint, seed, and numerical model. The two reports have equal engagement scores, so the current policy uses its source-ID tie-breaker. The information-gain policy ranks unread reports by the expected reduction in settlement uncertainty, measured in bits given evidence already read.
+
+| Attention policy | Final report read | Yes probability | Brier score |
+| --- | --- | ---: | ---: |
+| Current engagement ranking | May core PCE | 1.44% | 0.000209 |
+| Expected information gain | June PPI | 0.77% | 0.000059 |
+
+The contract resolved No with a first-published value of 0.1%. The comparison covers one retrospective event and 16 matched OASIS pairs. [Recorded results](docs/results.json) · [June PPI release](https://www.bls.gov/news.release/archives/ppi_07152026.htm) · [May PCE release](https://www.bea.gov/news/2026/personal-income-and-outlays-may-2026)
+
+From `backend`, reproduce it with the bundled release history and no provider credentials.
+
+```bash
+mkdir -p uploads
+RUN=$(mktemp -d "$PWD/uploads/june-attention.XXXXXX")
+uv run python -m scripts.compare_june_attention --output "$RUN/run"
+```
+
+Open `$RUN/run/comparison.json` for both decisions, scores, and replay paths. Use the world runner's `trace` command with either replay path and `--actor reporter` to inspect the attention scores and forecast inputs. The runner saves `forecasts.json` before loading the settlement record.
+
+### Run the attention comparison on all 24 contracts
+
+The cohort comparison uses the same one-slot protocol on eight contracts per event family. Each joint model uses 126 earlier first-release months. Core PCE uses same-month core CPI as its starting evidence, then offers same-month PPI and prior core PCE. Headline CPI starts with the prior CPI release and offers prior PPI and unemployment. Unemployment starts with the prior unemployment release and offers prior CPI and PPI. Each candidate's first-release date precedes the frozen contract cutoff. [Training data](backend/fixtures/macro_ensemble_validation/attention-training.csv) · [Candidate evidence](backend/fixtures/macro_ensemble_validation/attention-evidence.csv)
+
+```bash
+mkdir -p uploads
+RUN=$(mktemp -d "$PWD/uploads/macro-attention.XXXXXX")
+uv run python -m scripts.compare_macro_attention --output "$RUN/run"
+```
+
+The report scores once per contract after averaging the futures within each policy. It includes paired policy changes, the archived engine, the joint model before the final reading slot, and Kalshi midpoints on the quoted subset. Both candidate reports have equal engagement in this experiment, so current attention uses its source-ID tie-breaker.
+
+Across 24 contracts, information gain scored 0.278 Brier, current attention scored 0.289, and the archived engine scored 0.253. The paired gain of 0.011 had an approximate 95% interval of −0.032 to +0.060 after resampling by reference month. Excluding the largest individual gain, the average change favored current attention by 0.009. [Recorded results](docs/results.json)
+
 ## How Prescience works
 
 - **Actors and evidence.** Each actor tracks what it has observed, its private belief, limited attention, source trust, and decaying affect. The original external repost gate also supports a β=0 control.

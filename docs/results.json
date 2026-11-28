@@ -689,6 +689,87 @@
     ],
     "report_sha256": "7b19c014ad1ebc5d9daaae4bbf7dae433f56cfa0576de82fa80dcf0ac64dbc4d"
   },
+  "june_core_pce_attention": {
+    "event_id": "KXPCECORE-26JUN-T0.2",
+    "timing": "retrospective replay",
+    "platform": "oasis",
+    "matched_pairs": 16,
+    "verified_futures": 32,
+    "historical_first_release_months": 126,
+    "historical_dataset_sha256": "71e779b4ee297d14531e92814e5802b062a5fd2717c6d2c253ddc758a3750a63",
+    "held_fixed": "Joint release model, checkpoint, seeds, OASIS deliveries, and one final attention slot.",
+    "source_tie_break": "Both final reports have engagement 0.85. The current policy picks the first source ID.",
+    "shared_probability_yes_at_fork": 0.01184060734310772,
+    "outcome": 0,
+    "first_published_core_pce": 0.1,
+    "current_attention": {
+      "chosen_source_id": "bea-core-pce-2026-05",
+      "probability_yes": 0.014445670695590924,
+      "brier": 0.00020867740184545437,
+      "log_loss": 0.014551025238765546
+    },
+    "information_gain": {
+      "chosen_source_id": "bls-ppi-2026-06",
+      "probability_yes": 0.007695987032140403,
+      "brier": 0.00005922821639887324,
+      "log_loss": 0.007725753962631359,
+      "candidate_bits": {
+        "bls-ppi-2026-06": 0.009496972532799547,
+        "bea-core-pce-2026-05": 0.000129217591046768
+      }
+    },
+    "archived_cpi_only_probability_yes": 0.018092105263157895
+  },
+  "macro_information_gain_validation": {
+    "timing": "retrospective replay",
+    "platform": "oasis",
+    "events": 24,
+    "matched_pairs_per_event": 16,
+    "verified_futures": 768,
+    "candidate_measurements_sha256": "763f871a450697e884cd6ff87acecb90dc5a4c853252cc70bbe18afaed57e939",
+    "headline_cpi_and_unemployment_training_sha256": "866f1e074373bc58fea6ff5dc934081e74da42a2094505da55d27b2ae3a181c6",
+    "mean_brier": {
+      "all": {
+        "archived_engine": 0.2527794211212187,
+        "joint_anchor_only": 0.27036771586487646,
+        "current_attention": 0.28886685335080325,
+        "information_gain": 0.2782157390500279
+      },
+      "core_pce": {
+        "archived_engine": 0.40102633743074795,
+        "joint_anchor_only": 0.37520456968816146,
+        "current_attention": 0.362121556353038,
+        "information_gain": 0.32834509323590694
+      },
+      "headline_cpi": {
+        "archived_engine": 0.22117751175626565,
+        "joint_anchor_only": 0.21316713069334278,
+        "current_attention": 0.21521883685303383,
+        "information_gain": 0.2170419570678388
+      },
+      "unemployment": {
+        "archived_engine": 0.13613441417664246,
+        "joint_anchor_only": 0.2227314472131251,
+        "current_attention": 0.28926016684633804,
+        "information_gain": 0.28926016684633804
+      }
+    },
+    "matched_policy_comparison": {
+      "attention_choices_changed": 16,
+      "brier_wins": 7,
+      "brier_losses": 9,
+      "brier_ties": 8,
+      "mean_brier_gain": 0.010651114300775364,
+      "paired_month_bootstrap_95_interval": [-0.03205611325504286, 0.059873247605306275],
+      "mean_brier_gain_without_largest_win": -0.009290637490880979,
+      "largest_win_event_id": "KXPCECORE-26MAY-T0.2"
+    },
+    "quoted_subset": {
+      "events": 19,
+      "kalshi_midpoint_brier": 0.13153684210526315,
+      "information_gain_brier": 0.288626966826815
+    }
+  },
   "tribe_held_out_text_readout": {
     "pairs": 18,
     "target_expected_sign_count": 9,

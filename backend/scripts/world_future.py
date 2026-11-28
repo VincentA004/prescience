@@ -35,14 +35,7 @@ def _start(job):
     simulation.fork_future(job["seed"])
     intervention = None
     if job["intervention"] is not None:
-        policy = job["intervention"]
-        if (not isinstance(policy, dict) or policy.keys() != {"source_id", "audience", "tick"}
-                or not isinstance(policy["audience"], list) or type(policy["tick"]) is not int
-                or not tick < policy["tick"] <= job["through"]):
-            raise ValueError("A future intervention requires a source, audience, and tick inside the horizon")
-        event = simulation.intervene(policy["source_id"], tuple(policy["audience"]), policy["tick"])
-        intervention = {"source_id": event.source_id, "audience": list(event.audience), "tick": event.tick,
-                        "event_id": event.event_id}
+        intervention = simulation.apply_future_intervention(job["intervention"], job["through"])
     return simulation, {"platform": job["platform"], "policy": "state", "started_at": None,
                         "timing": "hypothetical_replay", "intervention": intervention,
                         "model_name": None, "model_digest": None, "future_seed": job["seed"],

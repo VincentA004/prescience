@@ -8,6 +8,7 @@ from statistics import fmean
 from .actor_brain import ActorBrain, BrainProfile, Observation
 from .actor_revision import RevisionForecaster
 from .bank_world import BankWorld
+from .information_forecast import InformationForecaster
 from .round_journal import fingerprint
 from .state_engine import EMOTIONS
 from .world import Evidence, WorldEvent, WorldRuntime
@@ -60,6 +61,13 @@ class WorldSimulation:
             if self.forecaster is not None:
                 raise ValueError("A world uses one event forecasting model")
             self.forecaster = RevisionForecaster.from_config(revisions, world)
+        information = self.scenario.get("information_forecast")
+        if information is not None:
+            if self.forecaster is not None:
+                raise ValueError("A world uses one event forecasting model")
+            self.forecaster = InformationForecaster.from_config(information, world, scenario["forecast"])
+            self.set_attention_policy(information["attention_policy"])
+            self.starting_probability = self.last_forecast = self.forecaster.prior_probability
         prioritize_novel = settings.get("prioritize_novel_evidence", False) if settings is not None else False
         if type(prioritize_novel) is not bool:
             raise ValueError("Novel evidence priority must be a boolean")
@@ -101,6 +109,24 @@ class WorldSimulation:
     def fork_future(self, seed: int) -> None:
         self._require_checkpoint_boundary()
         self.world.fork_future(seed)
+
+    def set_attention_policy(self, policy: str) -> None:
+        self._require_checkpoint_boundary()
+        if not isinstance(self.forecaster, InformationForecaster) or policy not in ("engagement", "information_gain"):
+            raise ValueError("Attention policy needs a joint release forecaster and a supported policy")
+        self.scenario["information_forecast"]["attention_policy"] = policy
+
+    def apply_future_intervention(self, intervention, through):
+        if isinstance(intervention, dict) and intervention.keys() == {"attention_policy"}:
+            self.set_attention_policy(intervention["attention_policy"])
+            return dict(intervention)
+        if (not isinstance(intervention, dict) or intervention.keys() != {"source_id", "audience", "tick"}
+                or not isinstance(intervention["audience"], list) or type(intervention["tick"]) is not int
+                or not self.world.tick < intervention["tick"] <= through):
+            raise ValueError("A future intervention requires a source, audience, and tick inside the horizon")
+        event = self.intervene(intervention["source_id"], tuple(intervention["audience"]), intervention["tick"])
+        return {"source_id": event.source_id, "audience": list(event.audience), "tick": event.tick,
+                "event_id": event.event_id}
 
     def snapshot(self):
         self._require_checkpoint_boundary()
@@ -219,8 +245,14 @@ class WorldSimulation:
         bank = {}
         if step.outcome is None:
             offers = {}
+            information = self.scenario.get("information_forecast")
+            gain_actor = (self.forecaster.actor if information is not None
+                          and information["attention_policy"] == "information_gain" else None)
             for actor, brain in sorted(self.brains.items()):
-                reports[actor] = brain.advance(step.tick, observed.get(actor, ()), priority_sources=self.priority_sources)
+                reports[actor] = brain.advance(
+                    step.tick, observed.get(actor, ()), priority_sources=self.priority_sources,
+                    information_gain=self.forecaster.gain_bits if actor == gain_actor else None,
+                )
                 if self.media_attention is not None:
                     for row in reports[actor]["attention"]:
                         explanation = self.media_attention.explain(actor, self.world.sources[row["source_id"]])

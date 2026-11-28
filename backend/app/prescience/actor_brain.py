@@ -1,6 +1,6 @@
 """Persistent private actor state for a Prescience world."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Protocol
@@ -181,11 +181,13 @@ class ActorBrain:
                 trust = self._delivery_trust(evidence.origin, entry.via)
                 yield evidence.id, self.profile.openness * trust * evidence.confidence
 
-    def attended_sources(self) -> tuple[str, ...]:
-        return tuple(source_id for source_id, entry in self._memory.items() if entry.attended_tick is not None)
+    def attended_sources(self, *, through_tick: int | None = None) -> tuple[str, ...]:
+        return tuple(source_id for source_id, entry in self._memory.items() if entry.attended_tick is not None
+                     and (through_tick is None or entry.attended_tick <= through_tick))
 
     def advance(self, tick: int, observations: Iterable[EvidenceView | Observation] = (), *,
-                priority_sources: frozenset[str] | None = None) -> dict:
+                priority_sources: frozenset[str] | None = None,
+                information_gain: Callable[[str, tuple[str, ...]], float] | None = None) -> dict:
         if type(tick) is not int or tick <= self._last_tick:
             raise ValueError("Actor ticks must strictly increase from zero")
 
@@ -215,6 +217,9 @@ class ActorBrain:
         pending = self._rank(
             (entry for entry in self._memory.values() if entry.attended_tick is None), priority_sources
         )
+        gain = {}
+        if information_gain is not None and pending:
+            pending, gain = self._rank_by_information_gain(pending, information_gain)
         attended, deferred = pending[:self.profile.attention_slots], pending[self.profile.attention_slots:]
         attention = [
             {"source_id": entry.evidence.id, "priority": self._engagement(entry),
@@ -224,6 +229,9 @@ class ActorBrain:
         if priority_sources is not None:
             for row in attention:
                 row["novel_forecast_evidence"] = row["source_id"] in priority_sources
+        if gain:
+            for row in attention:
+                row["information_gain_bits"] = gain[row["source_id"]]
         effects = []
         for entry in attended:
             entry.attended_tick = tick
@@ -241,6 +249,26 @@ class ActorBrain:
             "affect_before": list(affect_before), "affect_after": list(self.affect),
             "attention": attention, "effects": effects,
         }
+
+    def _rank_by_information_gain(self, pending, information_gain):
+        """Choose greedily and condition each slot on what earlier slots will reveal."""
+        known = self.attended_sources()
+        chosen = []
+        gains = {}
+        for slot in range(min(self.profile.attention_slots, len(pending))):
+            scores = {entry.evidence.id: information_gain(entry.evidence.id, known) for entry in pending}
+            # Preserve engagement order for equal information gain.
+            best = max(range(len(pending)), key=lambda index: scores[pending[index].evidence.id])
+            entry = pending.pop(best)
+            source_id = entry.evidence.id
+            chosen.append(entry)
+            if slot == 0:
+                gains.update(scores)
+            gains[source_id] = scores[source_id]
+            known += (source_id,)
+        if not gains:
+            gains = {entry.evidence.id: information_gain(entry.evidence.id, known) for entry in pending}
+        return chosen + pending, gains
 
     def _revise(self, entry: _Memory) -> dict:
         evidence = entry.evidence

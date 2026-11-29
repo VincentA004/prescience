@@ -307,13 +307,18 @@ class ActorBrain:
             item.evidence.id not in preferred, -self._engagement(item), item.observed_tick, item.evidence.id,
         ))
 
-    def suggest_share(self, *, priority_sources: frozenset[str] | None = None) -> str | None:
+    def suggest_share(self, *, priority_sources: frozenset[str] | None = None,
+                      information_gain: Callable[[str], float] | None = None) -> str | None:
         shared_lineages = {self._memory[source_id].evidence.lineage for source_id in self._shared}
         candidates = self._rank(
             (entry for entry in self._memory.values() if entry.attended_tick is not None
              and entry.evidence.lineage not in shared_lineages
-             and self._engagement(entry) >= self.profile.share_threshold), priority_sources,
+             and (information_gain is not None or self._engagement(entry) >= self.profile.share_threshold)), priority_sources,
         )
+        if information_gain is not None and candidates:
+            scores = [(information_gain(entry.evidence.id), entry.evidence.id) for entry in candidates]
+            gain, source_id = max(scores, key=lambda score: score[0])
+            return source_id if gain > 1e-12 else None
         return candidates[0].evidence.id if candidates else None
 
     def record_share(self, source_id: str) -> None:

@@ -100,6 +100,13 @@ async def verify_world_future(job: dict, result: dict) -> dict:
     return expected
 
 
+async def verified_world_frames(job: dict, result: dict) -> list[dict]:
+    """Recover committed rounds after matching the original worker's complete proof."""
+    expected, _, rounds = await _simulate(job, retain_frames=True)
+    _assert_verified(result, expected)
+    return rounds
+
+
 async def materialize_world_future(job: dict, result: dict, output: Path) -> dict:
     """Re-create a verified worker future as an ordinary, inspectable world run."""
     output = Path(output)

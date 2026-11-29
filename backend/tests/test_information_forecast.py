@@ -85,3 +85,39 @@ def test_cohort_covers_every_family_and_rejects_late_measurements(tmp_path):
     invalid.write_text(MEASUREMENTS.read_text().replace("2026-07-15,0.1", "2026-07-30,0.1"))
     with pytest.raises(ValueError, match="Unexpected vintage"):
         frozen_cohort(invalid)
+
+
+@pytest.mark.asyncio
+async def test_actor_sharing_uses_expected_gain_and_recipient_read_receipts():
+    scenario = next(s for s, _, _ in frozen_cohort() if s["forecast"]["event_id"] == JUNE_EVENT_ID)
+    scenario["information_forecast"]["attention_policy"] = "information_gain"
+    scenario["followers"]["researcher"] = ["reporter"]
+    scenario["actors"]["researcher"]["profile"]["attention_slots"] = 2
+    cpi, ppi, pce = "bls-core_cpi-2026-06", "bls-ppi-2026-06", "bea-core-pce-2026-05"
+    for event in scenario["events"]:
+        if event.get("source_id") == cpi:
+            event["audience"] = ["reporter", "researcher"]
+        elif event.get("source_id") in (ppi, pce):
+            event["audience"] = ["researcher"]
+
+    current = WorldSimulation.from_scenario(scenario)
+    proposed = WorldSimulation.from_scenario(scenario)
+    proposed.set_sharing_policy("information_gain")
+    for sim in (current, proposed):
+        await sim.step()
+    assert (await current.step())["actions"][0]["offered_source"] == cpi
+    assert (await proposed.step())["actions"] == []  # The only recipient already read CPI.
+    restored = WorldSimulation.from_snapshot(proposed.snapshot())
+    default_round, gain_round = await current.step(), await proposed.step()
+    assert await restored.step() == gain_round
+    assert default_round["actions"][0]["offered_source"] == pce
+    share, = gain_round["actions"]
+    assert share["offered_source"] == ppi
+    assert share["recipient_information_gain_bits"] == {"reporter": proposed.forecaster.gain_bits(ppi, [cpi])}
+    assert share["expected_information_gain_bits"] > proposed.forecaster.gain_bits(pce, [cpi])
+    local = gain_round["actors"]["researcher"]["local_forecast"]
+    assert set(local["attended_source_ids"]) == {cpi, ppi, pce}
+    assert local["probability_before"] == proposed.forecaster.estimate([cpi])
+    assert local["probability_after"] == proposed.forecaster.estimate([cpi, ppi, pce])
+    assert (await proposed.step())["event_forecast"]["attended_source_ids"] == [cpi, ppi]
+    assert (await current.step())["event_forecast"]["attended_source_ids"] == [pce, cpi]

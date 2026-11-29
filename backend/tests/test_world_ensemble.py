@@ -11,6 +11,8 @@ import pytest
 from app.prescience.fork_queue import ForkQueue
 from app.prescience.round_journal import fingerprint
 from app.prescience.world_ensemble import members, plan
+from scripts.export_forecast_replay import export_forecast_replay
+from scripts.export_liquidity_replay import export_ensemble
 from scripts.run_tribe_clips import write_json
 from scripts.run_world_ensemble import MANIFEST, QUEUE, REPORT, enqueue, score_batch
 from scripts.run_world_simulation import audit, checkpoint, run
@@ -77,6 +79,19 @@ time.sleep(30)
     assert b["execution"]["jobs_verified"] == 8
     assert queue.status(roster[0]["id"])["attempts"] == 2
     assert len(b["ensemble"]["members"]) == 8
+    browser_archive = await export_ensemble(recovered)
+    assert browser_archive == await export_ensemble(uninterrupted)
+    futures, frames = browser_archive["futures"], browser_archive["frames"]
+    assert browser_archive["pairs"] == 4
+    assert {(future["pair"], future["arm"]) for future in futures} == {
+        (pair, arm) for pair in range(1, 5) for arm in ("baseline", "intervention")
+    }
+    assert {future["frames"][0] for future in futures} == {0}
+    for future, member in zip(futures, b["ensemble"]["members"], strict=True):
+        timeline = [frames[index] for index in future["frames"]]
+        assert [frame["tick"] for frame in timeline] == list(range(5))
+        assert timeline[-1]["failure"] == future["failure"]
+        assert timeline[-1]["events"][0]["outcome"] == future["outcome"] == member["value"]
     for path in b["representative_replays"].values():
         assert (await audit(recovered / path))["status"] == "verified"
     batch_cli("resume", "--output", recovered, "--workers", 1)
@@ -95,6 +110,15 @@ async def test_external_event_ensemble_scores_against_a_separate_outcome(tmp_pat
     record = json.loads((output / REPORT).read_bytes())
     p_yes = record["ensemble"]["arms"]["baseline"]["probability_yes"]
     forecast = json.loads((parent / REPORT).read_bytes())["forecast"]
+    evidence_replay = await export_forecast_replay(output)
+    assert evidence_replay["event_id"] == forecast["event_id"]
+    assert [future["number"] for future in evidence_replay["futures"]] == [1, 2]
+    for future, member in zip(evidence_replay["futures"], record["ensemble"]["members"], strict=True):
+        assert future["seed"] == str(member["seed"])
+        assert future["journal_sha256"] == member["journal_sha256"]
+        frames = [evidence_replay["frames"][index] for index in future["frames"]]
+        assert [frame["tick"] for frame in frames] == [0, 1, 2]
+        assert frames[-1]["probability"] == future["probability"] == member["value"] == p_yes
     outcome = tmp_path / "outcome.json"
     pending = score_batch(output, outcome)
     assert pending["brier"] is None and pending["timing"] == "hypothetical_replay"

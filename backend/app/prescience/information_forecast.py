@@ -137,12 +137,23 @@ class InformationForecaster:
 
     @property
     def prior_probability(self):
-        return self.model.estimate({}, self.boundary)
+        return self.estimate(())
+
+    def estimate(self, source_ids):
+        return self.model.estimate(self._observed(source_ids), self.boundary)
+
+    def actor_forecast(self, brain, tick):
+        sources = sorted(set(brain.attended_sources(through_tick=tick)) & self.observations.keys())
+        return {
+            "probability_before": self.estimate(brain.attended_sources(through_tick=tick - 1)),
+            "probability_after": self.estimate(sources),
+            "attended_source_ids": sources,
+        }
 
     def forecast(self, world, brains, *, starting_probability, forecast_tick):
         attended = brains[self.actor].attended_sources(through_tick=forecast_tick)
         sources = sorted(key for key in attended if key in self.observations)
-        p_yes = self.model.estimate(self._observed(sources), self.boundary)
+        p_yes = self.estimate(sources)
         return {
             "scope": "joint-release", "forecaster_actor_id": self.actor, "attended_source_ids": sources,
             "model_sha256": self.model_sha256, "probability_yes": p_yes,

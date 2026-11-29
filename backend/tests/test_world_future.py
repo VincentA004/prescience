@@ -9,6 +9,7 @@ import pytest
 from app.prescience.round_journal import fingerprint
 from app.prescience.world import Evidence, WorldEvent, WorldRuntime
 from app.prescience.world_simulation import WorldSimulation
+from scripts.export_liquidity_replay import replay_frame
 from scripts.run_world_simulation import audit, checkpoint, run, trace
 from scripts.world_future import execute_world_future, materialize_world_future, verify_world_future
 
@@ -72,6 +73,19 @@ async def test_same_checkpoint_yields_retry_stable_paired_native_futures(tmp_pat
     b = trace(tmp_path / "disclosure", "broker")["ticks"][0]["bank_decisions"][0]
     assert a["preference_shock"] == b["preference_shock"]
     assert (a["action"], b["action"]) == ("withdraw", "wait")
+
+    control_frame = replay_frame(checkpoint(tmp_path / "baseline", 1))
+    disclosure_frame = replay_frame(checkpoint(tmp_path / "disclosure", 1))
+    assert (control_frame["reserve"], disclosure_frame["reserve"]) == (0, 40)
+    direct = next(row for row in disclosure_frame["events"] if row["kind"] == "intervention")
+    assert direct["sender"] is None
+    assert direct["recipients"] == ["broker", "caretaker"]
+    assert {actor for actor, person in disclosure_frame["actors"].items()
+            if any(entry["source"] == "reserve-disclosure" for entry in person["memory"])} == {"broker", "caretaker"}
+    rumor_repost = next(row for row in disclosure_frame["events"] if row["sender"] == "shopkeeper")
+    assert rumor_repost["recipients"] == original_state["scenario"]["followers"]["shopkeeper"]
+    assert replay_frame(checkpoint(tmp_path / "baseline", 4))["failure"] == 2
+    assert replay_frame(checkpoint(tmp_path / "disclosure", 4))["failure"] is None
 
     other = {**job, "seed": 6132}
     other_result = await asyncio.to_thread(execute_world_future, other)

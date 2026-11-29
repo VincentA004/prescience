@@ -1,0 +1,29 @@
+[
+  {
+    "source_id": "bea-core-pce-2026-05",
+    "title": "May core PCE",
+    "publisher": "BEA",
+    "published_at": "2026-06-25T12:30:00Z",
+    "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-may-2026",
+    "post": "May core PCE rose 0.3% from April, on the measure that excludes food and energy.",
+    "audience": ["analyst", "editor"]
+  },
+  {
+    "source_id": "bls-ppi-2026-06",
+    "title": "June producer prices",
+    "publisher": "BLS",
+    "published_at": "2026-07-15T12:30:00Z",
+    "url": "https://www.bls.gov/news.release/archives/ppi_07152026.htm",
+    "post": "June final-demand producer prices excluding food, energy and trade services rose 0.1%, following a 0.8% increase in May.",
+    "audience": ["reporter", "researcher"]
+  },
+  {
+    "source_id": "bls-import-prices-2026-06",
+    "title": "June import prices",
+    "publisher": "BLS",
+    "published_at": "2026-07-17T12:30:00Z",
+    "url": "https://www.bls.gov/news.release/archives/ximpim_07172026.htm",
+    "post": "June nonfuel import prices rose 0.4% from May, while fuel import prices fell.",
+    "audience": ["observer", "reader"]
+  }
+]

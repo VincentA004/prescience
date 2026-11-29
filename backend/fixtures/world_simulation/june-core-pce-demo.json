@@ -1,0 +1,178 @@
+{
+  "scenario": {
+    "actors": {
+      "analyst": {
+        "group": "research",
+        "prior_yes": 0.5,
+        "profile": {
+          "attention_slots": 2,
+          "openness": 0.95,
+          "share_threshold": 0.66
+        },
+        "role": "analyst",
+        "share_budget": 2
+      },
+      "editor": {
+        "group": "research",
+        "prior_yes": 0.5,
+        "profile": {
+          "attention_slots": 1,
+          "openness": 0.85,
+          "share_threshold": 0.96
+        },
+        "role": "editor",
+        "share_budget": 2
+      },
+      "observer": {
+        "group": "community",
+        "prior_yes": 0.0,
+        "profile": {
+          "attention_slots": 1,
+          "openness": 0.85,
+          "share_threshold": 0.5
+        },
+        "role": "moderator",
+        "share_budget": 2
+      },
+      "reader": {
+        "group": "community",
+        "prior_yes": 0.5,
+        "profile": {
+          "attention_slots": 1,
+          "openness": 0.72,
+          "share_threshold": 0.51
+        },
+        "role": "resident",
+        "share_budget": 2
+      },
+      "reporter": {
+        "group": "research",
+        "prior_yes": 0.0,
+        "profile": {
+          "attention_slots": 2,
+          "openness": 0.9,
+          "share_threshold": 0.5
+        },
+        "role": "reporter",
+        "share_budget": 2
+      },
+      "researcher": {
+        "group": "community",
+        "prior_yes": 0.0,
+        "profile": {
+          "attention_slots": 1,
+          "openness": 0.78,
+          "share_threshold": 0.65
+        },
+        "role": "organizer",
+        "share_budget": 2
+      }
+    },
+    "event_forecast": {
+      "anchor_requires_attention": true,
+      "baseline_source_id": "bls-core_cpi-2026-06",
+      "scope": "macro-statistics",
+      "source_groups": {
+        "bls-core_cpi-2026-06": "bls-core_cpi-2026-06"
+      },
+      "strategies": {
+        "analyst": "analyst",
+        "editor": "editor",
+        "observer": "observer",
+        "reader": "reader",
+        "reporter": "reporter",
+        "researcher": "researcher"
+      },
+      "strength": 0.5
+    },
+    "events": [
+      {
+        "audience": [
+          "reporter"
+        ],
+        "kind": "release",
+        "source_id": "bls-core_cpi-2026-06",
+        "tick": 1
+      }
+    ],
+    "evidence": [
+      {
+        "available_tick": 1,
+        "claim": "bls-core_cpi-2026-06",
+        "confidence": 1.0,
+        "content": "CPI excluding food and energy was unchanged month to month.",
+        "id": "bls-core_cpi-2026-06",
+        "origin": "BLS",
+        "probability_yes": 0.018092105263157895,
+        "reference_probability_yes": null,
+        "salience": 0.9
+      }
+    ],
+    "followers": {
+      "analyst": [
+        "editor",
+        "researcher"
+      ],
+      "editor": [
+        "reader",
+        "observer"
+      ],
+      "observer": [
+        "reporter",
+        "reader"
+      ],
+      "reader": [
+        "observer",
+        "editor"
+      ],
+      "reporter": [
+        "analyst",
+        "researcher",
+        "observer"
+      ],
+      "researcher": [
+        "analyst",
+        "editor"
+      ]
+    },
+    "forecast": {
+      "event_id": "KXPCECORE-26JUN-T0.2",
+      "forecast_deadline_at": "2026-07-30T12:25:00Z",
+      "question": "Will the rate of core PCE inflation be above 0.2% in June 2026?",
+      "settlement_rule": "If the (single-decimal) month-over-month percent change in the Personal Consumption Expenditures Price Index excluding food and energy is above 0.2% in June 2026 according to the Bureau of Economic Analysis, then the market resolves to Yes.",
+      "source_cutoff_at": "2026-07-30T00:00:00Z"
+    },
+    "provenance": {
+      "quantitative_evidence": {
+        "calibration_sha256": "2ab44d32b56fd30d7ad4ea58a15a5ce7ab9122746fd841fac183dce07efb71fe",
+        "model": "conditioned",
+        "observed": 0.0,
+        "probability_yes": 0.018092105263157895,
+        "source_id": "bls-core_cpi-2026-06",
+        "threshold": "0.2",
+        "training_releases": 303
+      }
+    },
+    "seed": 1904,
+    "version": 1
+  },
+  "seeds": [
+    17135806035161459689,
+    14616272678031125708,
+    13860561661763470486,
+    6627972612655146093,
+    15157619107266911320,
+    3756832456558104712,
+    1829167778698869729,
+    5513426497239867921,
+    15911731349954008766,
+    11600768514853326252,
+    6543002566495752066,
+    14977180824088456796,
+    6530408237534316429,
+    1525607744720179914,
+    9326798093298891292,
+    1844450608722681743
+  ],
+  "through": 3
+}

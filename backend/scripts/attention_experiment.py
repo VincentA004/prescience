@@ -1,11 +1,16 @@
 """Compile and run a paired attention experiment on one market contract."""
 
 from argparse import Namespace
+from copy import deepcopy
 from math import log, log1p
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from app.prescience.forecast_report import binary_brier
-from app.prescience.round_journal import fingerprint, read_journal
-from app.prescience.world_ensemble import plan
+from app.prescience.round_journal import fingerprint, initial_payload, read_journal, round_payload
+from app.prescience.world_ensemble import members, plan
+from app.prescience.world_oasis import WorldOasis
+from app.prescience.world_simulation import WorldSimulation
 from scripts.artifact_io import write_json
 from scripts.benchmark_macro_ensemble import compile_scenario
 from scripts.run_world_ensemble import MANIFEST, run_batch
@@ -103,6 +108,54 @@ async def run_attention(scenario, output, *, platform, pairs, workers):
     }
     write_json(output / "forecasts.json", comparison)
     return comparison
+
+
+async def _attention_prefix(scenario, database=None, *, through):
+    simulation = WorldSimulation.from_scenario(scenario)
+    head = fingerprint(initial_payload({"simulation": simulation.snapshot()}))
+    rounds = []
+
+    async def step(platform):
+        nonlocal head
+        transition = await simulation.step(platform)
+        payload = round_payload(transition["tick"], [{"actor_id": "world", "transition": transition}],
+                                {"simulation": simulation.snapshot()}, head)
+        head = fingerprint(payload)
+        rounds.append({"sha256": head, "payload": payload})
+
+    if database is None:
+        for _ in range(through + 1):
+            await step(None)
+    else:
+        async with WorldOasis(database, simulation.platform_actors) as platform:
+            for _ in range(through + 1):
+                await step(platform)
+    return rounds
+
+
+async def checked_prefix(scenario, *, through, platform="oasis"):
+    if platform == "memory":
+        return await _attention_prefix(scenario, through=through)
+    with TemporaryDirectory(prefix="prescience-attention-prefix-") as work:
+        prefix = await _attention_prefix(scenario, Path(work) / "oasis.db", through=through)
+    if prefix != await _attention_prefix(scenario, through=through):
+        raise RuntimeError("The shared checkpoint failed independent replay.")
+    return prefix
+
+
+async def sharing_jobs(scenario, *, pairs, platform, seed_checkpoint=None):
+    if seed_checkpoint is None:
+        seed_checkpoint = (await checked_prefix(scenario, through=FORK_TICK, platform=platform))[-1]
+    seed_plan = plan(seed_checkpoint, count=pairs, seed=scenario["seed"], through=DEADLINE, platform=platform)
+    seeds = [item["job"]["seed"] for item in members(seed_plan)]
+
+    scenario = deepcopy(scenario)
+    scenario["information_forecast"]["attention_policy"] = "information_gain"
+    checkpoint, = await checked_prefix(scenario, through=0, platform=platform)
+    manifest = plan(checkpoint, count=pairs, seed=scenario["seed"], through=DEADLINE,
+                    platform=platform, intervention={"sharing_policy": "information_gain"})
+    return checkpoint, [(item["arm"], item["pair"], {**item["job"], "seed": seeds[item["pair"]]})
+                        for item in members(manifest)]
 
 
 def score_attention(comparison, settlement):

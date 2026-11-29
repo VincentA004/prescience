@@ -67,6 +67,8 @@ class WorldSimulation:
                 raise ValueError("A world uses one event forecasting model")
             self.forecaster = InformationForecaster.from_config(information, world, scenario["forecast"])
             self.set_attention_policy(information["attention_policy"])
+            if "sharing_policy" in information:
+                self.set_sharing_policy(information["sharing_policy"])
             self.starting_probability = self.last_forecast = self.forecaster.prior_probability
         prioritize_novel = settings.get("prioritize_novel_evidence", False) if settings is not None else False
         if type(prioritize_novel) is not bool:
@@ -116,9 +118,18 @@ class WorldSimulation:
             raise ValueError("Attention policy needs a joint release forecaster and a supported policy")
         self.scenario["information_forecast"]["attention_policy"] = policy
 
+    def set_sharing_policy(self, policy: str) -> None:
+        self._require_checkpoint_boundary()
+        if not isinstance(self.forecaster, InformationForecaster) or policy not in ("engagement", "information_gain"):
+            raise ValueError("Sharing policy needs a joint release forecaster and a supported policy")
+        self.scenario["information_forecast"]["sharing_policy"] = policy
+
     def apply_future_intervention(self, intervention, through):
         if isinstance(intervention, dict) and intervention.keys() == {"attention_policy"}:
             self.set_attention_policy(intervention["attention_policy"])
+            return dict(intervention)
+        if isinstance(intervention, dict) and intervention.keys() == {"sharing_policy"}:
+            self.set_sharing_policy(intervention["sharing_policy"])
             return dict(intervention)
         if (not isinstance(intervention, dict) or intervention.keys() != {"source_id", "audience", "tick"}
                 or not isinstance(intervention["audience"], list) or type(intervention["tick"]) is not int
@@ -246,6 +257,7 @@ class WorldSimulation:
         if step.outcome is None:
             offers = {}
             information = self.scenario.get("information_forecast")
+            gain_sharing = information is not None and information.get("sharing_policy") == "information_gain"
             gain_actor = (self.forecaster.actor if information is not None
                           and information["attention_policy"] == "information_gain" else None)
             for actor, brain in sorted(self.brains.items()):
@@ -258,10 +270,22 @@ class WorldSimulation:
                         explanation = self.media_attention.explain(actor, self.world.sources[row["source_id"]])
                         if explanation is not None:
                             row["media_attention"] = explanation
-                if self.budgets[actor] and self.scenario["followers"].get(actor):
-                    if source_id := brain.suggest_share(priority_sources=self.priority_sources):
-                        offers[actor] = source_id
-            actions = await self._decide(step.tick, offers, choose)
+                if gain_sharing:
+                    reports[actor]["local_forecast"] = self.forecaster.actor_forecast(brain, step.tick)
+            share_scores = {}
+            for actor, brain in sorted(self.brains.items()):
+                followers = self.world.followers[actor]
+                if not self.budgets[actor] or not followers:
+                    continue
+                if gain_sharing:
+                    source_id, scores = self._information_offer(brain, followers)
+                    if source_id is not None:
+                        share_scores[actor] = scores
+                else:
+                    source_id = brain.suggest_share(priority_sources=self.priority_sources)
+                if source_id is not None:
+                    offers[actor] = source_id
+            actions = await self._decide(step.tick, offers, choose, share_scores, reports)
             if self.bank is not None:
                 beliefs = {actor: brain.probability_yes for actor, brain in self.brains.items()}
                 bank["bank"] = self.bank.advance(step.tick, beliefs)
@@ -275,15 +299,33 @@ class WorldSimulation:
             "outcome": step.outcome, **forecasts, **bank,
         }
 
-    async def _decide(self, tick, offers, choose):
+    def _information_offer(self, brain, followers):
+        # Model read receipts for the sender's own evidence as visible to that sender.
+        # Score every candidate after all actors have read for this tick.
+        known_to_sender = set(brain.attended_sources())
+        receipt_sets = {peer: known_to_sender.intersection(self.brains[peer].attended_sources()) for peer in followers}
+        scores = {}
+
+        def audience_gain(source_id):
+            by_peer = {peer: self.forecaster.gain_bits(source_id, known) for peer, known in receipt_sets.items()}
+            scores[source_id] = {"expected_information_gain_bits": fmean(by_peer.values()),
+                                 "recipient_information_gain_bits": by_peer}
+            return scores[source_id]["expected_information_gain_bits"]
+
+        selected = brain.suggest_share(information_gain=audience_gain)
+        return selected, scores.get(selected)
+
+    async def _decide(self, tick, offers, choose, share_scores, reports):
         catalog = {row["id"]: row for row in self.scenario["evidence"]}
         if choose is None:
-            choices = [{"action": "share", "policy": "actor_state"} for _ in offers]
+            choices = [{"action": "share", "policy": "information_gain" if actor in share_scores else "actor_state"}
+                       for actor in offers]
         else:
             contexts = [{
                 "actor_id": actor, "tick": tick, "question": self.scenario["forecast"]["question"],
                 "role": self.scenario["actors"][actor].get("role"), "remaining_share_budget": self.budgets[actor],
-                "probability_yes": self.brains[actor].probability_yes,
+                "probability_yes": (reports[actor]["local_forecast"]["probability_after"] if actor in share_scores
+                                    else self.brains[actor].probability_yes),
                 "affect": dict(zip(EMOTIONS, self.brains[actor].affect, strict=True)),
                 "offered_source": {"id": source, "content": catalog[source]["content"]},
             } for actor, source in offers.items()]
@@ -298,7 +340,7 @@ class WorldSimulation:
                 self.world.schedule(WorldEvent(tick=tick + 1, kind="share", actor_id=actor, source_id=source))
                 self.brains[actor].record_share(source)
                 self.budgets[actor] -= 1
-            results.append({**choice, "actor_id": actor, "offered_source": source})
+            results.append({**choice, "actor_id": actor, "offered_source": source, **share_scores.get(actor, {})})
         return results
 
     def report(self):
@@ -311,6 +353,9 @@ class WorldSimulation:
             "actors": {key: brain.snapshot() for key, brain in sorted(self.brains.items())},
             **self._event_forecast_fields(),
         }
+        if (self.scenario.get("information_forecast") or {}).get("sharing_policy") == "information_gain":
+            result["actor_forecasts"] = {actor: self.forecaster.actor_forecast(brain, self.forecast_tick)
+                                         for actor, brain in sorted(self.brains.items())}
         if self.bank is not None:
             result["bank"] = self.bank.report()
         return result

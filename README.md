@@ -11,9 +11,13 @@ OASIS executes the social actions. Prescience controls the world clock, actor ac
 
 ## The real forecasting example
 
-**Will June 2026 core PCE inflation exceed 0.2%?** The browser demo replays this settled Kalshi contract. Change when the scored CPI report is delivered, who receives it, or whether actors can repost. The engine runs 16 futures with saved seeds, and the evidence ledger shows who received and forwarded each report. **Audited replay** opens the original futures. The original retrospective Prescience forecast was **1.81% Yes**, and the first-published reading was **0.1%**, so the contract resolved **No**. [Frozen contract and evidence](backend/fixtures/macro_ensemble_validation/events.json) · [Settlement record](backend/fixtures/macro_ensemble_validation/comparisons.json)
+**Will June 2026 core PCE inflation exceed 0.2%?** Open **Simulation** and replay three releases across 16 audited futures. The joint model starts at **36.81% Yes**, moves to **1.18%** when the reporter reads core CPI, and closes at **0.77%** after reading producer prices. May core PCE reaches the reporter and is deferred under the one-slot attention rule. Select **Ensemble** in the forecast inspector to see the mean across all 16 futures. **Validation** shows the first-published reading of **0.1%**, which resolved the contract **No**. [Frozen contract and evidence](backend/fixtures/macro_ensemble_validation/events.json) · [Settlement record](backend/fixtures/macro_ensemble_validation/comparisons.json)
 
-In the attention experiment, both branches start from the same checkpoint with the same fitted model, evidence, and one remaining reading slot. Both receive May core PCE and June producer prices. The engagement policy breaks a tie by source ID and reads May core PCE. Information gain ranks reports by how much they are expected to reduce uncertainty about settlement, given the evidence already read. It selects June producer prices.
+In **Timeline rewrite**, reschedule any of the three reports and run the joint model on the same 16 seeds. Scheduling core CPI after close raises the closing estimate to **22.42% Yes**. The original CPI-only replay and recipient and repost experiments are at `/forecasts`.
+
+In **Simulation**, switch between **Actor gain** and **Current engine** at the same future and tick. Actor gain computes each actor's forecast from the reports they have read and chooses a repost by mean expected information gain across followers. The policy assumes senders can see follower read receipts for reports the senders have read. Both policies produced **0.77% Yes** and a **0.000059** Brier score in the 16-pair June replay. Each specialist had one eligible report to share before close, and both policies routed those same reports. The comparison verifies 32 OASIS runs from the same pre-release checkpoint and keeps the reporter's information-gain reading policy fixed. [Recorded replay](frontend/src/replays/june-sharing-comparison.json)
+
+**Timeline experiments** in the studio also compares attention policies. Both branches start from the same checkpoint with the same fitted model, evidence, and one remaining reading slot. Both receive May core PCE and June producer prices. The engagement policy breaks a tie by source ID and reads May core PCE. Information gain ranks reports by how much they are expected to reduce uncertainty about settlement, given the evidence already read. It selects June producer prices.
 
 | Attention policy | Final report read | Yes probability | Brier score |
 | --- | --- | ---: | ---: |
@@ -35,6 +39,8 @@ A flat 50% forecast scored **0.250**. On the 19 contracts with usable pre-cutoff
 
 The matched attention test held the model and reports fixed and verified **768 futures**. Information gain scored **0.278** Brier against **0.289** for engagement, with an approximate 95% interval of **−0.032 to +0.060** for the paired gain. The average gain was sensitive to the largest individual win. [Recorded results](docs/results.json)
 
+The matched sharing test kept information-gain attention for the Reporter in both arms. Actor gain tied the current engine on all **24 contracts** with a mean Brier score of **0.278216**. Across **384 matched pairs**, the policies delivered the same reposts before close and the Reporter read the same evidence. Actor gain changed the reposts scheduled for after close in all 384 pairs. Before close, every sender had at most one candidate repost at a time. [Recorded results](docs/results.json)
+
 ### Run the forecast experiment
 
 Use Python 3.11 or 3.12 and `uv`. From the repository root:
@@ -49,6 +55,10 @@ uv run python -m scripts.compare_macro_attention \
   --event KXPCECORE-26JUN-T0.2 --output "$RUN/june"
 
 uv run python -m scripts.compare_macro_attention --output "$RUN/cohort"
+
+uv run python -m scripts.demo_forecast_server --export-sharing "$RUN/june-sharing.json"
+
+uv run python -m scripts.compare_macro_sharing --output "$RUN/cohort-sharing"
 ```
 
 Open `comparison.json` in either output directory for forecasts, scores, and replay paths. Run `uv run python scripts/run_world_simulation.py trace --run REPLAY_DIR --actor reporter` to inspect the attention scores and forecast inputs from a replay. The experiment saves `forecasts.json` before loading settlements and requires no model API keys.
@@ -76,7 +86,9 @@ The ensemble's `report.json` lists branch outcomes and representative replays. M
 
 ## Browser demo and research
 
-From the repository root, run `npm run setup:all` once, then `npm run demo`. In the **Demo** menu, the bank example has an **Open an example replay** view with 2,048 saved futures. The inherited MiroFish workspace sits at `/mirofish`. For its full simulation and graph workflows, copy `.env.example` to `.env`, configure the LLM and Zep credentials, and use `npm run dev`. [Upstream setup and Docker instructions](https://github.com/666ghj/MiroFish/blob/7657031ac01184afe2cb220f5ee3545573b5e843/README.md)
+Use Node.js 20.19+ within the Node 20 series, or Node.js 22.12+, along with `uv` and Python 3.11 or 3.12. From the repository root, run `npm run setup:all` once, then `npm run demo`. The React and Tailwind workspace opens at [localhost:3000](http://localhost:3000/). The Prescience demo runs with bundled evidence and models and requires no API credentials.
+
+In **Simulation**, select a future in the sidebar, step through the actor network, and switch the forecast inspector to **Ensemble** to see the aggregate. **Timeline rewrite** reruns the same seeds after a release-time edit. **Validation** shows the benchmark scores and individual contracts. Use **Space** to play or pause, the arrow keys to step, and **F** for fullscreen where supported. The attention-policy comparison is at `/forecasts?tab=fork`, the bank example is at `/bank`, and upstream MiroFish is at `/mirofish`. To use the upstream simulation and graph workflows, copy `.env.example` to `.env`, configure the LLM and Zep credentials, and use `npm run dev`. [Upstream setup and Docker instructions](https://github.com/666ghj/MiroFish/blob/7657031ac01184afe2cb220f5ee3545573b5e843/README.md)
 
 The original proposal tested whether TRIBE estimates support emotion-conditioned sharing. The held-out text readout reached 9 of 18 target directions and 5 of 18 neutral directions, against a required 12 in each category. The research notes preserve those experiments and subsequent forecasting and weekly claims tests. [Original proposal](docs/proposal.pdf) · [Research and validation](docs/research-and-validation.md) · [Weekly claims ablation](docs/claims-signal-validation.md)
 

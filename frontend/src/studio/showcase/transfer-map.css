@@ -1,0 +1,164 @@
+.transfer-map {
+  --map-text: #eeedee;
+  --map-muted: #aaa8af;
+  --map-line: #303035;
+  --map-grid: #202025;
+  color: var(--map-text);
+  background: #141416;
+  min-width: 0;
+  border-radius: 8px 8px 0 0;
+}
+.transfer-header, .transfer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 48px;
+  padding: 5px 15px;
+  background: #1c1c1e;
+}
+.transfer-header { border-bottom: 1px solid var(--map-line); border-radius: inherit; }
+.transfer-heading, .transfer-tools { display: flex; align-items: center; gap: 7px; }
+.transfer-heading svg { color: #a7a3aa; }
+.transfer-heading h2 { color: var(--map-text); font: 630 13px/1.15 var(--display); }
+.transfer-heading span { margin-left: 4px; padding-left: 9px; border-left: 1px solid #3b3a3f; color: var(--map-muted); font: 10px var(--mono); }
+.transfer-tools { gap: 4px; }
+.transfer-tools .workspace-segments { margin-right: 3px; }
+.transfer-tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: 29px;
+  min-height: 28px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #b2afb7;
+}
+.transfer-tool:not(:disabled):hover { color: #f4e7d9; background: #2b2827; }
+.transfer-tool[aria-pressed='true'] { background: #312820; color: #efc99d; border-color: #604f40; }
+.transfer-mobile-signal { display: none; color: #ead4bc; font-size: 10px; font-weight: 600; }
+
+.transfer-canvas {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, calc(100dvh - 374px), 500px);
+  overflow: clip;
+  isolation: isolate;
+  background-color: #131315;
+  background-image:
+    linear-gradient(90deg, #a5a0b206 26%, transparent 26%),
+    radial-gradient(circle, #424048 1px, transparent 1.35px),
+    linear-gradient(90deg, var(--map-grid) 1px, transparent 1px),
+    linear-gradient(var(--map-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px, 110px 110px, 110px 110px;
+  background-position: 0 0, 11px 11px, 0 0, 0 0;
+}
+.transfer-axis { position: absolute; z-index: 1; inset: 12px 0 auto; display: grid; grid-template-columns: 26% 74%; pointer-events: none; }
+.transfer-axis span { padding-left: 14px; color: #adaab2; font: 9px var(--mono); letter-spacing: .065em; text-transform: uppercase; }
+.transfer-canvas::before { content: ''; position: absolute; top: 0; bottom: 0; left: 26%; border-left: 1px dashed #35343b; }
+.transfer-canvas[data-compact] { background-size: 0 0, 22px 22px, 110px 110px, 110px 110px; }
+.transfer-canvas[data-compact]::before { display: none; }
+.transfer-canvas[data-compact] .transfer-axis { grid-template-columns: 1fr; }
+.transfer-canvas[data-compact] .transfer-axis span:first-child { padding-left: 11px; }
+.transfer-canvas[data-compact] .transfer-axis span:last-child { display: none; }
+.transfer-wires { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; }
+.transfer-inactive path, .transfer-route, .transfer-trail {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.transfer-inactive path { stroke: #74707d; stroke-width: 1.02px; opacity: .55; }
+.transfer-inactive.all-links path { opacity: .78; }
+.transfer-route { stroke: var(--path-ink); stroke-width: 1.45px; opacity: .81; }
+[data-kind='release'] .transfer-route { stroke-dasharray: 4 3; }
+[data-used='true'] .transfer-route { stroke-width: 2.5px; opacity: 1; }
+.transfer-port { fill: var(--path-ink); stroke: #151518; stroke-width: 1.4px; }
+[data-used='true'] .transfer-port { fill: #f6f7fa; stroke: var(--path-ink); stroke-width: 1.9px; }
+.transfer-trail { stroke: var(--path-ink); stroke-width: 3.3px; stroke-linecap: round; stroke-dasharray: .085 1.05; opacity: 0; animation: transfer-travel var(--packet-duration) linear var(--packet-delay) both; }
+.transfer-packet { fill: #eff4ff; stroke: var(--path-ink); stroke-width: 2px; vector-effect: non-scaling-stroke; opacity: 0; animation: transfer-packet var(--packet-duration) linear var(--packet-delay) both; }
+.transfer-arrival {
+  fill: none; stroke: var(--path-ink); stroke-width: 1.4px;
+  transform-box: fill-box; transform-origin: center; opacity: 0;
+  animation: transfer-arrival 340ms cubic-bezier(.16,1,.3,1) var(--arrival-delay) both;
+}
+@keyframes transfer-travel {
+  0% { stroke-dashoffset: .08; opacity: 0; }
+  15% { opacity: .9; }
+  85% { opacity: .9; }
+  100% { stroke-dashoffset: -.95; opacity: 0; }
+}
+@keyframes transfer-packet {
+  0%, 100% { opacity: 0; }
+  11%, 87% { opacity: 1; }
+}
+@keyframes transfer-arrival {
+  from { transform: scale(.45); opacity: .85; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+
+.transfer-node {
+  --node-ink: #bdb9c3;
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: var(--transfer-node-width);
+  height: var(--transfer-node-height);
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid #414048;
+  border-radius: 7px;
+  background: #222226;
+  color: var(--node-ink);
+  text-align: left;
+  box-shadow: 0 3px 8px #0003;
+}
+.transfer-node-icon { display: grid; place-items: center; flex: 0 0 27px; width: 27px; height: 27px; border: 1px solid #44424a; border-radius: 5px; background: #2b2a30; }
+.transfer-node strong, .transfer-node small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.transfer-node > div { min-width: 0; }
+.transfer-node strong { color: #ece9eb; font-size: 12px; line-height: 1.2; font-weight: 620; }
+.transfer-node small { color: #b1adb7; font-size: 10px; margin-top: 3px; }
+.transfer-source { border-color: #45434a; border-style: dashed; background: #1b1b20; }
+.transfer-source[data-state='Pending'] .transfer-node-icon { color: color-mix(in srgb, var(--node-ink) 74%, #28262b); }
+.transfer-source[data-state='Pending'] strong { color: #cfccd3; }
+.transfer-source[data-state='Used in forecast'] { border-style: solid; }
+.transfer-source[data-state='Used in forecast'] small { color: var(--node-ink); }
+.transfer-actor[data-forecaster] { --node-ink: #efc99d; background: #302720; border-color: #8a6a4e; box-shadow: 0 0 0 3px #dba96e12, 0 2px 12px #0006; }
+.transfer-actor[data-forecaster] .transfer-node-icon { background: #403227; border-color: #6e563f; }
+.transfer-actor[data-forecaster] small { color: #ebc49a; font-weight: 600; }
+.transfer-actor:hover, .transfer-actor[aria-pressed='true'] { border-color: #d7af83; background: #342a25; }
+.transfer-led { position: absolute; right: 5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: #8bc4ad; }
+.transfer-footer {
+  border-top: 1px solid var(--map-line);
+  min-height: 34px;
+  color: var(--map-muted);
+  font-size: 10px;
+}
+.transfer-footer > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+.transfer-footer span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.transfer-footer i { display: inline-block; width: 13px; border-top: 1px solid #a5a3ad; }
+.transfer-footer .transfer-legend-release { border-top-style: dashed; }
+.transfer-footer .transfer-legend-used { border-top-width: 2.5px; border-top-color: #e6c09b; }
+.transfer-count { font-family: var(--mono); }
+
+@media (max-width: 820px) {
+  .transfer-mobile-signal { display: inline; }
+}
+@media (max-width: 580px) {
+  .transfer-header, .transfer-footer { padding-inline: 9px; gap: 4px 8px; }
+  .transfer-header { min-height: 39px; }
+  .transfer-canvas { height: clamp(288px, 72vw, 343px); }
+}
+.transfer-canvas[data-compact] .transfer-node { padding-inline: 5px; gap: 5px; }
+.transfer-canvas[data-compact] .transfer-node-icon { flex-basis: 18px; width: 18px; height: 20px; }
+.transfer-canvas[data-compact] .transfer-node-icon svg { width: 12px; }
+.transfer-canvas[data-compact] .transfer-node strong { font-size: 10px; }
+.transfer-canvas[data-compact] .transfer-node small { font-size: 9px; }
+@media (max-width: 400px) {
+  .transfer-header:has(.workspace-segments) .transfer-mobile-signal { display: none; }
+  .transfer-heading > svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .transfer-trail, .transfer-packet, .transfer-arrival { animation: none; display: none; }
+}

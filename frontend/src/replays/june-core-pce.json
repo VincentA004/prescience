@@ -1,0 +1,2179 @@
+{
+  "event_id": "KXPCECORE-26JUN-T0.2",
+  "checkpoint_sha256": "cb9498550258b4b27aa1e5a6134ccecd5390e029e37286fbb1e3b3f9e6f10f85",
+  "ensemble_sha256": "0868fb7d1ab0f33c281967e4ef66a845cd61926baff7c76d919412f7be257cf2",
+  "actors": {
+    "analyst": {
+      "role": "analyst",
+      "prior": 0.5
+    },
+    "editor": {
+      "role": "editor",
+      "prior": 0.5
+    },
+    "observer": {
+      "role": "moderator",
+      "prior": 0.0
+    },
+    "reader": {
+      "role": "resident",
+      "prior": 0.5
+    },
+    "reporter": {
+      "role": "reporter",
+      "prior": 0.0
+    },
+    "researcher": {
+      "role": "organizer",
+      "prior": 0.0
+    }
+  },
+  "followers": {
+    "analyst": [
+      "editor",
+      "researcher"
+    ],
+    "editor": [
+      "reader",
+      "observer"
+    ],
+    "observer": [
+      "reporter",
+      "reader"
+    ],
+    "reader": [
+      "observer",
+      "editor"
+    ],
+    "reporter": [
+      "analyst",
+      "researcher",
+      "observer"
+    ],
+    "researcher": [
+      "analyst",
+      "editor"
+    ]
+  },
+  "frames": [
+    {
+      "tick": 0,
+      "actors": {
+        "analyst": {
+          "before": 0.5,
+          "after": 0.5,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.5,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.0,
+          "after": 0.0,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.5,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reporter": {
+          "before": 0.0,
+          "after": 0.0,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "researcher": {
+          "before": 0.0,
+          "after": 0.0,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        }
+      },
+      "events": [],
+      "probability": 0.25,
+      "direct_source": null
+    },
+    {
+      "tick": 1,
+      "actors": {
+        "analyst": {
+          "before": 0.5,
+          "after": 0.5,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.5,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.0,
+          "after": 0.0,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.5,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reporter": {
+          "before": 0.0,
+          "after": 0.01058388157894737,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 1,
+              "attended": 1,
+              "via": null
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": null,
+              "reason": "evidence_considered",
+              "trust": 0.65,
+              "weight": 0.5850000000000001,
+              "probability_before": 0.0,
+              "probability_after": 0.01058388157894737
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "reporter",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "researcher": {
+          "before": 0.0,
+          "after": 0.0,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        }
+      },
+      "events": [
+        {
+          "kind": "release",
+          "source": "bls-core_cpi-2026-06",
+          "sender": null,
+          "recipients": [
+            "reporter"
+          ],
+          "outcome": null
+        }
+      ],
+      "probability": 0.018092105263157895,
+      "direct_source": "bls-core_cpi-2026-06"
+    },
+    {
+      "tick": 2,
+      "actors": {
+        "analyst": {
+          "before": 0.5,
+          "after": 0.30657421875,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "reporter",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.40137500000000004,
+              "probability_before": 0.5,
+              "probability_after": 0.30657421875
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "analyst",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.5,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.0,
+          "after": 0.006497327302631579,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "reporter",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.359125,
+              "probability_before": 0.0,
+              "probability_after": 0.006497327302631579
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "observer",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.5,
+          "memory": [],
+          "remaining_shares": 2,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reporter": {
+          "before": 0.01058388157894737,
+          "after": 0.01058388157894737,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 1,
+              "attended": 1,
+              "via": null
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "researcher": {
+          "before": 0.0,
+          "after": 0.005962253289473685,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "reporter",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.32955000000000007,
+              "probability_before": 0.0,
+              "probability_after": 0.005962253289473685
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "researcher",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        }
+      },
+      "events": [
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "reporter",
+          "recipients": [
+            "analyst",
+            "observer",
+            "researcher"
+          ],
+          "outcome": null
+        }
+      ],
+      "probability": 0.018092105263157895,
+      "direct_source": "bls-core_cpi-2026-06"
+    },
+    {
+      "tick": 3,
+      "actors": {
+        "analyst": {
+          "before": 0.30657421875,
+          "after": 0.30657421875,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.32693482730263157,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "researcher"
+            }
+          ],
+          "remaining_shares": 2,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "researcher",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.359125,
+              "probability_before": 0.5,
+              "probability_after": 0.32693482730263157
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.006497327302631579,
+          "after": 0.006497327302631579,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.3534036184210526,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "observer"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "observer",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.3042,
+              "probability_before": 0.5,
+              "probability_after": 0.3534036184210526
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "reader",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "reporter": {
+          "before": 0.01058388157894737,
+          "after": 0.01058388157894737,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 1,
+              "attended": 1,
+              "via": null
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "researcher": {
+          "before": 0.005962253289473685,
+          "after": 0.005962253289473685,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        }
+      },
+      "events": [
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "observer",
+          "recipients": [
+            "reader",
+            "reporter"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "researcher",
+          "recipients": [
+            "analyst",
+            "editor"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "analyst",
+          "recipients": [
+            "editor",
+            "researcher"
+          ],
+          "outcome": null
+        }
+      ],
+      "probability": 0.018092105263157895,
+      "direct_source": "bls-core_cpi-2026-06"
+    },
+    {
+      "tick": 3,
+      "actors": {
+        "analyst": {
+          "before": 0.30657421875,
+          "after": 0.30657421875,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.32693482730263157,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "analyst"
+            }
+          ],
+          "remaining_shares": 2,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "analyst",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.359125,
+              "probability_before": 0.5,
+              "probability_after": 0.32693482730263157
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.006497327302631579,
+          "after": 0.006497327302631579,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.3534036184210526,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "observer"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "observer",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.3042,
+              "probability_before": 0.5,
+              "probability_after": 0.3534036184210526
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "reader",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "reporter": {
+          "before": 0.01058388157894737,
+          "after": 0.01058388157894737,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 1,
+              "attended": 1,
+              "via": null
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "researcher": {
+          "before": 0.005962253289473685,
+          "after": 0.005962253289473685,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        }
+      },
+      "events": [
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "analyst",
+          "recipients": [
+            "editor",
+            "researcher"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "researcher",
+          "recipients": [
+            "analyst",
+            "editor"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "observer",
+          "recipients": [
+            "reader",
+            "reporter"
+          ],
+          "outcome": null
+        }
+      ],
+      "probability": 0.018092105263157895,
+      "direct_source": "bls-core_cpi-2026-06"
+    },
+    {
+      "tick": 3,
+      "actors": {
+        "analyst": {
+          "before": 0.30657421875,
+          "after": 0.30657421875,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.32693482730263157,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "analyst"
+            }
+          ],
+          "remaining_shares": 2,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "analyst",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.359125,
+              "probability_before": 0.5,
+              "probability_after": 0.32693482730263157
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.006497327302631579,
+          "after": 0.006497327302631579,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.3534036184210526,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "observer"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "observer",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.3042,
+              "probability_before": 0.5,
+              "probability_after": 0.3534036184210526
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "reader",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "reporter": {
+          "before": 0.01058388157894737,
+          "after": 0.01058388157894737,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 1,
+              "attended": 1,
+              "via": null
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "researcher": {
+          "before": 0.005962253289473685,
+          "after": 0.005962253289473685,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        }
+      },
+      "events": [
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "observer",
+          "recipients": [
+            "reader",
+            "reporter"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "analyst",
+          "recipients": [
+            "editor",
+            "researcher"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "researcher",
+          "recipients": [
+            "analyst",
+            "editor"
+          ],
+          "outcome": null
+        }
+      ],
+      "probability": 0.018092105263157895,
+      "direct_source": "bls-core_cpi-2026-06"
+    },
+    {
+      "tick": 3,
+      "actors": {
+        "analyst": {
+          "before": 0.30657421875,
+          "after": 0.30657421875,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.32693482730263157,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "researcher"
+            }
+          ],
+          "remaining_shares": 2,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "researcher",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.359125,
+              "probability_before": 0.5,
+              "probability_after": 0.32693482730263157
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.006497327302631579,
+          "after": 0.006497327302631579,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.3534036184210526,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "observer"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "observer",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.3042,
+              "probability_before": 0.5,
+              "probability_after": 0.3534036184210526
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "reader",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "reporter": {
+          "before": 0.01058388157894737,
+          "after": 0.01058388157894737,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 1,
+              "attended": 1,
+              "via": null
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "researcher": {
+          "before": 0.005962253289473685,
+          "after": 0.005962253289473685,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        }
+      },
+      "events": [
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "researcher",
+          "recipients": [
+            "analyst",
+            "editor"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "observer",
+          "recipients": [
+            "reader",
+            "reporter"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "analyst",
+          "recipients": [
+            "editor",
+            "researcher"
+          ],
+          "outcome": null
+        }
+      ],
+      "probability": 0.018092105263157895,
+      "direct_source": "bls-core_cpi-2026-06"
+    },
+    {
+      "tick": 3,
+      "actors": {
+        "analyst": {
+          "before": 0.30657421875,
+          "after": 0.30657421875,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.32693482730263157,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "researcher"
+            }
+          ],
+          "remaining_shares": 2,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "researcher",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.359125,
+              "probability_before": 0.5,
+              "probability_after": 0.32693482730263157
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.006497327302631579,
+          "after": 0.006497327302631579,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.3534036184210526,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "observer"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "observer",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.3042,
+              "probability_before": 0.5,
+              "probability_after": 0.3534036184210526
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "reader",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "reporter": {
+          "before": 0.01058388157894737,
+          "after": 0.01058388157894737,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 1,
+              "attended": 1,
+              "via": null
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "researcher": {
+          "before": 0.005962253289473685,
+          "after": 0.005962253289473685,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        }
+      },
+      "events": [
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "researcher",
+          "recipients": [
+            "analyst",
+            "editor"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "analyst",
+          "recipients": [
+            "editor",
+            "researcher"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "observer",
+          "recipients": [
+            "reader",
+            "reporter"
+          ],
+          "outcome": null
+        }
+      ],
+      "probability": 0.018092105263157895,
+      "direct_source": "bls-core_cpi-2026-06"
+    },
+    {
+      "tick": 3,
+      "actors": {
+        "analyst": {
+          "before": 0.30657421875,
+          "after": 0.30657421875,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "editor": {
+          "before": 0.5,
+          "after": 0.32693482730263157,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "analyst"
+            }
+          ],
+          "remaining_shares": 2,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "analyst",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.359125,
+              "probability_before": 0.5,
+              "probability_after": 0.32693482730263157
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "observer": {
+          "before": 0.006497327302631579,
+          "after": 0.006497327302631579,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "reader": {
+          "before": 0.5,
+          "after": 0.3534036184210526,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 3,
+              "attended": 3,
+              "via": "observer"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "priority": 0.9,
+              "reason": "attended"
+            }
+          ],
+          "effects": [
+            {
+              "source_id": "bls-core_cpi-2026-06",
+              "claim": "bls-core_cpi-2026-06",
+              "origin": "BLS",
+              "via": "observer",
+              "reason": "evidence_considered",
+              "trust": 0.42250000000000004,
+              "weight": 0.3042,
+              "probability_before": 0.5,
+              "probability_after": 0.3534036184210526
+            }
+          ],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": {
+            "action": "share",
+            "policy": "actor_state",
+            "actor_id": "reader",
+            "offered_source": "bls-core_cpi-2026-06"
+          }
+        },
+        "reporter": {
+          "before": 0.01058388157894737,
+          "after": 0.01058388157894737,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 1,
+              "attended": 1,
+              "via": null
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        },
+        "researcher": {
+          "before": 0.005962253289473685,
+          "after": 0.005962253289473685,
+          "memory": [
+            {
+              "source": "bls-core_cpi-2026-06",
+              "observed": 2,
+              "attended": 2,
+              "via": "reporter"
+            }
+          ],
+          "remaining_shares": 1,
+          "attention": [],
+          "effects": [],
+          "affect": {
+            "amusement": 0.0,
+            "anger": 0.0,
+            "contentment": 0.0,
+            "fear": 0.0,
+            "neutral": 1.0,
+            "sadness": 0.0,
+            "surprise": 0.0
+          },
+          "sharing": null
+        }
+      },
+      "events": [
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "analyst",
+          "recipients": [
+            "editor",
+            "researcher"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "observer",
+          "recipients": [
+            "reader",
+            "reporter"
+          ],
+          "outcome": null
+        },
+        {
+          "kind": "share",
+          "source": "bls-core_cpi-2026-06",
+          "sender": "researcher",
+          "recipients": [
+            "analyst",
+            "editor"
+          ],
+          "outcome": null
+        }
+      ],
+      "probability": 0.018092105263157895,
+      "direct_source": "bls-core_cpi-2026-06"
+    }
+  ],
+  "futures": [
+    {
+      "number": 1,
+      "pair": 1,
+      "arm": "baseline",
+      "seed": "17135806035161459689",
+      "job_id": "d4ce5f162cb4641f4093db18a2f1d4337e042ec3efbd4c38d567e5323ff53951",
+      "journal_sha256": "440911628228d49d8bf473b0d605f72a4f0ff2d29cbdff38290caf6151f65467",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "number": 2,
+      "pair": 2,
+      "arm": "baseline",
+      "seed": "14616272678031125708",
+      "job_id": "e94db822190e4ce842ef39756a10d186b9194c3e21b6427c5d8e182518950bc1",
+      "journal_sha256": "7af8dd983f6e8de4537e2681b6af9567905060773b037045be5a0164f524b1bb",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "number": 3,
+      "pair": 3,
+      "arm": "baseline",
+      "seed": "13860561661763470486",
+      "job_id": "6b2522f26acfd3fc4bce34744da7f5e206e9740706b718c8deff76c86f4a924b",
+      "journal_sha256": "fbfbcdf262d1242336ed49ab8552a8bf2e5141c712911f68d43ced5d9a68137d",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "number": 4,
+      "pair": 4,
+      "arm": "baseline",
+      "seed": "6627972612655146093",
+      "job_id": "d5bb37ddae15950180e983fcded17043bc9928213d2773ba91fbbbdee50fcc65",
+      "journal_sha256": "1bbfa6b680f2acd607c3d793383a890b943344895e984be37941bae159a358bf",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "number": 5,
+      "pair": 5,
+      "arm": "baseline",
+      "seed": "15157619107266911320",
+      "job_id": "40fc7ccd5d6670c489d81fbff3d0c2c139d23c8d6722dcc3e1e39ddaefbd8785",
+      "journal_sha256": "e5bf61fc921d35e77a656a6bd07fd28647882b271b5062480280e1bd74c75436",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "number": 6,
+      "pair": 6,
+      "arm": "baseline",
+      "seed": "3756832456558104712",
+      "job_id": "40484083dace4c1bbda20dde441e6fd6f2dce2ac3e72802375212d6c4ec6d48b",
+      "journal_sha256": "fe4b4d79840fe7de0bb72f476037eb44806f14dc9e1f68bcd7381f1feddc34c4",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        6
+      ]
+    },
+    {
+      "number": 7,
+      "pair": 7,
+      "arm": "baseline",
+      "seed": "1829167778698869729",
+      "job_id": "f4d7b38acfabe450bbdc57c95fd0a67135bb27704884f8d5404b629c7cd6107b",
+      "journal_sha256": "4376d248ed73380ab590da6ba8e3bf252f1a27bb1c5c3155821e0842bd299b74",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        6
+      ]
+    },
+    {
+      "number": 8,
+      "pair": 8,
+      "arm": "baseline",
+      "seed": "5513426497239867921",
+      "job_id": "1bb7f0edb5dc9153eec8ac8159c5f2fab1257c5cdfc2c0fb98d0d5ca9c053a37",
+      "journal_sha256": "8bc59de3c8330e455b8bfd8094b3f130cb9204bbd7e4020b201f00447d8c3191",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "number": 9,
+      "pair": 9,
+      "arm": "baseline",
+      "seed": "15911731349954008766",
+      "job_id": "10ab26247846535e66ce3f0f9498806f0d86bbb58db41a4998c35afa87daa272",
+      "journal_sha256": "e12fb59076560fd9b787519655c02920b2d587e8aff294d1d0bdc4a84422834f",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "number": 10,
+      "pair": 10,
+      "arm": "baseline",
+      "seed": "11600768514853326252",
+      "job_id": "439e4781f61110af8e97e97656b901c5ab89bc886a53823eee51129b98988e2d",
+      "journal_sha256": "23c824c7a852200fa332792ba069caf05bdea2ea2c3039dc0d2151826d0d71c5",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        7
+      ]
+    },
+    {
+      "number": 11,
+      "pair": 11,
+      "arm": "baseline",
+      "seed": "6543002566495752066",
+      "job_id": "696501b70f44196a4fa0cfea5044cb8db23aee6296dff28b00105a4f1e7b5bec",
+      "journal_sha256": "bdba8d63d1cf6bf74fe2849f46031d129b2f643dcd8d5133bc09264052361571",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        8
+      ]
+    },
+    {
+      "number": 12,
+      "pair": 12,
+      "arm": "baseline",
+      "seed": "14977180824088456796",
+      "job_id": "e810334824bbfd90291f519b41628e8987d771269a3a74021c60968ae83ae828",
+      "journal_sha256": "efe507cb681548201d2a60a2612043807f88db30531c7e4caaa2e706969ad0b0",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        8
+      ]
+    },
+    {
+      "number": 13,
+      "pair": 13,
+      "arm": "baseline",
+      "seed": "6530408237534316429",
+      "job_id": "3ab59c00e49eead6d8ad8ef16b77815572547e5b6e5ac26bde5a1153ac14c12b",
+      "journal_sha256": "34f9c0ea866091dc580d01a879abd9f87f0f61dd713955c1ed85b737657514b3",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "number": 14,
+      "pair": 14,
+      "arm": "baseline",
+      "seed": "1525607744720179914",
+      "job_id": "bf6024a34a925e91d0faf9fc2fa1b830527f57cf7289ccb393b3dca7be2670d7",
+      "journal_sha256": "9ebe4ff23098305277ec45408973e0ef9a5b057b7180eec7351ffe0d9e321d32",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        6
+      ]
+    },
+    {
+      "number": 15,
+      "pair": 15,
+      "arm": "baseline",
+      "seed": "9326798093298891292",
+      "job_id": "919b9d2164a6638fbe0ab1abbd79948bf44d77955df9cde84c262707db07f7a7",
+      "journal_sha256": "be2d647663e98d4133891b9a620d9b515daa461f33f39fe22e8876332f63880c",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        8
+      ]
+    },
+    {
+      "number": 16,
+      "pair": 16,
+      "arm": "baseline",
+      "seed": "1844450608722681743",
+      "job_id": "039414271e9b4374568ce89e65b6319b51c3c3e92fb3d7cc5d4118c4f55d9947",
+      "journal_sha256": "565bc0a7354f48abcf423d3d232adeb840280d991097b96095904a5093f4ac86",
+      "probability": 0.018092105263157895,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ]
+}

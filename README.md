@@ -2,6 +2,10 @@
 
 Prescience is a **universe simulator for replayable forecasts and controlled what-if experiments**. It builds on [MiroFish](https://github.com/666ghj/MiroFish) and [OASIS](https://github.com/camel-ai/oasis). Actors see dated evidence, decide what to read or share, and update a forecast before a deadline.
 
+## Quick check
+
+With Python 3.11 or 3.12 and `uv`, run `uv sync --locked --project backend` once, then run `./check.sh` from the repository root. The check runs the fast Prescience pytest suite offline against bundled fixtures. The `start` baseline predates the Prescience engine and its tests.
+
 ## Two ways to use the engine
 
 - **Simulate many futures.** Start from one saved world and sample continuations under the same rules. Aggregate outcomes or probabilities across the runs and inspect the path behind any result.
@@ -93,3 +97,8 @@ In **Simulation**, select a future in the sidebar, step through the actor networ
 The original proposal tested whether TRIBE estimates support emotion-conditioned sharing. The held-out text readout reached 9 of 18 target directions and 5 of 18 neutral directions, against a required 12 in each category. The research notes preserve those experiments and subsequent forecasting and weekly claims tests. [Original proposal](docs/proposal.pdf) · [Research and validation](docs/research-and-validation.md) · [Weekly claims ablation](docs/claims-signal-validation.md)
 
 The `start` tag preserves the file tree of [upstream MiroFish commit `7657031`](https://github.com/666ghj/MiroFish/commit/7657031ac01184afe2cb220f5ee3545573b5e843). [License](LICENSE)
+
+## Credits / Agent Assistance
+
+- Vincent Allam led the project, designed the experiments, and reviewed the results.
+- Codex assisted with implementation, testing, and documentation.

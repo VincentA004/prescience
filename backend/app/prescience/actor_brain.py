@@ -187,7 +187,8 @@ class ActorBrain:
 
     def advance(self, tick: int, observations: Iterable[EvidenceView | Observation] = (), *,
                 priority_sources: frozenset[str] | None = None,
-                information_gain: Callable[[str, tuple[str, ...]], float] | None = None) -> dict:
+                information_gain: Callable[[str, tuple[str, ...]], float] | None = None,
+                attention_slots: int | None = None, reaction_intensity: float = 1.0) -> dict:
         if type(tick) is not int or tick <= self._last_tick:
             raise ValueError("Actor ticks must strictly increase from zero")
 
@@ -218,12 +219,13 @@ class ActorBrain:
             (entry for entry in self._memory.values() if entry.attended_tick is None), priority_sources
         )
         gain = {}
+        slots = self.profile.attention_slots if attention_slots is None else attention_slots
         if information_gain is not None and pending:
-            pending, gain = self._rank_by_information_gain(pending, information_gain)
-        attended, deferred = pending[:self.profile.attention_slots], pending[self.profile.attention_slots:]
+            pending, gain = self._rank_by_information_gain(pending, information_gain, slots)
+        attended, deferred = pending[:slots], pending[slots:]
         attention = [
             {"source_id": entry.evidence.id, "priority": self._engagement(entry),
-             "reason": "attended" if index < self.profile.attention_slots else "attention_limit"}
+             "reason": "attended" if index < slots else "attention_limit"}
             for index, entry in enumerate(pending)
         ]
         if priority_sources is not None:
@@ -236,7 +238,7 @@ class ActorBrain:
         for entry in attended:
             entry.attended_tick = tick
             self._affect = tuple(
-                current + UPDATE_GAIN * (stimulus - current)
+                current + UPDATE_GAIN * reaction_intensity * (stimulus - current)
                 for current, stimulus in zip(self._affect, entry.evidence.affect, strict=True)
             )
             effects.append(self._revise(entry))
@@ -250,12 +252,12 @@ class ActorBrain:
             "attention": attention, "effects": effects,
         }
 
-    def _rank_by_information_gain(self, pending, information_gain):
+    def _rank_by_information_gain(self, pending, information_gain, slots):
         """Choose greedily and condition each slot on what earlier slots will reveal."""
         known = self.attended_sources()
         chosen = []
         gains = {}
-        for slot in range(min(self.profile.attention_slots, len(pending))):
+        for slot in range(min(slots, len(pending))):
             scores = {entry.evidence.id: information_gain(entry.evidence.id, known) for entry in pending}
             # Preserve engagement order for equal information gain.
             best = max(range(len(pending)), key=lambda index: scores[pending[index].evidence.id])

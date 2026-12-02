@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 from math import erfc, fsum, isfinite, log2, sqrt
+from statistics import NormalDist
 
 import numpy as np
 
@@ -66,11 +67,11 @@ class JointReleaseModel:
             covariance = covariance - weights @ cross.T
         return mean, covariance
 
-    def estimate(self, observed, boundary):
+    def estimate(self, observed, boundary, *, shift=0.0):
         mean, covariance = self.conditional((TARGET,), observed)
-        return _tail(boundary, mean[0], covariance[0, 0])
+        return _tail(boundary, mean[0] + shift, covariance[0, 0])
 
-    def gain_bits(self, feature, observed, boundary):
+    def gain_bits(self, feature, observed, boundary, *, shift=0.0):
         if feature is None or feature in observed:
             return 0.0
         mean, covariance = self.conditional((TARGET, feature), observed)
@@ -79,13 +80,14 @@ class JointReleaseModel:
         if cross == 0:
             return 0.0
         posterior_variance = target_variance - cross ** 2 / report_variance
+        target_mean = mean[0] + shift
         # Integrate over the report's predictive distribution without reading its realized value.
         scale = cross * sqrt(2 / report_variance)
         expected_entropy = fsum(
-            weight * binary_entropy(_tail(boundary, mean[0] + scale * node, posterior_variance))
+            weight * binary_entropy(_tail(boundary, target_mean + scale * node, posterior_variance))
             for node, weight in QUADRATURE
         ) / sqrt(np.pi)
-        return max(0.0, binary_entropy(_tail(boundary, mean[0], target_variance)) - expected_entropy)
+        return max(0.0, binary_entropy(_tail(boundary, target_mean, target_variance)) - expected_entropy)
 
 
 def _tail(boundary, mean, variance):
@@ -131,22 +133,27 @@ class InformationForecaster:
     def _observed(self, source_ids):
         return dict(self.observations[key] for key in source_ids if key in self.observations)
 
-    def gain_bits(self, source_id, attended_source_ids):
+    def gain_bits(self, source_id, attended_source_ids, *, shift=0.0):
         feature, _ = self.observations.get(source_id, (None, None))
-        return self.model.gain_bits(feature, self._observed(attended_source_ids), self.boundary)
+        return self.model.gain_bits(feature, self._observed(attended_source_ids), self.boundary, shift=shift)
+
+    def subjective_shift(self, prior):
+        """Align the actor's model with their elicited threshold probability."""
+        mean, covariance = self.model.conditional((TARGET,), {})
+        return self.boundary + sqrt(covariance[0, 0]) * NormalDist().inv_cdf(prior) - mean[0]
 
     @property
     def prior_probability(self):
         return self.estimate(())
 
-    def estimate(self, source_ids):
-        return self.model.estimate(self._observed(source_ids), self.boundary)
+    def estimate(self, source_ids, *, shift=0.0):
+        return self.model.estimate(self._observed(source_ids), self.boundary, shift=shift)
 
-    def actor_forecast(self, brain, tick):
+    def actor_forecast(self, brain, tick, *, shift=0.0):
         sources = sorted(set(brain.attended_sources(through_tick=tick)) & self.observations.keys())
         return {
-            "probability_before": self.estimate(brain.attended_sources(through_tick=tick - 1)),
-            "probability_after": self.estimate(sources),
+            "probability_before": self.estimate(brain.attended_sources(through_tick=tick - 1), shift=shift),
+            "probability_after": self.estimate(sources, shift=shift),
             "attended_source_ids": sources,
         }
 

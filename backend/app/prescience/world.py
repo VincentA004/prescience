@@ -8,8 +8,9 @@ from typing import Literal
 from .round_journal import fingerprint
 from .state_engine import EMOTIONS, EmotionVector, validate_emotion_vector
 
-EventKind = Literal["release", "intervention", "share", "evidence_reply", "settlement"]
-EVENT_PRIORITY = {"release": 0, "intervention": 0, "share": 1, "evidence_reply": 1, "settlement": 2}
+EventKind = Literal["release", "archive_delivery", "intervention", "share", "evidence_reply", "settlement"]
+EVENT_PRIORITY = {"release": 0, "archive_delivery": 0, "intervention": 0, "share": 1,
+                  "evidence_reply": 1, "settlement": 2}
 FORWARDED_EVIDENCE = frozenset({"share", "evidence_reply"})
 NEUTRAL_AFFECT = tuple(float(emotion == "neutral") for emotion in EMOTIONS)
 
@@ -216,6 +217,10 @@ class WorldRuntime:
         if event.kind == "evidence_reply":
             if len(event.audience) != 1 or event.audience[0] not in self.groups or event.audience[0] == event.actor_id:
                 raise ValueError("An evidence reply requires exactly one other actor")
+            return event.audience
+        if event.kind == "archive_delivery":
+            if len(event.audience) != 1 or event.audience[0] not in self.groups:
+                raise ValueError("An archive delivery requires exactly one known recipient")
             return event.audience
         allowed = self.followers[event.actor_id] if event.kind == "share" else tuple(self.groups)
         if not event.audience:

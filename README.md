@@ -34,9 +34,9 @@ OASIS executes the social actions. Prescience controls the clock, who can receiv
 
 The demo asks whether **June 2026 core PCE inflation would exceed 0.2%**. The first published reading was **0.1%**, and the contract settled **No**. This is a retrospective replay with dated evidence and a separate settlement record. [Contract and evidence](backend/fixtures/macro_ensemble_validation/events.json) · [Settlements](backend/fixtures/macro_ensemble_validation/comparisons.json)
 
-1. **Simulation.** Pick one of the 16 futures and follow the reports through the actor network. The forecast starts at **36.81% Yes**, falls to **1.18%** when the Reporter reads core CPI, and closes at **0.77%** after the Reporter reads producer prices. The Reporter has one reading slot left and chooses the report with the largest expected reduction in uncertainty. Select **Ensemble** to see the aggregate. The delivery order varied across futures, and all 16 ended with the same forecast because the Reporter read the same evidence.
-2. **Timeline rewrite.** Move core CPI to after close and rerun the same seeds. The ensemble closes at **22.42% Yes**. Switch between the recorded and alternate timelines at the same tick to see how the forecast changes when CPI arrives too late.
-3. **Actor gain.** At T2, inspect the Researcher and Analyst to see their separate forecasts from the reports they read. Actor gain ranks reposts by expected information gain across followers, using simulated read receipts for reports the sender has also read. Switch to **Current engine** to compare the same future and tick. In June, each specialist had one report to share before close, so both policies delivered the same evidence and closed at **0.77% Yes**. [Verified paired replay](frontend/src/replays/june-sharing-comparison.json)
+1. **Replay.** Open `/forecasts`, select June Core PCE and Future 01, then go to T1. The forecast falls from **36.81% to 1.18% Yes** when Maya Chen reads June core CPI. Click the forecast change to open the report.
+2. **Inspect an agent.** Select Maya and advance to T2. The sidebar shows her belief before and after the tick, the report she read, and her recorded LLM interpretation.
+3. **Compare.** Move the scheduled June Core CPI delivery to T4 and run the 16 matched futures. At T1, the fork still shows **36.81% Yes** while the original shows **1.18% Yes**. The archive can deliver the report before the scheduled push, so scrub forward to see when it reaches Maya.
 
 ## Validation on 24 contracts
 
@@ -48,7 +48,7 @@ The validation set has one contract from each of three families for every refere
 
 These events fit the engine because they have explicit Yes/No settlement rules, dated public reports, and a cutoff for what the simulation can see. Core PCE lets us test how other releases, such as CPI and producer prices, reach the Reporter before PCE is published. The CPI and unemployment cases use previously released indicators to test the same evidence and attention rules on different economic targets. The frozen contract list records the cutoff and settlement rule for every case. [Validation set](backend/fixtures/macro_ensemble_validation/events.json) · [Dated candidate reports](backend/fixtures/macro_ensemble_validation/attention-evidence.csv)
 
-The table reports mean Brier scores on the same 24 retrospective contracts. Lower is better. Stock MiroFish and β=0 are archived controls. The latest Prescience variant uses the joint release model, additional pre-cutoff reports, information-gain attention, and Actor gain sharing.
+The table reports mean Brier scores on the same 24 retrospective contracts. Lower is better. Stock MiroFish and β=0 are archived controls. The Actor gain experiment used the joint release model, additional pre-cutoff reports, information-gain attention, and Actor gain sharing. [Current studio validation](backend/experiments/persona-layer/README.md#protected-forecaster-requests)
 
 | Event family | Stock MiroFish | β=0 control | Prescience (Actor gain) |
 | --- | ---: | ---: | ---: |
@@ -81,7 +81,7 @@ The benchmark commands write `comparison.json` with forecasts and scores. The Ju
 
 ## An illustrative bank fork
 
-In a fictional bank run, six depositors hear a rumor. Fork after tick zero and give two connected depositors a verified reserve statement in one branch. OASIS records who reposts it, and a cash ledger records withdrawals and failed payments. In the saved synthetic scenario, **1,024 of 1,024** baseline futures and **12 of 1,024** early-disclosure futures had a liquidity failure. The rates reflect the scenario's assumptions about depositor beliefs, incentives, and payment rules. Open `/bank` in the demo to inspect a matched pair. [Scenario](backend/fixtures/world_simulation/liquidity-run.json) · [Recorded results](docs/results.json)
+In a fictional bank run, six depositors hear a rumor. Fork after tick zero and give two connected depositors a verified reserve statement in one branch. OASIS records who reposts it, and a cash ledger records withdrawals and failed payments. In the saved synthetic scenario, **1,024 of 1,024** baseline futures and **12 of 1,024** early-disclosure futures had a liquidity failure. The rates reflect the scenario's assumptions about depositor beliefs, incentives, and payment rules. [Scenario](backend/fixtures/world_simulation/liquidity-run.json) · [Recorded results](docs/results.json)
 
 Run these commands from `backend` to reproduce a smaller bank ensemble.
 
@@ -102,7 +102,7 @@ The ensemble's `report.json` lists outcomes and representative replays. Run `uv 
 
 ## Other project resources
 
-The CPI-only replay is at `/forecasts`, and the matched attention-policy experiment is at `/forecasts?tab=fork`. The upstream MiroFish workspace is at `/mirofish`. For its simulation and graph workflows, copy `.env.example` to `.env`, configure LLM and Zep credentials, and run `npm run dev`. [Upstream setup](https://github.com/666ghj/MiroFish/blob/7657031ac01184afe2cb220f5ee3545573b5e843/README.md) · [Weekly claims ablation](docs/claims-signal-validation.md) · [License](LICENSE)
+The investigation studio opens on June core PCE at `/forecasts`. Choose a contract, then open Compare to edit a fork and replay it against the original on the same 16 coordinated-search seeds. The globe uses Natural Earth public-domain land and coastline geometry. The upstream MiroFish workspace is at `/mirofish`. For its simulation and graph workflows, copy `.env.example` to `.env`, configure LLM and Zep credentials, and run `npm run dev`. [Upstream setup](https://github.com/666ghj/MiroFish/blob/7657031ac01184afe2cb220f5ee3545573b5e843/README.md) · [Weekly claims ablation](docs/claims-signal-validation.md) · [License](LICENSE)
 
 ## Credits / Agent Assistance
 

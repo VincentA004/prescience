@@ -1,0 +1,867 @@
+{
+  "design": {
+    "model": "qwen3.5:9b",
+    "model_digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+    "master_seed": 1306,
+    "roster": {
+      "reporter": {
+        "role": "Release desk editor",
+        "city": "Washington, DC",
+        "timezone": "America/New_York",
+        "background": "Verifies official tables before publishing and prioritizes nationally representative releases.",
+        "experience_years": 20,
+        "shift_start": 8,
+        "discussion_style": "collaborative",
+        "sharing_probability": 0.833
+      },
+      "data": {
+        "role": "Statistical methods reviewer",
+        "city": "Dublin",
+        "timezone": "Europe/Dublin",
+        "background": "Checks release definitions, rounding and revisions. Distrusts forecasts built from one vivid anecdote.",
+        "experience_years": 14,
+        "shift_start": 7,
+        "discussion_style": "direct",
+        "sharing_probability": 0.77
+      },
+      "labor": {
+        "role": "Labor economist",
+        "city": "Chicago",
+        "timezone": "America/Chicago",
+        "background": "Studies hiring freezes, vacancies, quits and the gaps between household and employer surveys.",
+        "experience_years": 5,
+        "shift_start": 6,
+        "discussion_style": "direct",
+        "sharing_probability": 0.878
+      },
+      "trade": {
+        "role": "Trade economist",
+        "city": "London",
+        "timezone": "Europe/London",
+        "background": "Tracks shipping prices and import demand and tends to check whether domestic surveys agree.",
+        "experience_years": 9,
+        "shift_start": 8,
+        "discussion_style": "cautious",
+        "sharing_probability": 0.832
+      },
+      "services": {
+        "role": "Services-sector researcher",
+        "city": "Accra",
+        "timezone": "Africa/Accra",
+        "background": "Studies labor-intensive service firms and looks for corroboration across independent surveys.",
+        "experience_years": 14,
+        "shift_start": 6,
+        "discussion_style": "collaborative",
+        "sharing_probability": 0.785
+      },
+      "macro": {
+        "role": "Macro research associate",
+        "city": "Seoul",
+        "timezone": "Asia/Seoul",
+        "background": "Compares survey and hard-data releases and considers how base effects can distort apparent momentum.",
+        "experience_years": 13,
+        "shift_start": 9,
+        "discussion_style": "direct",
+        "sharing_probability": 0.836
+      },
+      "prices": {
+        "role": "Retail pricing analyst",
+        "city": "Atlanta",
+        "timezone": "America/New_York",
+        "background": "Tracks sticky shelf prices, freight costs and the difference between temporary promotions and lasting cuts.",
+        "experience_years": 15,
+        "shift_start": 9,
+        "discussion_style": "cautious",
+        "sharing_probability": 0.779
+      },
+      "smallbiz": {
+        "role": "Small-business researcher",
+        "city": "Austin",
+        "timezone": "America/Chicago",
+        "background": "Interviewed owners about rent, wage pressure and the seasonal variation in filling vacancies.",
+        "experience_years": 20,
+        "shift_start": 6,
+        "discussion_style": "collaborative",
+        "sharing_probability": 0.901
+      },
+      "markets": {
+        "role": "Rates strategist",
+        "city": "New York",
+        "timezone": "America/New_York",
+        "background": "Studies inflation surprises and knows individual indicators can be noisy and revised.",
+        "experience_years": 9,
+        "shift_start": 8,
+        "discussion_style": "collaborative",
+        "sharing_probability": 0.872
+      },
+      "consumer": {
+        "role": "Consumer credit analyst",
+        "city": "Toronto",
+        "timezone": "America/Toronto",
+        "background": "Follows household credit stress and distinguishes current consumer resilience from deteriorating margins.",
+        "experience_years": 7,
+        "shift_start": 8,
+        "discussion_style": "collaborative",
+        "sharing_probability": 0.887
+      },
+      "editor": {
+        "role": "Economics editor",
+        "city": "Los Angeles",
+        "timezone": "America/Los_Angeles",
+        "background": "Works a morning shift and waits for corroboration before forwarding a strong claim.",
+        "experience_years": 10,
+        "shift_start": 7,
+        "discussion_style": "collaborative",
+        "sharing_probability": 0.903
+      },
+      "union": {
+        "role": "Labor newsletter editor",
+        "city": "Mexico City",
+        "timezone": "America/Mexico_City",
+        "background": "Reads employment releases carefully and watches hours worked as a precursor to changes in employment.",
+        "experience_years": 13,
+        "shift_start": 9,
+        "discussion_style": "direct",
+        "sharing_probability": 0.881
+      },
+      "logistics": {
+        "role": "Logistics demand analyst",
+        "city": "Singapore",
+        "timezone": "Asia/Singapore",
+        "background": "Tracks freight volumes and notices supply shifts sooner than broader demand changes.",
+        "experience_years": 19,
+        "shift_start": 7,
+        "discussion_style": "collaborative",
+        "sharing_probability": 0.925
+      },
+      "policy": {
+        "role": "Monetary-policy researcher",
+        "city": "Boston",
+        "timezone": "America/New_York",
+        "background": "Studies persistence in service prices and separates changes in components from broad trends.",
+        "experience_years": 9,
+        "shift_start": 8,
+        "discussion_style": "collaborative",
+        "sharing_probability": 0.87
+      },
+      "producer": {
+        "role": "Manufacturing procurement lead",
+        "city": "Detroit",
+        "timezone": "America/Detroit",
+        "background": "Follows purchase orders and supplier quotes and has seen factory slowdowns reach payrolls late.",
+        "experience_years": 20,
+        "shift_start": 9,
+        "discussion_style": "cautious",
+        "sharing_probability": 0.822
+      },
+      "industrial": {
+        "role": "Industrial sector correspondent",
+        "city": "S\u00e3o Paulo",
+        "timezone": "America/Sao_Paulo",
+        "background": "Covers factory output and emphasizes the difference between local supplier stories and official statistics.",
+        "experience_years": 14,
+        "shift_start": 8,
+        "discussion_style": "cautious",
+        "sharing_probability": 0.819
+      }
+    },
+    "historical_base_rates": {
+      "headline_cpi": 0.5047454829060312,
+      "core_pce": 0.36812179904512166,
+      "unemployment": 0.5890132142090753
+    },
+    "date_blinded": true
+  },
+  "families": {
+    "headline_cpi": {
+      "role": {
+        "reporter": {
+          "probability_yes": 0.5,
+          "rationale": "Editorial focus remains neutral pending official release confirmation.",
+          "watch_for": "Official data confirming or refuting the monthly rise.",
+          "prompt_sha256": "89abbd08b3bbdb643966719a653d867fcc20f482d76104942a874141d1d7da4f",
+          "model_seed": 243053312
+        },
+        "data": {
+          "probability_yes": 0.51,
+          "rationale": "Statistical noise suggests slight upward bias near historical mean.",
+          "watch_for": "Seasonal adjustments masking underlying inflationary pressure trends.",
+          "prompt_sha256": "89abbd08b3bbdb643966719a653d867fcc20f482d76104942a874141d1d7da4f",
+          "model_seed": 243053312
+        },
+        "labor": {
+          "probability_yes": 0.48,
+          "rationale": "Wage growth decoupling from price increases may dampen CPI.",
+          "watch_for": "Employment reports indicating wage-driven inflationary pressure spikes.",
+          "prompt_sha256": "89abbd08b3bbdb643966719a653d867fcc20f482d76104942a874141d1d7da4f",
+          "model_seed": 243053312
+        },
+        "trade": {
+          "probability_yes": 0.52,
+          "rationale": "Import costs fluctuate independently of domestic service sector trends.",
+          "watch_for": "Global supply chain disruptions driving imported goods prices up.",
+          "prompt_sha256": "89abbd08b3bbdb643966719a653d867fcc20f482d76104942a874141d1d7da4f",
+          "model_seed": 243053312
+        },
+        "services": {
+          "probability_yes": 0.54,
+          "rationale": "Housing and healthcare weights often anchor monthly inflation higher.",
+          "watch_for": "Rent index revisions pushing headline numbers above threshold.",
+          "prompt_sha256": "89abbd08b3bbdb643966719a653d867fcc20f482d76104942a874141d1d7da4f",
+          "model_seed": 243053312
+        },
+        "macro": {
+          "probability_yes": 0.5,
+          "rationale": "Broad economic indicators suggest stability around the historical average.",
+          "watch_for": "Monetary policy shifts altering overall inflation trajectory expectations.",
+          "prompt_sha256": "89abbd08b3bbdb643966719a653d867fcc20f482d76104942a874141d1d7da4f",
+          "model_seed": 243053312
+        },
+        "prices": {
+          "probability_yes": 0.53,
+          "rationale": "Retail markups and energy volatility create inherent upward variance.",
+          "watch_for": "Gas station price hikes or food cost surges impacting data.",
+          "prompt_sha256": "89abbd08b3bbdb643966719a653d867fcc20f482d76104942a874141d1d7da4f",
+          "model_seed": 243053312
+        },
+        "smallbiz": {
+          "probability_yes": 0.49,
+          "rationale": "Small business pricing power is currently limited by demand softness.",
+          "watch_for": "Consumer spending slowdowns reducing pressure on retail prices.",
+          "prompt_sha256": "89abbd08b3bbdb643966719a653d867fcc20f482d76104942a874141d1d7da4f",
+          "model_seed": 243053312
+        },
+        "markets": {
+          "probability_yes": 0.51,
+          "rationale": "Rates strategists focus on core inflation trends rather than volatile monthly headline spikes.",
+          "watch_for": "Unexpected volatility in food or energy prices could shift expectations.",
+          "prompt_sha256": "d86d71b420f1b4d88719221f21c1c75ef5214c58da512338e4b61ffffe59592e",
+          "model_seed": 60999228
+        },
+        "consumer": {
+          "probability_yes": 0.52,
+          "rationale": "Consumer credit analysts monitor spending power but expect sticky prices to drive modest rises.",
+          "watch_for": "Retail sales data often precedes significant monthly inflation movements.",
+          "prompt_sha256": "d86d71b420f1b4d88719221f21c1c75ef5214c58da512338e4b61ffffe59592e",
+          "model_seed": 60999228
+        },
+        "editor": {
+          "probability_yes": 0.51,
+          "rationale": "Economics editors balance historical averages with current geopolitical risks affecting price stability.",
+          "watch_for": "Global supply chain disruptions may unexpectedly elevate headline inflation figures.",
+          "prompt_sha256": "d86d71b420f1b4d88719221f21c1c75ef5214c58da512338e4b61ffffe59592e",
+          "model_seed": 60999228
+        },
+        "union": {
+          "probability_yes": 0.58,
+          "rationale": "Labor newsletter editors anticipate wage pressures translating directly into higher consumer prices soon.",
+          "watch_for": "Strong employment reports often signal upcoming increases in service sector costs.",
+          "prompt_sha256": "d86d71b420f1b4d88719221f21c1c75ef5214c58da512338e4b61ffffe59592e",
+          "model_seed": 60999228
+        },
+        "logistics": {
+          "probability_yes": 0.53,
+          "rationale": "Logistics demand analysts track shipping costs which frequently feed into overall inflation metrics.",
+          "watch_for": "Freight rate fluctuations can cause temporary spikes in the headline CPI number.",
+          "prompt_sha256": "d86d71b420f1b4d88719221f21c1c75ef5214c58da512338e4b61ffffe59592e",
+          "model_seed": 60999228
+        },
+        "policy": {
+          "probability_yes": 0.5,
+          "rationale": "Monetary-policy researchers prioritize long-term stability and often discount short-term monthly noise.",
+          "watch_for": "Central bank commentary usually downplays single-month volatility in favor of trends.",
+          "prompt_sha256": "d86d71b420f1b4d88719221f21c1c75ef5214c58da512338e4b61ffffe59592e",
+          "model_seed": 60999228
+        },
+        "producer": {
+          "probability_yes": 0.54,
+          "rationale": "Manufacturing procurement leads see input cost increases that eventually pass to consumers.",
+          "watch_for": "Raw material price shocks often lag before appearing in final consumer data.",
+          "prompt_sha256": "d86d71b420f1b4d88719221f21c1c75ef5214c58da512338e4b61ffffe59592e",
+          "model_seed": 60999228
+        },
+        "industrial": {
+          "probability_yes": 0.52,
+          "rationale": "Industrial sector correspondents observe production slowdowns that might suppress rather than raise prices.",
+          "watch_for": "Energy price volatility remains the primary driver of unexpected monthly headline changes.",
+          "prompt_sha256": "d86d71b420f1b4d88719221f21c1c75ef5214c58da512338e4b61ffffe59592e",
+          "model_seed": 60999228
+        }
+      },
+      "profile": {
+        "reporter": {
+          "probability_yes": 0.51,
+          "rationale": "Prioritizes nationally representative data near the historical base rate without bias.",
+          "watch_for": "Official tables confirming the monthly headline change exceeds threshold.",
+          "prompt_sha256": "7e71cd38663af58a1e6a8294b11b35cd7664236fbd4e42fb744e2aff2861fbf8",
+          "model_seed": 243053312
+        },
+        "data": {
+          "probability_yes": 0.52,
+          "rationale": "Verifies rounding rules and definitions while maintaining strict adherence to base rates.",
+          "watch_for": "Rounding adjustments that might push the final reported figure higher.",
+          "prompt_sha256": "7e71cd38663af58a1e6a8294b11b35cd7664236fbd4e42fb744e2aff2861fbf8",
+          "model_seed": 243053312
+        },
+        "labor": {
+          "probability_yes": 0.51,
+          "rationale": "Focuses on hiring gaps and survey discrepancies rather than single vivid anecdotes.",
+          "watch_for": "Employer survey data showing wage pressure driving broader inflation metrics.",
+          "prompt_sha256": "7e71cd38663af58a1e6a8294b11b35cd7664236fbd4e42fb744e2aff2861fbf8",
+          "model_seed": 243053312
+        },
+        "trade": {
+          "probability_yes": 0.53,
+          "rationale": "Checks import demand and shipping costs to ensure domestic surveys align.",
+          "watch_for": "Shipping price spikes that could force domestic prices above expectations.",
+          "prompt_sha256": "7e71cd38663af58a1e6a8294b11b35cd7664236fbd4e42fb744e2aff2861fbf8",
+          "model_seed": 243053312
+        },
+        "services": {
+          "probability_yes": 0.51,
+          "rationale": "Looks for corroboration across independent surveys in labor-intensive service firms.",
+          "watch_for": "Independent survey data confirming rising costs in the services sector.",
+          "prompt_sha256": "7e71cd38663af58a1e6a8294b11b35cd7664236fbd4e42fb744e2aff2861fbf8",
+          "model_seed": 243053312
+        },
+        "macro": {
+          "probability_yes": 0.51,
+          "rationale": "Considers base effects distorting momentum while comparing hard data to surveys.",
+          "watch_for": "Base effect corrections that might reveal true underlying inflation trends.",
+          "prompt_sha256": "7e71cd38663af58a1e6a8294b11b35cd7664236fbd4e42fb744e2aff2861fbf8",
+          "model_seed": 243053312
+        },
+        "prices": {
+          "probability_yes": 0.52,
+          "rationale": "Tracks sticky shelf prices and freight costs distinguishing temporary from lasting cuts.",
+          "watch_for": "Freight cost increases that sustain shelf prices above previous month levels.",
+          "prompt_sha256": "7e71cd38663af58a1e6a8294b11b35cd7664236fbd4e42fb744e2aff2861fbf8",
+          "model_seed": 243053312
+        },
+        "smallbiz": {
+          "probability_yes": 0.51,
+          "rationale": "Interviews owners about rent and wage pressure influencing seasonal vacancy filling.",
+          "watch_for": "Rent increases reported by small business owners driving overall price rises.",
+          "prompt_sha256": "7e71cd38663af58a1e6a8294b11b35cd7664236fbd4e42fb744e2aff2861fbf8",
+          "model_seed": 243053312
+        },
+        "markets": {
+          "probability_yes": 0.5,
+          "rationale": "Inflation data is noisy and often revised, so I stick near the historical base rate.",
+          "watch_for": "Unexpected volatility in individual components could shift the final headline number.",
+          "prompt_sha256": "230f23634d9414e11414e738d2aeaf48068732c4d6e55478486c91b35792d446",
+          "model_seed": 60999228
+        },
+        "consumer": {
+          "probability_yes": 0.51,
+          "rationale": "Household credit stress is rising but current resilience suggests prices may hold steady.",
+          "watch_for": "Deteriorating consumer margins could eventually force a sharper drop in spending power.",
+          "prompt_sha256": "230f23634d9414e11414e738d2aeaf48068732c4d6e55478486c91b35792d446",
+          "model_seed": 60999228
+        },
+        "editor": {
+          "probability_yes": 0.5,
+          "rationale": "I wait for corroboration before claiming a rise, so I remain neutral initially.",
+          "watch_for": "Need to see consistent data across sectors before confirming a monthly increase.",
+          "prompt_sha256": "230f23634d9414e11414e738d2aeaf48068732c4d6e55478486c91b35792d446",
+          "model_seed": 60999228
+        },
+        "union": {
+          "probability_yes": 0.52,
+          "rationale": "Employment releases often lag behind wage pressures, which might push CPI higher soon.",
+          "watch_for": "Hours worked data is a key precursor to potential employment and price shifts.",
+          "prompt_sha256": "230f23634d9414e11414e738d2aeaf48068732c4d6e55478486c91b35792d446",
+          "model_seed": 60999228
+        },
+        "logistics": {
+          "probability_yes": 0.53,
+          "rationale": "Freight volumes show supply shifts early, but broader demand changes lag behind.",
+          "watch_for": "Supply chain bottlenecks could temporarily inflate prices before official statistics catch up.",
+          "prompt_sha256": "230f23634d9414e11414e738d2aeaf48068732c4d6e55478486c91b35792d446",
+          "model_seed": 60999228
+        },
+        "policy": {
+          "probability_yes": 0.51,
+          "rationale": "Service price persistence is high, but separating components from broad trends is key.",
+          "watch_for": "Specific service sector data might diverge from the overall headline inflation rate.",
+          "prompt_sha256": "230f23634d9414e11414e738d2aeaf48068732c4d6e55478486c91b35792d446",
+          "model_seed": 60999228
+        },
+        "producer": {
+          "probability_yes": 0.49,
+          "rationale": "Factory slowdowns reach payrolls late, so current quotes suggest a softer reading.",
+          "watch_for": "Supplier quote trends often precede official manufacturing data releases by several weeks.",
+          "prompt_sha256": "230f23634d9414e11414e738d2aeaf48068732c4d6e55478486c91b35792d446",
+          "model_seed": 60999228
+        },
+        "industrial": {
+          "probability_yes": 0.5,
+          "rationale": "Local supplier stories differ from official stats, so I assume no immediate rise.",
+          "watch_for": "Discrepancies between local factory output and national statistics could alter the final figure.",
+          "prompt_sha256": "230f23634d9414e11414e738d2aeaf48068732c4d6e55478486c91b35792d446",
+          "model_seed": 60999228
+        }
+      }
+    },
+    "core_pce": {
+      "role": {
+        "reporter": {
+          "probability_yes": 0.37,
+          "rationale": "Editor expects release near historical average without specific event triggers.",
+          "watch_for": "Unexpected headline inflation data shifting market expectations significantly.",
+          "prompt_sha256": "bce793bbb96beaeec77b382d183e81fbab248329d2f4e41adb014caac0734c5e",
+          "model_seed": 90835108
+        },
+        "data": {
+          "probability_yes": 0.37,
+          "rationale": "Statistical review suggests probability aligns strictly with long-term historical base rate.",
+          "watch_for": "Revisions to prior months altering the calculated monthly change metric.",
+          "prompt_sha256": "bce793bbb96beaeec77b382d183e81fbab248329d2f4e41adb014caac0734c5e",
+          "model_seed": 90835108
+        },
+        "labor": {
+          "probability_yes": 0.38,
+          "rationale": "Wage growth trends often drive core PCE but remain volatile this quarter.",
+          "watch_for": "Job creation numbers indicating stronger or weaker service sector demand.",
+          "prompt_sha256": "bce793bbb96beaeec77b382d183e81fbab248329d2f4e41adb014caac0734c5e",
+          "model_seed": 90835108
+        },
+        "trade": {
+          "probability_yes": 0.36,
+          "rationale": "Trade costs are excluded from core PCE so import data matters less.",
+          "watch_for": "Supply chain disruptions causing unexpected price spikes in non-traded goods.",
+          "prompt_sha256": "bce793bbb96beaeec77b382d183e81fbab248329d2f4e41adb014caac0734c5e",
+          "model_seed": 90835108
+        },
+        "services": {
+          "probability_yes": 0.42,
+          "rationale": "Services sector dominates core PCE and recent hiring suggests slight upward bias.",
+          "watch_for": "Housing rent indices which heavily influence the overall services component.",
+          "prompt_sha256": "bce793bbb96beaeec77b382d183e81fbab248329d2f4e41adb014caac0734c5e",
+          "model_seed": 90835108
+        },
+        "macro": {
+          "probability_yes": 0.37,
+          "rationale": "Macro view remains neutral pending confirmation of inflation trajectory from recent data.",
+          "watch_for": "Federal Reserve commentary hinting at policy shifts based on new prints.",
+          "prompt_sha256": "bce793bbb96beaeec77b382d183e81fbab248329d2f4e41adb014caac0734c5e",
+          "model_seed": 90835108
+        },
+        "prices": {
+          "probability_yes": 0.39,
+          "rationale": "Retail pricing analysts see modest pressure but exclude volatile food energy.",
+          "watch_for": "Utility bill adjustments which are a significant component of core basket.",
+          "prompt_sha256": "bce793bbb96beaeec77b382d183e81fbab248329d2f4e41adb014caac0734c5e",
+          "model_seed": 90835108
+        },
+        "smallbiz": {
+          "probability_yes": 0.35,
+          "rationale": "Small business owners report flat pricing power suggesting limited month-over-month rise.",
+          "watch_for": "Local input cost surveys revealing hidden inflationary pressures in supply chains.",
+          "prompt_sha256": "bce793bbb96beaeec77b382d183e81fbab248329d2f4e41adb014caac0734c5e",
+          "model_seed": 90835108
+        },
+        "markets": {
+          "probability_yes": 0.37,
+          "rationale": "Rates strategist views core PCE as sticky but sees no immediate catalyst for a sharp monthly jump.",
+          "watch_for": "Watch for unexpected wage data or supply chain disruptions driving inflation higher.",
+          "prompt_sha256": "fdf4d86aca7ec615dfc067f868c402b1f6bbc5075d13c781b388f24b8d25431a",
+          "model_seed": 47333839
+        },
+        "consumer": {
+          "probability_yes": 0.35,
+          "rationale": "Consumer credit analyst expects muted spending growth given current high interest rates and cautious household balance sheets.",
+          "watch_for": "Monitor retail sales reports for signs of accelerated price increases in services.",
+          "prompt_sha256": "fdf4d86aca7ec615dfc067f868c402b1f6bbc5075d13c781b388f24b8d25431a",
+          "model_seed": 47333839
+        },
+        "editor": {
+          "probability_yes": 0.38,
+          "rationale": "Economics editor notes historical volatility but lacks specific data to justify a significant upside deviation today.",
+          "watch_for": "Look for geopolitical tensions or energy price spikes that could alter the monthly trend.",
+          "prompt_sha256": "fdf4d86aca7ec615dfc067f868c402b1f6bbc5075d13c781b388f24b8d25431a",
+          "model_seed": 47333839
+        },
+        "union": {
+          "probability_yes": 0.42,
+          "rationale": "Labor newsletter editor anticipates wage pressures may eventually feed into prices despite recent cooling in hiring.",
+          "watch_for": "Track upcoming collective bargaining agreements that could signal broader wage-price spiral risks.",
+          "prompt_sha256": "fdf4d86aca7ec615dfc067f868c402b1f6bbc5075d13c781b388f24b8d25431a",
+          "model_seed": 47333839
+        },
+        "logistics": {
+          "probability_yes": 0.34,
+          "rationale": "Logistics demand analyst sees stable shipping costs and inventory levels reducing the likelihood of a sudden price surge.",
+          "watch_for": "Observe freight rate fluctuations or port congestion issues that might unexpectedly push prices up.",
+          "prompt_sha256": "fdf4d86aca7ec615dfc067f868c402b1f6bbc5075d13c781b388f24b8d25431a",
+          "model_seed": 47333839
+        },
+        "policy": {
+          "probability_yes": 0.36,
+          "rationale": "Monetary-policy researcher expects the Fed to prefer stability, making a large monthly jump less probable without new shocks.",
+          "watch_for": "Watch for fiscal stimulus announcements or regulatory changes that could artificially inflate core measures.",
+          "prompt_sha256": "fdf4d86aca7ec615dfc067f868c402b1f6bbc5075d13c781b388f24b8d25431a",
+          "model_seed": 47333839
+        },
+        "producer": {
+          "probability_yes": 0.39,
+          "rationale": "Manufacturing procurement lead notes input costs are stabilizing, limiting the chance of a rapid pass-through to consumer prices.",
+          "watch_for": "Check for raw material shortages or exchange rate shifts affecting imported goods prices.",
+          "prompt_sha256": "fdf4d86aca7ec615dfc067f868c402b1f6bbc5075d13c781b388f24b8d25431a",
+          "model_seed": 47333839
+        },
+        "industrial": {
+          "probability_yes": 0.37,
+          "rationale": "Industrial sector correspondent expects steady demand but warns that supply constraints could occasionally trigger temporary spikes.",
+          "watch_for": "Monitor factory output reports for bottlenecks that might force producers to raise prices quickly.",
+          "prompt_sha256": "fdf4d86aca7ec615dfc067f868c402b1f6bbc5075d13c781b388f24b8d25431a",
+          "model_seed": 47333839
+        }
+      },
+      "profile": {
+        "reporter": {
+          "probability_yes": 0.37,
+          "rationale": "Base rate applies as no specific release data alters the prior expectation.",
+          "watch_for": "Official table verification before final publication of numbers.",
+          "prompt_sha256": "823c45c735dede03ddac294b606080139f4e142a2a79862fb19b6706776a01c1",
+          "model_seed": 90835108
+        },
+        "data": {
+          "probability_yes": 0.36,
+          "rationale": "Rounding rules and definitions often suppress small movements near zero change.",
+          "watch_for": "Strict threshold rounding may hide slight underlying inflation increases.",
+          "prompt_sha256": "823c45c735dede03ddac294b606080139f4e142a2a79862fb19b6706776a01c1",
+          "model_seed": 90835108
+        },
+        "labor": {
+          "probability_yes": 0.37,
+          "rationale": "Hiring freezes and vacancy gaps suggest wage pressure remains muted currently.",
+          "watch_for": "Discrepancies between household and employer surveys regarding job openings.",
+          "prompt_sha256": "823c45c735dede03ddac294b606080139f4e142a2a79862fb19b6706776a01c1",
+          "model_seed": 90835108
+        },
+        "trade": {
+          "probability_yes": 0.35,
+          "rationale": "Import demand checks show domestic surveys often disagree on price trends.",
+          "watch_for": "Shipping prices and import data may contradict domestic survey results.",
+          "prompt_sha256": "823c45c735dede03ddac294b606080139f4e142a2a79862fb19b6706776a01c1",
+          "model_seed": 90835108
+        },
+        "services": {
+          "probability_yes": 0.37,
+          "rationale": "Labor-intensive firms show mixed signals without corroborating independent survey data.",
+          "watch_for": "Corroboration across independent surveys needed to confirm sector-wide price rises.",
+          "prompt_sha256": "823c45c735dede03ddac294b606080139f4e142a2a79862fb19b6706776a01c1",
+          "model_seed": 90835108
+        },
+        "macro": {
+          "probability_yes": 0.36,
+          "rationale": "Base effects distort apparent momentum making a rise over threshold unlikely.",
+          "watch_for": "How base effects distort apparent momentum in recent survey releases.",
+          "prompt_sha256": "823c45c735dede03ddac294b606080139f4e142a2a79862fb19b6706776a01c1",
+          "model_seed": 90835108
+        },
+        "prices": {
+          "probability_yes": 0.37,
+          "rationale": "Sticky shelf prices and freight costs limit immediate month-over-month percentage gains.",
+          "watch_for": "Difference between temporary promotions and lasting cuts in retail pricing.",
+          "prompt_sha256": "823c45c735dede03ddac294b606080139f4e142a2a79862fb19b6706776a01c1",
+          "model_seed": 90835108
+        },
+        "smallbiz": {
+          "probability_yes": 0.37,
+          "rationale": "Seasonal vacancy filling variations and rent pressures do not guarantee a rise.",
+          "watch_for": "Seasonal variation in filling vacancies affecting small business cost reports.",
+          "prompt_sha256": "823c45c735dede03ddac294b606080139f4e142a2a79862fb19b6706776a01c1",
+          "model_seed": 90835108
+        },
+        "markets": {
+          "probability_yes": 0.37,
+          "rationale": "Inflation data is noisy and often revised, so I stick near the historical base rate.",
+          "watch_for": "Individual indicator noise could shift the final rounded figure unexpectedly.",
+          "prompt_sha256": "8082e9199329ff48188f77516effd46effb9123ae70d015a6dfded1e141e3d46",
+          "model_seed": 47333839
+        },
+        "consumer": {
+          "probability_yes": 0.37,
+          "rationale": "Current consumer resilience masks deteriorating margins, keeping my view aligned with the base rate.",
+          "watch_for": "Household credit stress might reveal hidden weakness in service price growth.",
+          "prompt_sha256": "8082e9199329ff48188f77516effd46effb9123ae70d015a6dfded1e141e3d46",
+          "model_seed": 47333839
+        },
+        "editor": {
+          "probability_yes": 0.37,
+          "rationale": "I wait for corroboration before claiming a rise, so I start exactly at the base.",
+          "watch_for": "Need confirmation from other sectors to justify moving away from neutral stance.",
+          "prompt_sha256": "8082e9199329ff48188f77516effd46effb9123ae70d015a6dfded1e141e3d46",
+          "model_seed": 47333839
+        },
+        "union": {
+          "probability_yes": 0.37,
+          "rationale": "Employment releases are read carefully; without hours data, I assume the base rate holds.",
+          "watch_for": "Hours worked changes often precede broader demand shifts in official statistics.",
+          "prompt_sha256": "8082e9199329ff48188f77516effd46effb9123ae70d015a6dfded1e141e3d46",
+          "model_seed": 47333839
+        },
+        "logistics": {
+          "probability_yes": 0.37,
+          "rationale": "Freight volumes track supply shifts early, but without specific data I remain neutral.",
+          "watch_for": "Supply chain bottlenecks could distort the headline number before broader demand changes.",
+          "prompt_sha256": "8082e9199329ff48188f77516effd46effb9123ae70d015a6dfded1e141e3d46",
+          "model_seed": 47333839
+        },
+        "policy": {
+          "probability_yes": 0.37,
+          "rationale": "Service price persistence varies by component, so I separate trends and stay at base.",
+          "watch_for": "Component volatility might hide a broader trend that changes the rounded threshold.",
+          "prompt_sha256": "8082e9199329ff48188f77516effd46effb9123ae70d015a6dfded1e141e3d46",
+          "model_seed": 47333839
+        },
+        "producer": {
+          "probability_yes": 0.37,
+          "rationale": "Factory slowdowns reach payrolls late, so I assume current data reflects the base rate.",
+          "watch_for": "Supplier quote delays could mean actual inflation is higher than currently reported.",
+          "prompt_sha256": "8082e9199329ff48188f77516effd46effb9123ae70d015a6dfded1e141e3d46",
+          "model_seed": 47333839
+        },
+        "industrial": {
+          "probability_yes": 0.37,
+          "rationale": "Local supplier stories differ from official stats, so I default to the historical average.",
+          "watch_for": "Official statistics often lag behind local factory output changes significantly.",
+          "prompt_sha256": "8082e9199329ff48188f77516effd46effb9123ae70d015a6dfded1e141e3d46",
+          "model_seed": 47333839
+        }
+      }
+    },
+    "unemployment": {
+      "role": {
+        "reporter": {
+          "probability_yes": 0.59,
+          "rationale": "Base rate suggests slight chance of exceeding threshold without new data.",
+          "watch_for": "Editorial focus on headline number precision and rounding rules.",
+          "prompt_sha256": "2c33d040d48ccb8c6a45707312c345208c898084dacc7d655373066878fa6989",
+          "model_seed": 183465595
+        },
+        "data": {
+          "probability_yes": 0.59,
+          "rationale": "Statistical noise around mean implies neutral probability before event occurs.",
+          "watch_for": "Methodological adjustments for seasonality affecting the final calculated figure.",
+          "prompt_sha256": "2c33d040d48ccb8c6a45707312c345208c898084dacc7d655373066878fa6989",
+          "model_seed": 183465595
+        },
+        "labor": {
+          "probability_yes": 0.62,
+          "rationale": "Recent hiring trends hint at potential uptick in unemployment figures soon.",
+          "watch_for": "Specific job category shifts driving overall rate movement upward.",
+          "prompt_sha256": "2c33d040d48ccb8c6a45707312c345208c898084dacc7d655373066878fa6989",
+          "model_seed": 183465595
+        },
+        "trade": {
+          "probability_yes": 0.58,
+          "rationale": "Trade balance impacts employment but current data suggests stable near-term outlook.",
+          "watch_for": "Import/export volume changes influencing manufacturing sector hiring decisions today.",
+          "prompt_sha256": "2c33d040d48ccb8c6a45707312c345208c898084dacc7d655373066878fa6989",
+          "model_seed": 183465595
+        },
+        "services": {
+          "probability_yes": 0.65,
+          "rationale": "Service sector volatility often pushes unemployment rate higher than expected levels.",
+          "watch_for": "Restaurant and hospitality employment reports indicating broader service weakness.",
+          "prompt_sha256": "2c33d040d48ccb8c6a45707312c345208c898084dacc7d655373066878fa6989",
+          "model_seed": 183465595
+        },
+        "macro": {
+          "probability_yes": 0.59,
+          "rationale": "Broad economic indicators remain mixed, keeping probability close to historical average.",
+          "watch_for": "GDP growth revisions that might alter expectations for labor market health.",
+          "prompt_sha256": "2c33d040d48ccb8c6a45707312c345208c898084dacc7d655373066878fa6989",
+          "model_seed": 183465595
+        },
+        "prices": {
+          "probability_yes": 0.57,
+          "rationale": "Inflation cooling suggests slower hiring but not necessarily immediate unemployment spike.",
+          "watch_for": "Consumer price index data revealing wage pressure on retail margins.",
+          "prompt_sha256": "2c33d040d48ccb8c6a45707312c345208c898084dacc7d655373066878fa6989",
+          "model_seed": 183465595
+        },
+        "smallbiz": {
+          "probability_yes": 0.61,
+          "rationale": "Small business struggles often precede measurable increases in national unemployment rates.",
+          "watch_for": "Local franchise closures signaling potential broader small business sector contraction.",
+          "prompt_sha256": "2c33d040d48ccb8c6a45707312c345208c898084dacc7d655373066878fa6989",
+          "model_seed": 183465595
+        },
+        "markets": {
+          "probability_yes": 0.59,
+          "rationale": "Strategist sticks to base rate absent specific yield curve inversion signals.",
+          "watch_for": "Unexpected payroll data shifts could alter probability estimates significantly.",
+          "prompt_sha256": "189c4e3bec83993b5f1091109e52669364658a6fbb1e027d941108a83c48a1c1",
+          "model_seed": 248977444
+        },
+        "consumer": {
+          "probability_yes": 0.62,
+          "rationale": "Credit analysts fear higher unemployment hurts consumer spending power soon.",
+          "watch_for": "Retail sales weakness might precede official unemployment rate increases.",
+          "prompt_sha256": "189c4e3bec83993b5f1091109e52669364658a6fbb1e027d941108a83c48a1c1",
+          "model_seed": 248977444
+        },
+        "editor": {
+          "probability_yes": 0.59,
+          "rationale": "Editor relies strictly on historical base rate without new event data.",
+          "watch_for": "Wait for actual NBS release before adjusting probability assessments further.",
+          "prompt_sha256": "189c4e3bec83993b5f1091109e52669364658a6fbb1e027d941108a83c48a1c1",
+          "model_seed": 248977444
+        },
+        "union": {
+          "probability_yes": 0.75,
+          "rationale": "Labor newsletter expects higher unemployment as wage growth slows down now.",
+          "watch_for": "Job posting declines often signal upcoming unemployment rate spikes quickly.",
+          "prompt_sha256": "189c4e3bec83993b5f1091109e52669364658a6fbb1e027d941108a83c48a1c1",
+          "model_seed": 248977444
+        },
+        "logistics": {
+          "probability_yes": 0.64,
+          "rationale": "Logistics demand analyst sees slowing freight volumes hinting at job losses.",
+          "watch_for": "Empty truck rates rising could indicate broader labor market weakness.",
+          "prompt_sha256": "189c4e3bec83993b5f1091109e52669364658a6fbb1e027d941108a83c48a1c1",
+          "model_seed": 248977444
+        },
+        "policy": {
+          "probability_yes": 0.58,
+          "rationale": "Monetary researcher assumes current rate near historical average without shocks.",
+          "watch_for": "Fed commentary changes might shift expectations regarding unemployment thresholds.",
+          "prompt_sha256": "189c4e3bec83993b5f1091109e52669364658a6fbb1e027d941108a83c48a1c1",
+          "model_seed": 248977444
+        },
+        "producer": {
+          "probability_yes": 0.61,
+          "rationale": "Manufacturing lead notes inventory buildup suggests demand softening ahead.",
+          "watch_for": "Factory order cancellations often precede measurable unemployment rate increases.",
+          "prompt_sha256": "189c4e3bec83993b5f1091109e52669364658a6fbb1e027d941108a83c48a1c1",
+          "model_seed": 248977444
+        },
+        "industrial": {
+          "probability_yes": 0.63,
+          "rationale": "Industrial correspondent observes supply chain delays reducing hiring momentum today.",
+          "watch_for": "Capacity utilization drops frequently predict higher seasonally adjusted unemployment.",
+          "prompt_sha256": "189c4e3bec83993b5f1091109e52669364658a6fbb1e027d941108a83c48a1c1",
+          "model_seed": 248977444
+        }
+      },
+      "profile": {
+        "reporter": {
+          "probability_yes": 0.59,
+          "rationale": "Prioritizes official tables near historical base rate without bias.",
+          "watch_for": "Official table verification before final publication of data.",
+          "prompt_sha256": "3b14238528f06b4fcabf7d10ed6d4444e92ba58e0264e68354984f2a89a3c343",
+          "model_seed": 183465595
+        },
+        "data": {
+          "probability_yes": 0.59,
+          "rationale": "Relies strictly on definitions and rounding rules ignoring anecdotes.",
+          "watch_for": "Rounding effects and survey definition changes in release.",
+          "prompt_sha256": "3b14238528f06b4fcabf7d10ed6d4444e92ba58e0264e68354984f2a89a3c343",
+          "model_seed": 183465595
+        },
+        "labor": {
+          "probability_yes": 0.62,
+          "rationale": "Notes gaps between household and employer surveys may shift rate.",
+          "watch_for": "Discrepancies between household and employer survey data points.",
+          "prompt_sha256": "3b14238528f06b4fcabf7d10ed6d4444e92ba58e0264e68354984f2a89a3c343",
+          "model_seed": 183465595
+        },
+        "trade": {
+          "probability_yes": 0.58,
+          "rationale": "Checks domestic survey agreement against international shipping price trends.",
+          "watch_for": "Domestic survey consistency with global trade demand signals.",
+          "prompt_sha256": "3b14238528f06b4fcabf7d10ed6d4444e92ba58e0264e68354984f2a89a3c343",
+          "model_seed": 183465595
+        },
+        "services": {
+          "probability_yes": 0.61,
+          "rationale": "Looks for corroboration across independent surveys in labor-intensive firms.",
+          "watch_for": "Corroboration from independent service sector survey data sources.",
+          "prompt_sha256": "3b14238528f06b4fcabf7d10ed6d4444e92ba58e0264e68354984f2a89a3c343",
+          "model_seed": 183465595
+        },
+        "macro": {
+          "probability_yes": 0.59,
+          "rationale": "Considers base effects distorting momentum between survey and hard data.",
+          "watch_for": "Base effect distortions in apparent economic momentum trends.",
+          "prompt_sha256": "3b14238528f06b4fcabf7d10ed6d4444e92ba58e0264e68354984f2a89a3c343",
+          "model_seed": 183465595
+        },
+        "prices": {
+          "probability_yes": 0.58,
+          "rationale": "Tracks sticky prices and freight costs affecting labor market dynamics.",
+          "watch_for": "Sticky shelf prices impacting broader labor market conditions.",
+          "prompt_sha256": "3b14238528f06b4fcabf7d10ed6d4444e92ba58e0264e68354984f2a89a3c343",
+          "model_seed": 183465595
+        },
+        "smallbiz": {
+          "probability_yes": 0.63,
+          "rationale": "Interviews owners about wage pressure and seasonal vacancy filling gaps.",
+          "watch_for": "Seasonal variation in small business vacancy filling rates.",
+          "prompt_sha256": "3b14238528f06b4fcabf7d10ed6d4444e92ba58e0264e68354984f2a89a3c343",
+          "model_seed": 183465595
+        },
+        "markets": {
+          "probability_yes": 0.59,
+          "rationale": "Rates strategist views individual indicators as noisy and expects revision noise near base rate.",
+          "watch_for": "Initial release data subject to significant subsequent revisions.",
+          "prompt_sha256": "097f859d4bf7ad6b632c6c0e10f1befcd12430e0fa06f351f8276b82bb731342",
+          "model_seed": 248977444
+        },
+        "consumer": {
+          "probability_yes": 0.6,
+          "rationale": "Consumer credit analyst sees current resilience but worries about deteriorating household margins.",
+          "watch_for": "Credit stress indicators diverging from official unemployment figures.",
+          "prompt_sha256": "097f859d4bf7ad6b632c6c0e10f1befcd12430e0fa06f351f8276b82bb731342",
+          "model_seed": 248977444
+        },
+        "editor": {
+          "probability_yes": 0.58,
+          "rationale": "Economics editor waits for corroboration before accepting a strong claim about the rate.",
+          "watch_for": "Confirmation from multiple sources before finalizing the assessment.",
+          "prompt_sha256": "097f859d4bf7ad6b632c6c0e10f1befcd12430e0fa06f351f8276b82bb731342",
+          "model_seed": 248977444
+        },
+        "union": {
+          "probability_yes": 0.59,
+          "rationale": "Labor newsletter editor watches hours worked closely as a precursor to payroll changes.",
+          "watch_for": "Hours worked data indicating potential shifts in employment levels.",
+          "prompt_sha256": "097f859d4bf7ad6b632c6c0e10f1befcd12430e0fa06f351f8276b82bb731342",
+          "model_seed": 248977444
+        },
+        "logistics": {
+          "probability_yes": 0.59,
+          "rationale": "Logistics analyst tracks freight volumes and notices supply shifts before broader demand changes.",
+          "watch_for": "Freight volume trends suggesting earlier or later economic slowdowns.",
+          "prompt_sha256": "097f859d4bf7ad6b632c6c0e10f1befcd12430e0fa06f351f8276b82bb731342",
+          "model_seed": 248977444
+        },
+        "policy": {
+          "probability_yes": 0.59,
+          "rationale": "Monetary-policy researcher separates component changes from broad trends in service prices.",
+          "watch_for": "Service price persistence masking underlying shifts in the unemployment rate.",
+          "prompt_sha256": "097f859d4bf7ad6b632c6c0e10f1befcd12430e0fa06f351f8276b82bb731342",
+          "model_seed": 248977444
+        },
+        "producer": {
+          "probability_yes": 0.58,
+          "rationale": "Manufacturing lead notes factory slowdowns often reach payrolls late after purchase order changes.",
+          "watch_for": "Supplier quotes and purchase orders lagging behind official release data.",
+          "prompt_sha256": "097f859d4bf7ad6b632c6c0e10f1befcd12430e0fa06f351f8276b82bb731342",
+          "model_seed": 248977444
+        },
+        "industrial": {
+          "probability_yes": 0.59,
+          "rationale": "Industrial correspondent emphasizes difference between local supplier stories and official statistics.",
+          "watch_for": "Local factory output discrepancies from the national unemployment report.",
+          "prompt_sha256": "097f859d4bf7ad6b632c6c0e10f1befcd12430e0fa06f351f8276b82bb731342",
+          "model_seed": 248977444
+        }
+      }
+    }
+  }
+}

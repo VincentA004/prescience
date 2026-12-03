@@ -192,6 +192,18 @@ class WorldRuntime:
         """Return the first-observed sources in the actor's local order."""
         return tuple(delivery.evidence for delivery in self._observed[actor_id].values())
 
+    def scheduled_arrivals(self, actor_id: str, through_tick: int) -> dict[str, int]:
+        """Report committed deliveries, with settlement excluded from the reading horizon."""
+        arrivals = {}
+        for event in self.pending_events:
+            if event.tick > through_tick:
+                break
+            if event.kind == "settlement":
+                return {source: tick for source, tick in arrivals.items() if tick < event.tick}
+            if actor_id in self._recipients(event):
+                arrivals.setdefault(event.source_id, event.tick)
+        return arrivals
+
     def seed_at(self, tick: int) -> int:
         """Select the latest seed whose branch starts strictly before this tick."""
         for after_tick, seed in reversed(self._seed_epochs):

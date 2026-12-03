@@ -1,0 +1,3727 @@
+{
+  "design": {
+    "model": "qwen3.5:9b",
+    "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+    "protocol": 2
+  },
+  "readings": {
+    "ad52cf8921a2c2b0add83993271d55c7a179c3b30e384d31ded9a6d2b3ccbb1d": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PCE unchanged month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Core PCE unchanged month over month."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PCE unchanged month over month."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Core PCE unchanged month over month."
+      }
+    },
+    "aabdcfadd94bb69c925bc453ff267ff8dd33663b95a036aded4f79e5f6e3d31c": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.1% in June."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.1% in June."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.1% in June."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.1% in June."
+      }
+    },
+    "30f433b1099d9e218a9b190c389b56fba6f76011ae1eb8d85fdae0eed736f42a": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "May core PCE rose 0.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "May core PCE rose 0.3%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "May core PCE rose 0.3%."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "May core PCE rose 0.3%."
+      }
+    },
+    "46bdfbeef390dd8dc0b927c8743296ab957b0f79935daff55d6263ccb4849875": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Price growth unchanged or slower."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Price growth unchanged or slower."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Price growth unchanged or slower."
+      },
+      "policy": {
+        "stance": "against",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Price growth unchanged or slower."
+      }
+    },
+    "94835c245fd11020206d0f97915fa89d79e3c76effad305cd61fdd9eeeeea991": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "1223c7b689ca9f36e180fead1de817bc7771b23883178624f5ac079dcde3e042": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.4%."
+      }
+    },
+    "93f20b80c0955d4894410013c96c9fa5667ed48f9ada06fdbf4573422ee313ff": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "8e978666e3c74144ee23b7a4d91d2a0b4100318c993db320413cb55444b3db52": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "c904db4fa62b63d72bd9349b2de29b1e9a785c89d82839ae6142fa66661b4aa4": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "9d8a5adb7fff02b01f00fb0a51a58c64e05bd86e889e12ffe33b08cb74fade7d": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production fell -0.5%."
+      }
+    },
+    "0c2a840cdd3b1b069b1102db028c50dfe06eef3c2a9e9566315e8c7affa0729d": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "a0f4b10d0a50327eb0a2166bfc3366989366fc0e2dfca137f73de8a411994ef0": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "CPI rose 0.3% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rose 0.3% month over month."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "CPI rose 0.3% month over month."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "CPI rose 0.3% month over month."
+      }
+    },
+    "5bd9fa99340ed838e4baeae017905a1cf22b1f7f8d4f8cd5292a4b366f748587": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.4% excluding food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.4% excluding food and energy."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.4% excluding food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.4% excluding food and energy."
+      }
+    },
+    "f42fc0f7aefff4e4eeb068a888ce2a68fbc28f802be7f9545b8e472a3bb24005": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Unemployment rate is 4.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Unemployment rate is 4.4%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "prices",
+        "reason": "Unemployment rate is 4.4%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate is 4.4%."
+      }
+    },
+    "9c89d5d6dc65bb9cc0e4fe0d2c01b44632ed51351bc5fa79fa9db679c4621307": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Tariff-related cost pressures noted."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Tariff-related cost pressures noted."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "Tariff-related cost pressures noted."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Tariff-related cost pressures noted."
+      }
+    },
+    "d7a491a7cb81c090f429802827c8a425e0b415139012da0a8eb11ed6cac09c86": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.4%."
+      }
+    },
+    "e31f2cb3a629e4d94fb80ba70bf7d78841c0e51f2474606b278d1618fa1a5a12": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production fell -0.2%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production fell -0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.2%."
+      }
+    },
+    "0e92f38d23d1927b2a728c3039ca3072bb7549a191f213b5c5593295bcc8f487": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "supply": {
+        "stance": "against",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production fell -0.1%."
+      }
+    },
+    "8a8ce1f656d550b9c18e1ddebb56aa4b3bcbd725ccb8021f614c4b0b041d7a0a": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "7cf559ea629876ec224188d9c89366590da6d1c682e875a7ac18ff11eea89e6e": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "0ef4a8e7fa2244880c10d3c8a3f3326b4a9a769f2d0a462e9c09f5214c386146": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.3%."
+      }
+    },
+    "a7a8cb2f172fb905a797daa71086dc646f393525211d7ff71e92cb8b33a63f6d": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "829362c820501d7ba4a956f6343a73f186073c82c1a2a243df8caa0a6ec0fb94": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PCE rose 0.2% month over month."
+      }
+    },
+    "12d1f8dc005a1eb051dd2c7453cf37d959728cd3470d7923a0ab5f911c96fe3a": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "PPI ex-food/energy rose 0.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "PPI ex-food/energy rose 0.3%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "PPI ex-food/energy rose 0.3%."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "PPI ex-food/energy rose 0.3%."
+      }
+    },
+    "b0bb9a14b3d1746f25d33136eb125c7aef1d90287094664b72742153cd311de2": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "December core PCE rose 0.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "December core PCE rose 0.4%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "December core PCE rose 0.4%."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "December core PCE rose 0.4%."
+      }
+    },
+    "cc2209c4cb85b0e3822744b9e441744de6098b9e36ac6d9a7bd80a1f224ff83f": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Hiring unchanged in seven districts."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Hiring unchanged in seven districts."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Hiring unchanged in seven districts."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Hiring unchanged in seven districts."
+      }
+    },
+    "5d4e6fc43bee5faf935cab8bdf6f303a661b1fe7642abafee829519f35e91cab": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "444bd0de23aa9529653e9e1d93cd848f6ddfb94096db8c28cab689260068f993": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.3%."
+      }
+    },
+    "fbd99467555da037916fa3c8ece4c13c47912d4585cffbad133a78ec73c54c9e": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production fell -0.1%."
+      }
+    },
+    "a6f81c23399c31f2fae1a36f7f4a441eaf8a197f2b326f6421bf4bf39e824e15": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "c5f07d93b4b630971db88605ef97372e72d618b51c164dc2dc59b1d05dd043dd": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "9d22a1927c8e7a79c99f823552bfab271c29a1bb93fe366691cd70642bb01206": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "103251728af160a601b1c6ccaf99cb78e13f3a9ae9357767666652d3bd2d457b": {
+      "measurement": {
+        "stance": "against",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Unemployment rate was 4.4%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Unemployment rate was 4.4%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate was 4.4%."
+      },
+      "policy": {
+        "stance": "against",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Unemployment rate was 4.4%."
+      }
+    },
+    "f14854bbe332a2103b40a61407a22a3dc5278d0819bbd3313c30526e8a8329c0": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rise suggests sticky inflation."
+      }
+    },
+    "e04b66f4e3bb413255897d2f8d4c5578e984c3ec89f6518a6a709def3a5ca2d6": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "PPI excludes food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "PPI excludes food and energy."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "PPI excludes food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "PPI excludes food and energy."
+      }
+    },
+    "f7399b5eaecb0812f7aba16bdb30c3f97a6e42457cebd337fb7f50d85e283555": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Hiring changed little in most districts."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Hiring changed little in most districts."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Hiring changed little in most districts."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Hiring changed little in most districts."
+      }
+    },
+    "0e12ca640c0e59d906e2e135d3dd75cdef18e55b9d188576ceeb728d9624b697": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.4%."
+      }
+    },
+    "e00e6a61de1ce8a0ff8555bf73b83f9cbcb144911d5233cf0876228918e0771c": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.3%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.3%."
+      }
+    },
+    "dff7b33190c838dd48182fbc5129e9bf6f1f98edfdec01b984d71ce4ae825025": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production fell -0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production fell -0.1%."
+      }
+    },
+    "72b6f09c79c7614f43482ccf00043b970bdcf8d7d138c762cd3f3b32a75993d1": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "374eec5e2036bccca19fd29725e2e5bba1631c4311b886185b0f6e9595d1cb15": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "057b76c16365504fc0284e2b501e6022194e83f939251fa3cd9ddd3db2872b25": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "9787f4139a05484718608582d230f632ec63d7842194c5112c0f6564a8e21911": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.2%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production fell -0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production fell -0.2%."
+      }
+    },
+    "f15fa2482ba5653081ffe110524b47a342465c60d7a69388f268b0ea9f647578": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "CPI rose exactly 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rose exactly 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rose exactly 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rose exactly 0.2%."
+      }
+    },
+    "d37dcbe38c272f4cd431a12da5956531664a1bd30cc42b5dae6fe1ee30bba569": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.3% excluding food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.3% excluding food and energy."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.3% excluding food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.3% excluding food and energy."
+      }
+    },
+    "c826b8fc0e8f6bdb6eb0935977a07f42e08abfe7bf5905f6a91a55852fc90036": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "prices",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate is 4.3%."
+      }
+    },
+    "4e02f1ad971fb9eb38db2229bcf5502e501dbbf09305881e302eb116e8336cbf": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Hiring unchanged in seven districts."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "regional",
+        "reason": "Hiring unchanged in seven districts."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Hiring unchanged in seven districts."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Hiring unchanged in seven districts."
+      }
+    },
+    "db5f30b05c81c72ab33cec62e38e54c7bce20831e66e33821388518a4b0410b2": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "41f5528a4f6e757a956f9c0ee39e0f6c5df6e48cb918cb29ab04e0f51c52acb3": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.4%."
+      }
+    },
+    "38191ec7d44bfbd953237d2d94cf19b28ba0dbf5fac4d518a5e713220eab0927": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PCE rose 0.2% month over month."
+      }
+    },
+    "4179f8e564fe43c0bd951cb9cfd4449d10932b10ecd444b9991cd262dbff7b01": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.5% in February."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.5% in February."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.5% in February."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "Core PPI rose 0.5% in February."
+      }
+    },
+    "f42eeaca795cfe4663281fa7700b1ebb28295d5e9b5c9b30698e9575f0058e35": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "January core PCE rose 0.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "January core PCE rose 0.4%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "January core PCE rose 0.4%."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "January core PCE rose 0.4%."
+      }
+    },
+    "662d40476879cce498d826437a7b4b66734148f9d9eb9248acd8862a2e9a51f3": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "fd20ee296639d49ed214bbde741af648b2a3887637751a967fbb7c89c61d5ea9": {
+      "measurement": {
+        "stance": "against",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Unemployment rate was 4.3%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Unemployment rate was 4.3%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate was 4.3%."
+      },
+      "policy": {
+        "stance": "against",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Unemployment rate was 4.3%."
+      }
+    },
+    "025b8a51b5ae90ec9dfb3a1d17ff22fe9b7fd7e441d34d2863dd7b48a8224d42": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rise suggests sticky inflation."
+      }
+    },
+    "af1f3b6027d6cdf9c3c1ad72cb1c3c3c705b460846cf103d4bcbe29b621b5ee4": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PPI rose 0.3% in January."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.3% in January."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.3% in January."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.3% in January."
+      }
+    },
+    "70647a29746d219e215e0874f1fad42cd0c60253da15fe0dc94a32bf10d20871": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Seven districts reported unchanged hiring."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Seven districts reported unchanged hiring."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Seven districts reported unchanged hiring."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Seven districts reported unchanged hiring."
+      }
+    },
+    "73d9593eb6ccb46d098c07fb30a3cd1f4cb18822b7979ad851a8fd6d3e526327": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "71b823e1d4a7aba6f28e748f6ee5cc3b7c179fb7bb72e67414fed0ec28ef2896": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.4%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.4%."
+      }
+    },
+    "4032496488fe211a96b8967bcb545231bbb42954b09e1d3e49e4733649f9186a": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.5% excluding food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.5% excluding food and energy."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.5% excluding food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.5% excluding food and energy."
+      }
+    },
+    "7ea4acd88eec131fe49064446f9f67eae9b67997c4844714f4613bcd220cafe8": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Unemployment rate at 4.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Unemployment rate at 4.4%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate at 4.4%."
+      },
+      "policy": {
+        "stance": "against",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Unemployment rate at 4.4%."
+      }
+    },
+    "58b875d26e5cc3c00a3eb17a8863ece6547dbc8c2afbc7fb6e69fc5934abe37e": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "114a60e108a8f95370df1b3933373c05e739c4b3e7c2275e87292a57b993b3f3": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "57509df341562f67766f83d929d1fc287e978d513a3fe4793fc258597d00deb1": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "PPI ex-food/energy rose 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "PPI ex-food/energy rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "PPI ex-food/energy rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "PPI ex-food/energy rose 0.2%."
+      }
+    },
+    "ae8ee2a79cbedb93a0a5c27032da901d499c9ca84437684fd4bd52ec03b9de97": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "February core PCE rose 0.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "February core PCE rose 0.4%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "February core PCE rose 0.4%."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "February core PCE rose 0.4%."
+      }
+    },
+    "8656c69f5e8982db029e714b7b08debc44d5e60cda454bdfc30a22f1c947fa7c": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Energy costs rose sharply."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "Energy costs rose sharply."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Energy costs rose sharply."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Energy costs rose sharply."
+      }
+    },
+    "ed2c6668621dbd9162e3fd30e762f12005ed2005938aff243cc81ab4e4271e06": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "production",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "regional",
+        "reason": "Industrial production fell -0.5%."
+      }
+    },
+    "36144ee8b2df4f399c09df4278dcfa0b09cb9fbd28f9e12e44016b30d4d69f4a": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rise suggests sticky inflation."
+      }
+    },
+    "2b9ce2cca3130f807c08d1f61115b549803ac92f6cc82bd1b13d180548cea3f7": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PPI rose 0.5% in Feb 2026."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.5% in Feb 2026."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.5% in Feb 2026."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.5% in Feb 2026."
+      }
+    },
+    "97ba3db620b451f471998496832e30f659aaceb81683022020de0b194b9eaa00": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "e56147488109a23b5c24b1ce09e8f4ef3da2d935fd4fcd0fe3f0b8fbeed94ee0": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "4eef611eabc6026b18ea75de47c9e1f0ea12786fcbb5c822c8f8703dd7afe91e": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "CPI rose 0.9% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rose 0.9% month over month."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "CPI rose 0.9% month over month."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "CPI rose 0.9% month over month."
+      }
+    },
+    "90fe02393cc573a3b712e66fccf7f3813e076e4d87e0ef382643b19538213520": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.2% excluding food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.2% excluding food and energy."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.2% excluding food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.2% excluding food and energy."
+      }
+    },
+    "21cba93e17cdfeb3ccffd482d19f25cad5d637e7cc54d76b2d8d663ab46ea565": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "prices",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate is 4.3%."
+      }
+    },
+    "6cea3cff0d623df2e2efb57f985cdbd36629f8832c4fb389582a5c5c3c22626e": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Energy and fuel costs rose sharply."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "Energy and fuel costs rose sharply."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Energy and fuel costs rose sharply."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "none",
+        "reason": "Energy and fuel costs rose sharply."
+      }
+    },
+    "0f04f8e96c8a9a2300637f502314584de49dc1843ab5b4771796e23981bc42a1": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "supply": {
+        "stance": "against",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production fell -0.5%."
+      }
+    },
+    "b4e1762f0d72819b606ac1d9e570fb4c2d166bd01b426155afe22190997a2824": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "062001ce17a40bf4835bc704b8b6c743387471b8a67d912929534cb25ab57c7d": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PCE rose 0.2% month over month."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PCE rose 0.2% month over month."
+      }
+    },
+    "80e2aa31bc5a2fde205c8c6e9b1cfac5962d621da0cb49743f4cacadfec26dc2": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "April PPI ex food/energy rose 0.6%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "April PPI ex food/energy rose 0.6%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "April PPI ex food/energy rose 0.6%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "April PPI ex food/energy rose 0.6%."
+      }
+    },
+    "8bc849e07ffe899847e97d02a5ba4ddacef66a0197a407123f78ee640c9d2cfa": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "March core PCE rose 0.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "March core PCE rose 0.3%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "March core PCE rose 0.3%."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "March core PCE rose 0.3%."
+      }
+    },
+    "1b967059c5972641b83c4f5ccd5a999f029d5d92774ac3103240b59615f2348b": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "3aff391d9aaefe8fbdcb3eba4c61da67817c73a9db85bb1e6ce0c83c1b3fee18": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rise suggests sticky inflation."
+      }
+    },
+    "2b98044748a3f6dbd5d9eb3d893da5ecb0f8ce0ebf9ee5d9e10cfd3dec576827": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PPI rose 0.2% in March."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.2% in March."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.2% in March."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.2% in March."
+      }
+    },
+    "6e3cf6e9fe4ee51920f072a85eab68f62bee0e5c3334ec529dbe6b0460a8d3e8": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Employment steady or slightly higher overall."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Employment steady or slightly higher overall."
+      },
+      "supply": {
+        "stance": "against",
+        "share": 1,
+        "search": "production",
+        "reason": "Employment steady or slightly higher overall."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "regional",
+        "reason": "Employment steady or slightly higher overall."
+      }
+    },
+    "3949162273135531639ba9bb992dd92c04343e3d343a245d619568f1da800946": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production fell -0.5%."
+      }
+    },
+    "6958e86ad9d759acc02e8e9458d469ed755cc6129201d477851ddaf74810a580": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "1540b7bb34be3ff9d0ecb9dc16308b315faec853faae198ebc2e6d4a06e52ba8": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "CPI rose 0.6% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rose 0.6% month over month."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "CPI rose 0.6% month over month."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "CPI rose 0.6% month over month."
+      }
+    },
+    "c588ee58c41745dbffac81a570b744a5e937583cf8bdc093aadb8e3a67dcc3bf": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.6% excluding food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.6% excluding food and energy."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.6% excluding food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.6% excluding food and energy."
+      }
+    },
+    "9ecc06de37ae8e4b35ce6e47d67de488a52b16a3cc8a1918b654fd8dc6f604cc": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "prices",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate is 4.3%."
+      }
+    },
+    "f0b43944acaad2ccbcb59dfb8386c08359ef09cec7cb56320913cb0d19219e86": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Energy costs drive price growth."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "Energy costs drive price growth."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Energy costs drive price growth."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Energy costs drive price growth."
+      }
+    },
+    "256494ee3430fc4eafd01759c0a43e897cb83323a724f3f80194a8565ba8eaaf": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "6b07c8c8b9ee9d0e6abd4e346a27eb183276891039787fa227766f6e1019402a": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.5%."
+      }
+    },
+    "9a94bd6b401a9beca67fdaba680a72810eee4db2031f4182d7b160527d1ccf16": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "May PPI ex-food/energy rose 0.8%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "May PPI ex-food/energy rose 0.8%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "May PPI ex-food/energy rose 0.8%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "May PPI ex-food/energy rose 0.8%."
+      }
+    },
+    "b35ecd67e7d1ebe9d036d3a2728e4cf5bfa8541b0489e2bac5dfa72250c06cf0": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "April core PCE rose exactly 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "April core PCE rose exactly 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "April core PCE rose exactly 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "April core PCE rose exactly 0.2%."
+      }
+    },
+    "72bf8dda4c329252e8556e32fabf19e9910c03a7aabfb6cc4ce49b4a7b262874": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Energy costs drive price growth."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "Energy costs drive price growth."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Energy costs drive price growth."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Energy costs drive price growth."
+      }
+    },
+    "f9613894905af915e2f35a04191e6e7bac072f46d974de3dbe917bca4bc144a5": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "816388e4f8f7f52ce63946aa8b5e884c160dd7fbef1a8a1c01b2abd7530374a2": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rise suggests sticky inflation."
+      }
+    },
+    "db820afc2dec373e55579b1218d752ec6d17e7a2217f4081b13f1709010fdad7": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PPI rose 0.6% in April."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.6% in April."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.6% in April."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.6% in April."
+      }
+    },
+    "88a98bd193a2b06b447caf2f9185c4b063fc000bbac00d1e7252fa161dd28fac": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Employment unchanged in eleven districts."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "Employment unchanged in eleven districts."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Employment unchanged in eleven districts."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Employment unchanged in eleven districts."
+      }
+    },
+    "f9a3299ebf89d8260ba9dc26eb21791f3e5befa7cf55028f1dd2219f5d48398f": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "a97d7722f1b3815b83e613a6f99e2aaaa91b0217e2296b4205eaa3084e65359c": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production fell -0.5%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production fell -0.5%."
+      }
+    },
+    "641e772c5f771b613ed505464dd1931377cafa41b71e4a7c5a2b350a8867958f": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "CPI rose 0.5% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rose 0.5% month over month."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "CPI rose 0.5% month over month."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "CPI rose 0.5% month over month."
+      }
+    },
+    "465e63e404befda62b2f97a68bffb2d6073470f1ec4dd3b6241e64b579d42616": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.8% excluding food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.8% excluding food and energy."
+      },
+      "supply": {
+        "stance": "against",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.8% excluding food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.8% excluding food and energy."
+      }
+    },
+    "cdec12e0a27ae3656ffa3950ef34a8fec24880b1c467b3b29945970259a0c6c5": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "prices",
+        "reason": "Unemployment rate is 4.3%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate is 4.3%."
+      }
+    },
+    "030903399142d4820c6d253baacd6fe5b64d7e3aa7ca5920a2a54fb2236636d4": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "265258fe6d336859020e233a9c1393a98c6e0fb96be517cb5da41588a5e43e47": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "7ed650c95fe963f7e93e1af9f2aa2d038f1604bf52e3a0eb8e88f630d33df644": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rise suggests sticky inflation."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rise suggests sticky inflation."
+      }
+    },
+    "85049174f6d76689d3204d21c918d7df77fd6fb14a5414e51ac6c31afb67e333": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PPI rose 0.8% in May."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.8% in May."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.8% in May."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.8% in May."
+      }
+    },
+    "100a18bb769968613dc380ffac506a459bd25238b3142307ae22a37883248431": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "dd600006f4ec81241200caf661750273763dfb3b8f4edcab8d41e45fa5d2deb0": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.7%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.7%."
+      }
+    },
+    "dc3c0d3fba45140847e73b4282b42bd2c7b8d56bf890d0b3ef74d73a50875970": {
+      "measurement": {
+        "stance": "against",
+        "share": 1,
+        "search": "none",
+        "reason": "CPI fell 0.4% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI fell 0.4% month over month."
+      },
+      "supply": {
+        "stance": "against",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI fell 0.4% month over month."
+      },
+      "policy": {
+        "stance": "against",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI fell 0.4% month over month."
+      }
+    },
+    "1abcd1e2a5ad2c35919bc8dc37ed24d708352fa70706c8b9fc70fb8cf38b6420": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.1% excluding food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.1% excluding food and energy."
+      },
+      "supply": {
+        "stance": "against",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.1% excluding food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.1% excluding food and energy."
+      }
+    },
+    "b58bf58263e9415536a5fa9330e39de46db0e035724ec727b656c99ef77a0a13": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "June unemployment rate was 4.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "June unemployment rate was 4.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "prices",
+        "reason": "June unemployment rate was 4.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "June unemployment rate was 4.2%."
+      }
+    },
+    "1437010e90f695093bbb29462c61caa59ca0d743d1a56e6976b909ba79793d13": {
+      "measurement": {
+        "stance": "against",
+        "share": 1,
+        "search": "prices",
+        "reason": "Price growth unchanged or slower."
+      },
+      "households": {
+        "stance": "against",
+        "share": 2,
+        "search": "production",
+        "reason": "Price growth unchanged or slower."
+      },
+      "supply": {
+        "stance": "against",
+        "share": 2,
+        "search": "regional",
+        "reason": "Price growth unchanged or slower."
+      },
+      "policy": {
+        "stance": "against",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Price growth unchanged or slower."
+      }
+    },
+    "c2bbbb09bb0b7fb02f8ed6c720e35798135ca906484a64837fb1217de207bcb2": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "f325b32f87accda141f1b802d44d1991fe056e166bb8f5646251f36a51f81e11": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "69282d5cfaa19e7afc62b923b266432e448bff33f7ea1881c60567c97bf647cf": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "July PPI ex food/energy rose 0.4%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "July PPI ex food/energy rose 0.4%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "July PPI ex food/energy rose 0.4%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "July PPI ex food/energy rose 0.4%."
+      }
+    },
+    "e92627faf37e48f362a19b8b03849cf82391f0bf87c97697d389951cff808231": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "June core PCE rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "June core PCE rose 0.1%."
+      },
+      "supply": {
+        "stance": "against",
+        "share": 1,
+        "search": "regional",
+        "reason": "June core PCE rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "June core PCE rose 0.1%."
+      }
+    },
+    "64dd080ef1a30d8a257a4fcda8e99bd52b4f8b5a9ccc7908b12b1b183fdcb942": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "221719efaa6106325c61b33cd944bfdbcbf5fc511ce0b3596d29faefd0509593": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "0469d23da86b0ee479cbcbf929b6b083af4b4f5f47be628c16be33b849f74895": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Rate exactly at 4.2% threshold."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Rate exactly at 4.2% threshold."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "production",
+        "reason": "Rate exactly at 4.2% threshold."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "regional",
+        "reason": "Rate exactly at 4.2% threshold."
+      }
+    },
+    "b5ee021ef9ef96aae75de95c30726257d046464dc131b6064addec50727c138d": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "CPI drop signals weak labor demand."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI drop signals weak labor demand."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI drop signals weak labor demand."
+      },
+      "policy": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "CPI drop signals weak labor demand."
+      }
+    },
+    "b5f0d41387fd150513b7387bbef2c6092c3c34167c584a29ac8a121943f93dae": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PPI rose 0.1% in June."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.1% in June."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.1% in June."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.1% in June."
+      }
+    },
+    "0cfaebfdbe2449ffe9ffcfb48a1ddd2f176a24da88d566311a4178335a697db2": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Five districts gained employment."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Five districts gained employment."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "production",
+        "reason": "Five districts gained employment."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "regional",
+        "reason": "Five districts gained employment."
+      }
+    },
+    "d5245710b55869181d9b476f7eb8defe6c93422574c2dca7432da8a702845cde": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "55e640507882bfb9c255375619d788dea4b86b8ced9097528d5dab687b59ca46": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "04192d7474b6567b652024215e918c40025705894f93dfdbc8b5ad168d6dd6bf": {
+      "measurement": {
+        "stance": "against",
+        "share": 1,
+        "search": "none",
+        "reason": "CPI rose 0.1% month over month."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rose 0.1% month over month."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rose 0.1% month over month."
+      },
+      "policy": {
+        "stance": "against",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rose 0.1% month over month."
+      }
+    },
+    "355a5ca0e91780f81261d6c0f5a8b819407f8a966af9baf2c359cd9db98c1403": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Core PPI rose 0.4% excluding food and energy."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.4% excluding food and energy."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.4% excluding food and energy."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.4% excluding food and energy."
+      }
+    },
+    "a87d65c8d948c567d1fe399056cc317d7d801a2f4000e475f9917bc94628d5e6": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "July unemployment rate was 4.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "July unemployment rate was 4.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "prices",
+        "reason": "July unemployment rate was 4.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "July unemployment rate was 4.1%."
+      }
+    },
+    "b6a8beb444c0fa17d98d7ffb41fcdc808276ae6724179e8f0a7f00d638f276cd": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Eight districts saw no price change."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "regional",
+        "reason": "Eight districts saw no price change."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Eight districts saw no price change."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Eight districts saw no price change."
+      }
+    },
+    "34eb7b8daae270f9268aabcc3367f7649c5d11627b0bc7247363248965ac6922": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "1334bbd2d75329a0f5f76dc4f08c61ebd6c21021004516d941e2d72be3a0a649": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    },
+    "bbb91ba5343281ed11cbc3b6e1c989fa7ac7fcf66386c0d4f51deb5d2ec86642": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "PPI ex-food/energy rose 0.3%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "PPI ex-food/energy rose 0.3%."
+      },
+      "supply": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "PPI ex-food/energy rose 0.3%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "PPI ex-food/energy rose 0.3%."
+      }
+    },
+    "fea946da2b281fe7b03af98c9244203f74b8e06503ebd6f52fe0393ba2b8e860": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "July core PCE rose exactly 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "July core PCE rose exactly 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "July core PCE rose exactly 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "July core PCE rose exactly 0.2%."
+      }
+    },
+    "febf37351f06d58b2bc1cfb812546e009f58dbfb6ae6754c97150d23cf822ea7": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Eight districts saw no price change."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "production",
+        "reason": "Eight districts saw no price change."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Eight districts saw no price change."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Eight districts saw no price change."
+      }
+    },
+    "e78f0b0de4d9a4442d515711ef654053a0df3ae9e5282d68188ef9411fd8a8b2": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "prices",
+        "reason": "Industrial production flat at +0.0%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Industrial production flat at +0.0%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production flat at +0.0%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production flat at +0.0%."
+      }
+    },
+    "23c3999faea14bf6797a4f947cd2e21327b74c9ab777f97346b4d0c1ecd6ca3e": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "a96f78a0669bc576569f7e119c416f314a3b333e05ec5bc3a3d657ded894b49f": {
+      "measurement": {
+        "stance": "against",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Unemployment rate was 4.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Unemployment rate was 4.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Unemployment rate was 4.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "jobs",
+        "reason": "Unemployment rate was 4.1%."
+      }
+    },
+    "0db0d0f6979c67273583efcd4e372e691a91be949d1cc95291deda7111baee2f": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "CPI rise implies weak labor demand."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "CPI rise implies weak labor demand."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "CPI rise implies weak labor demand."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "CPI rise implies weak labor demand."
+      }
+    },
+    "52bf36b89c47e012325635869cb94c71261e47dc48b74a7dfdb927a429098778": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Core PPI rose 0.4% in July."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Core PPI rose 0.4% in July."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Core PPI rose 0.4% in July."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Core PPI rose 0.4% in July."
+      }
+    },
+    "4a53e879b30a343151471e40dc9837243dd5e99678b1039ed2dcac6af7204429": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Employment increased very slightly overall."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Employment increased very slightly overall."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "production",
+        "reason": "Employment increased very slightly overall."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "regional",
+        "reason": "Employment increased very slightly overall."
+      }
+    },
+    "b5c9980ebe701da6ca598a8c502bb0c2143e865a85fbfe90c2f8a9f7adb9bcb1": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "households": {
+        "stance": "for",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.2%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.2%."
+      }
+    },
+    "f5050b3cba3fb1318e7fb9998d7924441b91b60de5f2b3f3dcc3ad41cfd758e6": {
+      "measurement": {
+        "stance": "mixed",
+        "share": 0,
+        "search": "none",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "households": {
+        "stance": "mixed",
+        "share": 2,
+        "search": "jobs",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "supply": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "production",
+        "reason": "Industrial production rose 0.1%."
+      },
+      "policy": {
+        "stance": "mixed",
+        "share": 1,
+        "search": "regional",
+        "reason": "Industrial production rose 0.1%."
+      }
+    }
+  }
+}

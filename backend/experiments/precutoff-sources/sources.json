@@ -1,0 +1,746 @@
+{
+  "KXCPI-26JAN-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-01-14",
+      "claim": "fed-beige-book-2026-01-14",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-01-14T19:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202601-summary.htm",
+      "post": "Hiring changed little in most districts. Most reported moderate price increases, and firms described tariff-related cost pressures.",
+      "title": "Beige Book · 2026-01-14",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-01-16",
+      "claim": "fed-g17-2026-01-16",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260116/",
+      "title": "Industrial production · 2026-01-16",
+      "post": "In the 2026-01-16 G.17 release, the Fed reported a +0.4% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-01-16T14:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.4,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXPCECORE-26JAN-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-03-04",
+      "claim": "fed-beige-book-2026-03-04",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-03-04T19:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202602-summary.htm",
+      "post": "Seven districts reported unchanged hiring. Price increases were generally moderate, and firms expected some near-term slowing.",
+      "title": "Beige Book · 2026-03-04",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-02-18",
+      "claim": "fed-g17-2026-02-18",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260218/",
+      "title": "Industrial production · 2026-02-18",
+      "post": "In the 2026-02-18 G.17 release, the Fed reported a +0.7% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-02-18T14:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.7,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXU3-26JAN-T4.2": [
+    {
+      "source_id": "fed-beige-book-2026-01-14",
+      "claim": "fed-beige-book-2026-01-14",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-01-14T19:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202601-summary.htm",
+      "post": "Hiring changed little in most districts. Most reported moderate price increases, and firms described tariff-related cost pressures.",
+      "title": "Beige Book · 2026-01-14",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-01-16",
+      "claim": "fed-g17-2026-01-16",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260116/",
+      "title": "Industrial production · 2026-01-16",
+      "post": "In the 2026-01-16 G.17 release, the Fed reported a +0.4% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-01-16T14:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.4,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXCPI-26FEB-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-03-04",
+      "claim": "fed-beige-book-2026-03-04",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-03-04T19:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202602-summary.htm",
+      "post": "Seven districts reported unchanged hiring. Price increases were generally moderate, and firms expected some near-term slowing.",
+      "title": "Beige Book · 2026-03-04",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-02-18",
+      "claim": "fed-g17-2026-02-18",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260218/",
+      "title": "Industrial production · 2026-02-18",
+      "post": "In the 2026-02-18 G.17 release, the Fed reported a +0.7% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-02-18T14:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.7,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXPCECORE-26FEB-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-03-04",
+      "claim": "fed-beige-book-2026-03-04",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-03-04T19:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202602-summary.htm",
+      "post": "Seven districts reported unchanged hiring. Price increases were generally moderate, and firms expected some near-term slowing.",
+      "title": "Beige Book · 2026-03-04",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-03-16",
+      "claim": "fed-g17-2026-03-16",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260316/",
+      "title": "Industrial production · 2026-03-16",
+      "post": "In the 2026-03-16 G.17 release, the Fed reported a +0.2% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-03-16T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.2,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXU3-26FEB-T4.2": [
+    {
+      "source_id": "fed-beige-book-2026-03-04",
+      "claim": "fed-beige-book-2026-03-04",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-03-04T19:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202602-summary.htm",
+      "post": "Seven districts reported unchanged hiring. Price increases were generally moderate, and firms expected some near-term slowing.",
+      "title": "Beige Book · 2026-03-04",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-02-18",
+      "claim": "fed-g17-2026-02-18",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260218/",
+      "title": "Industrial production · 2026-02-18",
+      "post": "In the 2026-02-18 G.17 release, the Fed reported a +0.7% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-02-18T14:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.7,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXCPI-26MAR-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-03-04",
+      "claim": "fed-beige-book-2026-03-04",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-03-04T19:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202602-summary.htm",
+      "post": "Seven districts reported unchanged hiring. Price increases were generally moderate, and firms expected some near-term slowing.",
+      "title": "Beige Book · 2026-03-04",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-03-16",
+      "claim": "fed-g17-2026-03-16",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260316/",
+      "title": "Industrial production · 2026-03-16",
+      "post": "In the 2026-03-16 G.17 release, the Fed reported a +0.2% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-03-16T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.2,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXPCECORE-26MAR-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-04-15",
+      "claim": "fed-beige-book-2026-04-15",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-04-15T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202604-summary.htm",
+      "post": "Employment was steady or slightly higher overall. Energy and fuel costs rose sharply, while selling prices generally rose less than input costs.",
+      "title": "Beige Book · 2026-04-15",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-04-16",
+      "claim": "fed-g17-2026-04-16",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260416/",
+      "title": "Industrial production · 2026-04-16",
+      "post": "In the 2026-04-16 G.17 release, the Fed reported a -0.5% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-04-16T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": -0.5,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXU3-26MAR-T4.2": [
+    {
+      "source_id": "fed-beige-book-2026-03-04",
+      "claim": "fed-beige-book-2026-03-04",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-03-04T19:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202602-summary.htm",
+      "post": "Seven districts reported unchanged hiring. Price increases were generally moderate, and firms expected some near-term slowing.",
+      "title": "Beige Book · 2026-03-04",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-03-16",
+      "claim": "fed-g17-2026-03-16",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260316/",
+      "title": "Industrial production · 2026-03-16",
+      "post": "In the 2026-03-16 G.17 release, the Fed reported a +0.2% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-03-16T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.2,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXCPI-26APR-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-04-15",
+      "claim": "fed-beige-book-2026-04-15",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-04-15T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202604-summary.htm",
+      "post": "Employment was steady or slightly higher overall. Energy and fuel costs rose sharply, while selling prices generally rose less than input costs.",
+      "title": "Beige Book · 2026-04-15",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-04-16",
+      "claim": "fed-g17-2026-04-16",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260416/",
+      "title": "Industrial production · 2026-04-16",
+      "post": "In the 2026-04-16 G.17 release, the Fed reported a -0.5% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-04-16T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": -0.5,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXPCECORE-26APR-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-04-15",
+      "claim": "fed-beige-book-2026-04-15",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-04-15T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202604-summary.htm",
+      "post": "Employment was steady or slightly higher overall. Energy and fuel costs rose sharply, while selling prices generally rose less than input costs.",
+      "title": "Beige Book · 2026-04-15",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-05-15",
+      "claim": "fed-g17-2026-05-15",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260515/",
+      "title": "Industrial production · 2026-05-15",
+      "post": "In the 2026-05-15 G.17 release, the Fed reported a +0.7% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-05-15T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.7,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXU3-26APR-T4.2": [
+    {
+      "source_id": "fed-beige-book-2026-04-15",
+      "claim": "fed-beige-book-2026-04-15",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-04-15T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202604-summary.htm",
+      "post": "Employment was steady or slightly higher overall. Energy and fuel costs rose sharply, while selling prices generally rose less than input costs.",
+      "title": "Beige Book · 2026-04-15",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-04-16",
+      "claim": "fed-g17-2026-04-16",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260416/",
+      "title": "Industrial production · 2026-04-16",
+      "post": "In the 2026-04-16 G.17 release, the Fed reported a -0.5% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-04-16T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": -0.5,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXCPI-26MAY-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-06-03",
+      "claim": "fed-beige-book-2026-06-03",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-06-03T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202605-summary.htm",
+      "post": "Employment was largely unchanged in eleven districts. Most districts reported faster price growth, with energy costs the main source of pressure.",
+      "title": "Beige Book · 2026-06-03",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-05-15",
+      "claim": "fed-g17-2026-05-15",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260515/",
+      "title": "Industrial production · 2026-05-15",
+      "post": "In the 2026-05-15 G.17 release, the Fed reported a +0.7% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-05-15T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.7,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXPCECORE-26MAY-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-06-03",
+      "claim": "fed-beige-book-2026-06-03",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-06-03T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202605-summary.htm",
+      "post": "Employment was largely unchanged in eleven districts. Most districts reported faster price growth, with energy costs the main source of pressure.",
+      "title": "Beige Book · 2026-06-03",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-06-15",
+      "claim": "fed-g17-2026-06-15",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260615/",
+      "title": "Industrial production · 2026-06-15",
+      "post": "In the 2026-06-15 G.17 release, the Fed reported a +0.1% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-06-15T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.1,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXU3-26MAY-T4.2": [
+    {
+      "source_id": "fed-beige-book-2026-06-03",
+      "claim": "fed-beige-book-2026-06-03",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-06-03T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202605-summary.htm",
+      "post": "Employment was largely unchanged in eleven districts. Most districts reported faster price growth, with energy costs the main source of pressure.",
+      "title": "Beige Book · 2026-06-03",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-05-15",
+      "claim": "fed-g17-2026-05-15",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260515/",
+      "title": "Industrial production · 2026-05-15",
+      "post": "In the 2026-05-15 G.17 release, the Fed reported a +0.7% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-05-15T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.7,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXCPI-26JUN-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-06-03",
+      "claim": "fed-beige-book-2026-06-03",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-06-03T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202605-summary.htm",
+      "post": "Employment was largely unchanged in eleven districts. Most districts reported faster price growth, with energy costs the main source of pressure.",
+      "title": "Beige Book · 2026-06-03",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-06-15",
+      "claim": "fed-g17-2026-06-15",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260615/",
+      "title": "Industrial production · 2026-06-15",
+      "post": "In the 2026-06-15 G.17 release, the Fed reported a +0.1% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-06-15T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.1,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXPCECORE-26JUN-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-07-15",
+      "claim": "fed-beige-book-2026-07-15",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-07-15T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202607-summary.htm",
+      "post": "Five districts reported employment gains and seven saw little change. Price growth was unchanged or slower in every district.",
+      "title": "Beige Book · 2026-07-15",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-07-17",
+      "claim": "fed-g17-2026-07-17",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260717/",
+      "title": "Industrial production · 2026-07-17",
+      "post": "In the 2026-07-17 G.17 release, the Fed reported a +0.1% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-07-17T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.1,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXU3-26JUN-T4.2": [
+    {
+      "source_id": "fed-beige-book-2026-06-03",
+      "claim": "fed-beige-book-2026-06-03",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-06-03T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202605-summary.htm",
+      "post": "Employment was largely unchanged in eleven districts. Most districts reported faster price growth, with energy costs the main source of pressure.",
+      "title": "Beige Book · 2026-06-03",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-06-15",
+      "claim": "fed-g17-2026-06-15",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260615/",
+      "title": "Industrial production · 2026-06-15",
+      "post": "In the 2026-06-15 G.17 release, the Fed reported a +0.1% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-06-15T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.1,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXCPI-26JUL-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-07-15",
+      "claim": "fed-beige-book-2026-07-15",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-07-15T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202607-summary.htm",
+      "post": "Five districts reported employment gains and seven saw little change. Price growth was unchanged or slower in every district.",
+      "title": "Beige Book · 2026-07-15",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-07-17",
+      "claim": "fed-g17-2026-07-17",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260717/",
+      "title": "Industrial production · 2026-07-17",
+      "post": "In the 2026-07-17 G.17 release, the Fed reported a +0.1% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-07-17T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.1,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXPCECORE-26JUL-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-07-15",
+      "claim": "fed-beige-book-2026-07-15",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-07-15T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202607-summary.htm",
+      "post": "Five districts reported employment gains and seven saw little change. Price growth was unchanged or slower in every district.",
+      "title": "Beige Book · 2026-07-15",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-08-18",
+      "claim": "fed-g17-2026-08-18",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260818/",
+      "title": "Industrial production · 2026-08-18",
+      "post": "In the 2026-08-18 G.17 release, the Fed reported a +0.2% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-08-18T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.2,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXU3-26JUL-T4.2": [
+    {
+      "source_id": "fed-beige-book-2026-07-15",
+      "claim": "fed-beige-book-2026-07-15",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-07-15T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202607-summary.htm",
+      "post": "Five districts reported employment gains and seven saw little change. Price growth was unchanged or slower in every district.",
+      "title": "Beige Book · 2026-07-15",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-07-17",
+      "claim": "fed-g17-2026-07-17",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260717/",
+      "title": "Industrial production · 2026-07-17",
+      "post": "In the 2026-07-17 G.17 release, the Fed reported a +0.1% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-07-17T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.1,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXCPI-26AUG-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-09-02",
+      "claim": "fed-beige-book-2026-09-02",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-09-02T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202608-summary.htm",
+      "post": "Employment increased very slightly overall. Eight districts reported moderate price gains, and eight saw no change in the pace of price increases.",
+      "title": "Beige Book · 2026-09-02",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-08-18",
+      "claim": "fed-g17-2026-08-18",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260818/",
+      "title": "Industrial production · 2026-08-18",
+      "post": "In the 2026-08-18 G.17 release, the Fed reported a +0.2% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-08-18T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.2,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXPCECORE-26AUG-T0.2": [
+    {
+      "source_id": "fed-beige-book-2026-09-02",
+      "claim": "fed-beige-book-2026-09-02",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-09-02T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202608-summary.htm",
+      "post": "Employment increased very slightly overall. Eight districts reported moderate price gains, and eight saw no change in the pace of price increases.",
+      "title": "Beige Book · 2026-09-02",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-09-18",
+      "claim": "fed-g17-2026-09-18",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260918/",
+      "title": "Industrial production · 2026-09-18",
+      "post": "In the 2026-09-18 G.17 release, the Fed reported a +0.0% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-09-18T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.0,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ],
+  "KXU3-26AUG-T4.2": [
+    {
+      "source_id": "fed-beige-book-2026-09-02",
+      "claim": "fed-beige-book-2026-09-02",
+      "publisher": "Federal Reserve",
+      "published_at": "2026-09-02T18:00:00Z",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202608-summary.htm",
+      "post": "Employment increased very slightly overall. Eight districts reported moderate price gains, and eight saw no change in the pace of price increases.",
+      "title": "Beige Book · 2026-09-02",
+      "tick": 1,
+      "audience": [
+        "editor",
+        "observer"
+      ]
+    },
+    {
+      "source_id": "fed-g17-2026-08-18",
+      "claim": "fed-g17-2026-08-18",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/g17/20260818/",
+      "title": "Industrial production · 2026-08-18",
+      "post": "In the 2026-08-18 G.17 release, the Fed reported a +0.2% monthly change in total industrial production for the latest month, seasonally adjusted.",
+      "published_at": "2026-08-18T13:15:00Z",
+      "tick": 2,
+      "audience": [
+        "reporter"
+      ],
+      "value": 0.2,
+      "numeric_feature": "latest_industrial_production_change"
+    }
+  ]
+}

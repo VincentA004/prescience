@@ -1,0 +1,812 @@
+[
+  {
+    "published_at": "2015-01-16T14:15:00Z",
+    "value": -0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20150116/",
+    "html_sha256": "88ae7991c59206416d0204e9acef86eebfc94f8d8a5bd5ec7b31ae88d7b60bfc"
+  },
+  {
+    "published_at": "2015-02-18T14:15:00Z",
+    "value": 0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20150218/",
+    "html_sha256": "5a5cd083fdd8c113be6c221274fee630d6683efb0414efd54b44ba32ecbd07f0"
+  },
+  {
+    "published_at": "2015-03-16T13:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20150316/",
+    "html_sha256": "d75413faf11cd53a54331eb39e9ecf32c40af8dc8b0daeea74198f9e25e2f60c"
+  },
+  {
+    "published_at": "2015-04-15T13:15:00Z",
+    "value": -0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20150415/",
+    "html_sha256": "899f983f04ffd8b11e53761b9c690b893c8ef1e871a3a622c0919a05cac2d91e"
+  },
+  {
+    "published_at": "2015-05-15T13:15:00Z",
+    "value": -0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20150515/",
+    "html_sha256": "d9fb8ef703f0812102a214a6cb69599fe6613343599217fe525ae501f9ca9fd8"
+  },
+  {
+    "published_at": "2015-06-15T13:15:00Z",
+    "value": -0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20150615/",
+    "html_sha256": "6974d8450b4a6063f5fd68e7a4a970e3d4e0c7f8fd646626861e97a046e0ace5"
+  },
+  {
+    "published_at": "2015-07-15T13:15:00Z",
+    "value": 0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20150715/",
+    "html_sha256": "52fee1c50208eadf59ba9f6f990b9e07969d86744649fc3041c9b8bedb08a05f"
+  },
+  {
+    "published_at": "2015-08-14T13:15:00Z",
+    "value": 0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20150814/",
+    "html_sha256": "c38f19889d2c725e6d7400f6ae41005f430f1984be293ce7344052d618268afb"
+  },
+  {
+    "published_at": "2015-09-15T13:15:00Z",
+    "value": -0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20150915/",
+    "html_sha256": "3eec398f5fdba15a8239bbda852466e1430ac9457f3eb6120cc25c08687510cc"
+  },
+  {
+    "published_at": "2015-10-16T13:15:00Z",
+    "value": -0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20151016/",
+    "html_sha256": "6a96efe384d9d5be51406758640d8223db9fa489999ba54fa9d36fa1be578495"
+  },
+  {
+    "published_at": "2015-11-17T14:15:00Z",
+    "value": -0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20151117/",
+    "html_sha256": "3ea9f12fa5ed1b856a935455e996f78752f76b0c363b84841ee31d6244d5bad7"
+  },
+  {
+    "published_at": "2015-12-16T14:15:00Z",
+    "value": -0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20151216/",
+    "html_sha256": "3a23b57451709ca598d85adfa30e9070ab5cbc49db52b1a2f8f0cf2ac5de1fef"
+  },
+  {
+    "published_at": "2016-01-15T14:15:00Z",
+    "value": -0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20160115/",
+    "html_sha256": "fd7229d04972c2f769fa952c01998c40984fe8b01dc6d9b5153b3714bae4b2aa"
+  },
+  {
+    "published_at": "2016-02-17T14:15:00Z",
+    "value": 0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20160217/",
+    "html_sha256": "9d8cf2035e38d3ed7b2b075f74f8e6a04cd1709c32ac8f62bf8e9934efb5d756"
+  },
+  {
+    "published_at": "2016-03-16T13:15:00Z",
+    "value": -0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20160316/",
+    "html_sha256": "d44ddda9ac8a9f200b3ca3be7ef24a2b0bc45fe307eecee0ecfcff5540e007c3"
+  },
+  {
+    "published_at": "2016-04-15T13:15:00Z",
+    "value": -0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20160415/",
+    "html_sha256": "9c2572d7ad59a2c30423c63080ae3dd9eb86c315d54bcb2ec27a9b016eb50e22"
+  },
+  {
+    "published_at": "2016-05-17T13:15:00Z",
+    "value": 0.7,
+    "url": "https://www.federalreserve.gov/releases/g17/20160517/",
+    "html_sha256": "5a2ca031ecdcaee44d1844741d97187f70961d332133b709543dc24dca34891b"
+  },
+  {
+    "published_at": "2016-06-15T13:15:00Z",
+    "value": -0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20160615/",
+    "html_sha256": "356a7d5ffd97cd94b1c8dc29640dec5b1ff46b94e3d8116a283a45904691375f"
+  },
+  {
+    "published_at": "2016-07-15T13:15:00Z",
+    "value": 0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20160715/",
+    "html_sha256": "aed0d9e6cbbe82b2fc6bb9fff5ffd71c1c4e4a2987aac7a584362e991a2a4f84"
+  },
+  {
+    "published_at": "2016-08-16T13:15:00Z",
+    "value": 0.7,
+    "url": "https://www.federalreserve.gov/releases/g17/20160816/",
+    "html_sha256": "f3d01b81c1dff5b9c13422209d867435c0376a09a190c1ad33ff8db02713d412"
+  },
+  {
+    "published_at": "2016-09-15T13:15:00Z",
+    "value": -0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20160915/",
+    "html_sha256": "333e15933110757640aefdb72c6728257a5149cdc6e2a97b6b191ebd371d0f28"
+  },
+  {
+    "published_at": "2016-10-17T13:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20161017/",
+    "html_sha256": "1b7acefb6653a16ec08a60f45088ac420074b891f2f689eb494eef73530f50ab"
+  },
+  {
+    "published_at": "2016-11-16T14:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20161116/",
+    "html_sha256": "10c4e8a463dd71ca17c72b11f46821f749e82a0ff3bb887f1f7058f30abdb489"
+  },
+  {
+    "published_at": "2016-12-14T14:15:00Z",
+    "value": -0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20161214/",
+    "html_sha256": "1725e0fc83fd97cac531624f8f7039947edccff8e63f26b3c9fc3a90f090f93e"
+  },
+  {
+    "published_at": "2017-01-18T14:15:00Z",
+    "value": 0.8,
+    "url": "https://www.federalreserve.gov/releases/g17/20170118/",
+    "html_sha256": "cd270c7fbb2b0acf0159f8c726f8b25d018f475901c97a9f1f62104d6a34c9ea"
+  },
+  {
+    "published_at": "2017-02-15T14:15:00Z",
+    "value": -0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20170215/",
+    "html_sha256": "81c278a2f2340e5bc53691db1dfbd24d96df5669b8c031ad7f0193f67b6fef1b"
+  },
+  {
+    "published_at": "2017-03-17T13:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20170317/",
+    "html_sha256": "dd49ed33d553d52043e859c957646005b84888084ef0bb6c9b17d064f45ad202"
+  },
+  {
+    "published_at": "2017-04-18T13:15:00Z",
+    "value": 0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20170418/",
+    "html_sha256": "d4f7daf0cbe67efdff78cd61ca602c36886ed65e135b5e218dd7c77b25ad5114"
+  },
+  {
+    "published_at": "2017-05-16T13:15:00Z",
+    "value": 1.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20170516/",
+    "html_sha256": "f17733284b628c4aa05df93fe03f8143663eea49c1b13b693cd1d5dbc507ebf3"
+  },
+  {
+    "published_at": "2017-06-15T13:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20170615/",
+    "html_sha256": "49b97e4b50c2b7cbde521b238f989d4662944987f5384b68ac041a5e5943ab8e"
+  },
+  {
+    "published_at": "2017-07-14T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20170714/",
+    "html_sha256": "63615c34cfe88fff20de691dfb8c7402dc699fa440661370e0d64e17a5426813"
+  },
+  {
+    "published_at": "2017-08-17T13:15:00Z",
+    "value": 0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20170817/",
+    "html_sha256": "cd91c9bc4759410f943cbbac9e8f82d79d090a036ef6ee4046102559d67725f9"
+  },
+  {
+    "published_at": "2017-09-15T13:15:00Z",
+    "value": -0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20170915/",
+    "html_sha256": "c7417e4d411b46e50b0b5e36d7556e6edc967b578faa166476d47291638ff8d6"
+  },
+  {
+    "published_at": "2017-10-17T13:15:00Z",
+    "value": 0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20171017/",
+    "html_sha256": "a8644eb7ab0fd6b66fd0606a6ebc9a8c05016738d27ccb944b1c4b500dd18785"
+  },
+  {
+    "published_at": "2017-11-16T14:15:00Z",
+    "value": 0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20171116/",
+    "html_sha256": "f94f9c44bf5c2f05631c830ef38a8b117ea2ef593d0076fe494bc61b547f9d00"
+  },
+  {
+    "published_at": "2017-12-15T14:15:00Z",
+    "value": 0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20171215/",
+    "html_sha256": "90478c1cbc17f3f1f53320ebccfa33367e65f4e095bfb42ae9806c3bad09ecf1"
+  },
+  {
+    "published_at": "2018-01-17T14:15:00Z",
+    "value": 0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20180117/",
+    "html_sha256": "f48103aee2ff293eec4ed1cd45f77308341f274db5a566644926616936e382a4"
+  },
+  {
+    "published_at": "2018-02-15T14:15:00Z",
+    "value": -0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20180215/",
+    "html_sha256": "11806bbcdb34f3798141544bbdf0788f880a0ada74f0abd4097e900c29cd2874"
+  },
+  {
+    "published_at": "2018-03-16T13:15:00Z",
+    "value": 1.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20180316/",
+    "html_sha256": "f22d00d515da555ee5ebbfafca1bf4bdffcf71c075927f58b0ac4aeaa6a2443c"
+  },
+  {
+    "published_at": "2018-04-17T13:15:00Z",
+    "value": 0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20180417/",
+    "html_sha256": "1a4fa96235a803ec78d469d073ec908f6879771bcd43582fa7a2563d950b6ef2"
+  },
+  {
+    "published_at": "2018-05-16T13:15:00Z",
+    "value": 0.7,
+    "url": "https://www.federalreserve.gov/releases/g17/20180516/",
+    "html_sha256": "447b7da1029f60049015e6a86e975511fe2b87971864bdb5a8f2328eeed6a2eb"
+  },
+  {
+    "published_at": "2018-06-15T13:15:00Z",
+    "value": -0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20180615/",
+    "html_sha256": "b808de90bf8b2785aa2076cc813ca5c475aa5fb6f786a1443240668c5e93968b"
+  },
+  {
+    "published_at": "2018-07-17T13:15:00Z",
+    "value": 0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20180717/",
+    "html_sha256": "9d909f8f73b617af83cc5092bfca872236e55d9849e11d25d20591ebb33186fb"
+  },
+  {
+    "published_at": "2018-08-15T13:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20180815/",
+    "html_sha256": "f909380765345024244de13bfd85f360c221c99481a8493f370f57195bda7620"
+  },
+  {
+    "published_at": "2018-09-14T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20180914/",
+    "html_sha256": "b147d612ee15393315617d9f2368b89e227aa7639f54995ee9146913809ad96b"
+  },
+  {
+    "published_at": "2018-10-16T13:15:00Z",
+    "value": 0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20181016/",
+    "html_sha256": "f7f78a13d07450a6234482b3a12ee4a7fa3225da17c26d6b3ccbaf9d2977dead"
+  },
+  {
+    "published_at": "2018-11-16T14:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20181116/",
+    "html_sha256": "f4ae038882c2ce433bcf45f4b8e07468ce522e560bb9379fe0dc30cf1e2c9646"
+  },
+  {
+    "published_at": "2018-12-14T14:15:00Z",
+    "value": 0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20181214/",
+    "html_sha256": "7a15f314c8925784e0544a01880ad76860d30905c6f04bd0f40ef940725a9e43"
+  },
+  {
+    "published_at": "2019-01-18T14:15:00Z",
+    "value": 0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20190118/",
+    "html_sha256": "8266229fe60a4a4a0a0e5ad35fc49c255bbb696d48fb0602916225c8a24b4aa6"
+  },
+  {
+    "published_at": "2019-02-15T14:15:00Z",
+    "value": -0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20190215/",
+    "html_sha256": "54165480ec46fc0eded14d0380414474701e21a2bea1a61ae279dd0b1835827c"
+  },
+  {
+    "published_at": "2019-03-15T13:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20190315/",
+    "html_sha256": "e6286d4ffd0ff8611f1e37f1a5633182f0d5439592313d6483531341d2daceaf"
+  },
+  {
+    "published_at": "2019-04-16T13:15:00Z",
+    "value": -0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20190416/",
+    "html_sha256": "e2b72799a5485dd364902e66a111982b76555b3bcc8fbbf042d3f0e7d8c35d4d"
+  },
+  {
+    "published_at": "2019-05-15T13:15:00Z",
+    "value": -0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20190515/",
+    "html_sha256": "b396201abaab044a9e2943d2db1553bfe4411f5e2758663886ceac7ca1027997"
+  },
+  {
+    "published_at": "2019-06-14T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20190614/",
+    "html_sha256": "d850fe909017e3b4696b126bdcbaf0a283d2aa56db00b1fb0a12db2d382e5438"
+  },
+  {
+    "published_at": "2019-07-16T13:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20190716/",
+    "html_sha256": "cc78dcbeb8f1deecd28748f58ac00b7336ea9f4ca4defbaec1f64639f7cfc3b0"
+  },
+  {
+    "published_at": "2019-08-15T13:15:00Z",
+    "value": -0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20190815/",
+    "html_sha256": "837d077b20a826835b0f166cada51b24f8b3b62b5b3468aaedf073d955a5ac7c"
+  },
+  {
+    "published_at": "2019-09-17T13:15:00Z",
+    "value": 0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20190917/",
+    "html_sha256": "f962378c51ec7d36f4b86420a0f0d8f5a500e2c520c5bb949979d0a45454b6ac"
+  },
+  {
+    "published_at": "2019-10-17T13:15:00Z",
+    "value": -0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20191017/",
+    "html_sha256": "5802f5eab58fe30a5054b57bb9815bd26dc960a16b2500d6f5185dd04c981d4b"
+  },
+  {
+    "published_at": "2019-12-17T14:15:00Z",
+    "value": 1.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20191217/",
+    "html_sha256": "a42bed5f86394727fd5885b21bf781398a034bad736453d1e12d06b4a3dc9872"
+  },
+  {
+    "published_at": "2020-01-17T14:15:00Z",
+    "value": -0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20200117/",
+    "html_sha256": "49777048f117fe52112a50bcb7a87484ba95c89c830991fb6ea34b5b1b32b0b2"
+  },
+  {
+    "published_at": "2020-02-14T14:15:00Z",
+    "value": -0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20200214/",
+    "html_sha256": "df81191d8f420f104963da3faff06b1cf7ae4d6329cc4809514ab9ab79944098"
+  },
+  {
+    "published_at": "2020-03-17T13:15:00Z",
+    "value": 0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20200317/",
+    "html_sha256": "1370d044a1c783bc251f6df8cd72d1fbb15bb91e3330b064ac8ffc72b35d4bc2"
+  },
+  {
+    "published_at": "2020-04-15T13:15:00Z",
+    "value": -5.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20200415/",
+    "html_sha256": "08c671468e2de34cd215a76184d899b8ecd96d28ba7114147c07beab08f235eb"
+  },
+  {
+    "published_at": "2020-05-15T13:15:00Z",
+    "value": -11.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20200515/",
+    "html_sha256": "b5760da17b177dc038cbecd20adf7b0a98714839e4aece4f057203d604d50fef"
+  },
+  {
+    "published_at": "2020-06-16T13:15:00Z",
+    "value": 1.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20200616/",
+    "html_sha256": "8a55a4440d902c9866b28449662d6d39cc93bee7c397ee8e2c5847f9919fcdbf"
+  },
+  {
+    "published_at": "2020-07-15T13:15:00Z",
+    "value": 5.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20200715/",
+    "html_sha256": "d517a0184d5c0f07976a4789c5a576a9c092e62034683f41a066d2d9eb3861e1"
+  },
+  {
+    "published_at": "2020-08-14T13:15:00Z",
+    "value": 3.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20200814/",
+    "html_sha256": "1be4026184d921d04f5c68b8cf55b2bf6ef22866961b144477994618a77b29e2"
+  },
+  {
+    "published_at": "2020-09-15T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20200915/",
+    "html_sha256": "d298716216e4b2d7d5cf2ddf62b6431378b49bea56583f60971b5e4a84e58d7a"
+  },
+  {
+    "published_at": "2020-10-16T13:15:00Z",
+    "value": -0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20201016/",
+    "html_sha256": "b74f036a5603d11f5ebb66dd40c1598b9d3359c19c3fe2c09a73f97324ab24b0"
+  },
+  {
+    "published_at": "2020-11-17T14:15:00Z",
+    "value": 1.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20201117/",
+    "html_sha256": "61e7da8697e0dc9de8a8a875f3fa19064f8af44f2c9024271bf7578b1cad2d0f"
+  },
+  {
+    "published_at": "2020-12-15T14:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20201215/",
+    "html_sha256": "8ac9676b6e69e02f7933a1c02a42026a664ff8fe20b60c28e7dbaffca7b33b21"
+  },
+  {
+    "published_at": "2021-01-15T14:15:00Z",
+    "value": 1.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20210115/",
+    "html_sha256": "cf8fe1bec4258efc9934ad7d9db8381ab96b556c8f7a8d485eb4f2efbd1eea0b"
+  },
+  {
+    "published_at": "2021-02-17T14:15:00Z",
+    "value": 0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20210217/",
+    "html_sha256": "9448306a4a6564e1b2a3f063c6e5ab6fe42d37608e621bec469a845d5319f1db"
+  },
+  {
+    "published_at": "2021-03-16T13:15:00Z",
+    "value": -2.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20210316/",
+    "html_sha256": "4b97ed9028f5669bd67a8e12cf9bf2852df22b078ac524666acdbd281678e411"
+  },
+  {
+    "published_at": "2021-04-15T13:15:00Z",
+    "value": 1.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20210415/",
+    "html_sha256": "8ede4452b0e30a3aa0db1b3da7edc2c9be447a5acba6355527df6a0ea18ecaf8"
+  },
+  {
+    "published_at": "2021-05-14T13:15:00Z",
+    "value": 0.7,
+    "url": "https://www.federalreserve.gov/releases/g17/20210514/",
+    "html_sha256": "e15cccbc65519d2e7290a3bd872d34df81a049d7ba054bdbdc463941806afb69"
+  },
+  {
+    "published_at": "2021-06-15T13:15:00Z",
+    "value": 0.8,
+    "url": "https://www.federalreserve.gov/releases/g17/20210615/",
+    "html_sha256": "599ae77f8d11a95b4c92229a139bb4cbf04492274404c1afc7996e43e850780f"
+  },
+  {
+    "published_at": "2021-07-15T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20210715/",
+    "html_sha256": "456a987d5dd266c0e1d77bd64bcbf3ebb554efc9ae91aa9f5e397ca999a1209a"
+  },
+  {
+    "published_at": "2021-08-17T13:15:00Z",
+    "value": 0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20210817/",
+    "html_sha256": "a6705267aeba204f04054d0121f68c095c0975f26e91ae648bff2112c3c1f9b8"
+  },
+  {
+    "published_at": "2021-09-15T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20210915/",
+    "html_sha256": "561b5cf746e161dfccb05195bc505f994d9635523227679086d1791463bd71d1"
+  },
+  {
+    "published_at": "2021-10-18T13:15:00Z",
+    "value": -1.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20211018/",
+    "html_sha256": "3a8fdf95dd1986a3e8d1eea5aaa1c0e12ac7a120d7f5224ff2ce72a868b6d496"
+  },
+  {
+    "published_at": "2021-11-16T14:15:00Z",
+    "value": 1.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20211116/",
+    "html_sha256": "3564ea329c73bde744d084444dd25040e52eb3ec5b99ef14254525037d7df1eb"
+  },
+  {
+    "published_at": "2021-12-16T14:15:00Z",
+    "value": 0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20211216/",
+    "html_sha256": "9aa465097339e51662dc542d22199bc78f0d3248b5eb986886ad9fe3bbf141f6"
+  },
+  {
+    "published_at": "2022-01-14T14:15:00Z",
+    "value": -0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20220114/",
+    "html_sha256": "b1880fe2962382ddaf3c363e1c88b4e5f007ecfeaae95e7b09b124d3c5166e30"
+  },
+  {
+    "published_at": "2022-02-16T14:15:00Z",
+    "value": 1.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20220216/",
+    "html_sha256": "2e31ff104b0cee281d0987f389878a2de321a0de28a5976dd7d203ac8157cb53"
+  },
+  {
+    "published_at": "2022-03-17T13:15:00Z",
+    "value": 0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20220317/",
+    "html_sha256": "f2c3ab2ac92d27e092c291f337c2c38504187654d9ba715dcc49be5c901c3017"
+  },
+  {
+    "published_at": "2022-04-15T13:15:00Z",
+    "value": 0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20220415/",
+    "html_sha256": "4ad92859d42328d5c266491d3fcb22bd91fb743a94287fcb830f227f847256cc"
+  },
+  {
+    "published_at": "2022-05-17T13:15:00Z",
+    "value": 1.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20220517/",
+    "html_sha256": "6e82a5481f21ef23483411ae03e784bec0348957394a2a8f1af11445cc89fcb0"
+  },
+  {
+    "published_at": "2022-06-17T13:15:00Z",
+    "value": 0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20220617/",
+    "html_sha256": "0fe7af01f612cd1738d8215870796a61773d86ffd3ac643243ef15b03fe89da3"
+  },
+  {
+    "published_at": "2022-07-15T13:15:00Z",
+    "value": -0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20220715/",
+    "html_sha256": "b7c42e00d7e316a4883fc375eb7b3859f48c31ab38bc71e44175e1c28bf3051a"
+  },
+  {
+    "published_at": "2022-08-16T13:15:00Z",
+    "value": 0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20220816/",
+    "html_sha256": "ebda24519886c1598fa8a11c13659e585545f5f40738c0c3cbdf3aa3452cf8ec"
+  },
+  {
+    "published_at": "2022-10-18T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20221018/",
+    "html_sha256": "d2a33435630475c99ce39513d64579d33ecadc84a27018838ef4c2385e59c177"
+  },
+  {
+    "published_at": "2022-12-15T14:15:00Z",
+    "value": -0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20221215/",
+    "html_sha256": "ce9d07604cde477de079591889acb79b4b32b564d4229e17370b41eeefeec719"
+  },
+  {
+    "published_at": "2023-01-18T14:15:00Z",
+    "value": -0.7,
+    "url": "https://www.federalreserve.gov/releases/g17/20230118/",
+    "html_sha256": "df5582ce7c32adaa996d27d32e2e253346c55545c673a9e3201bf26f35c37e4e"
+  },
+  {
+    "published_at": "2023-02-15T14:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20230215/",
+    "html_sha256": "bf860e9e0b6cf7e5b90187515d990a4d60d84f79ae38dd2519d2b636ec8ec1ea"
+  },
+  {
+    "published_at": "2023-03-17T13:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20230317/",
+    "html_sha256": "2ae1dd21c5eb9028d4c0eef0173be5c8500a4cc4b221a1600ef8ce01d029f7c9"
+  },
+  {
+    "published_at": "2023-04-14T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20230414/",
+    "html_sha256": "d1fe30b702c084c3d32a1677e4b46be66dfa866417dd4265cac20ebda7731944"
+  },
+  {
+    "published_at": "2023-06-15T13:15:00Z",
+    "value": -0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20230615/",
+    "html_sha256": "ea9480c9c2b07d85709ce84fb09699158a2122e8e87a10062cc3a8026b8fd7f7"
+  },
+  {
+    "published_at": "2023-07-18T13:15:00Z",
+    "value": -0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20230718/",
+    "html_sha256": "55100dc2ece8009d79d9674747e1517fb683fe32b47ba4b5af5d79c57c893ff4"
+  },
+  {
+    "published_at": "2023-08-16T13:15:00Z",
+    "value": 1.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20230816/",
+    "html_sha256": "58460dd4631efeaecffc3009a736250a71fc575f497f3ab1f73d422b7955259f"
+  },
+  {
+    "published_at": "2023-10-17T13:15:00Z",
+    "value": 0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20231017/",
+    "html_sha256": "70a8d1402457d225e8932e2517b023e233676b48072ba3ae973f3429d24372b2"
+  },
+  {
+    "published_at": "2023-11-16T14:15:00Z",
+    "value": -0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20231116/",
+    "html_sha256": "c4dea4aa15b4ff7a8332e75e14f90e761ae85f81041490f5b82c2d14868801bc"
+  },
+  {
+    "published_at": "2023-12-15T14:15:00Z",
+    "value": 0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20231215/",
+    "html_sha256": "48c243928b2b3de13dbebb750d0f282dc310546fde31318fac432af873bb3448"
+  },
+  {
+    "published_at": "2024-01-17T14:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20240117/",
+    "html_sha256": "034d17a0ba6011127fd986f24ff435259ee5c9981d237f43fed490aa8dbb4396"
+  },
+  {
+    "published_at": "2024-02-15T14:15:00Z",
+    "value": -0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20240215/",
+    "html_sha256": "6769f2c2e26db79b3f2be21d4c21dda4403522f315c2449daff8ea62b8497a96"
+  },
+  {
+    "published_at": "2024-03-15T13:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20240315/",
+    "html_sha256": "ebe75a8acd7319a74d2d20f197878baf6bc5b9bf19faa36857cbaa90da89248d"
+  },
+  {
+    "published_at": "2024-04-16T13:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20240416/default.htm",
+    "html_sha256": "09fe0b09890614a24a26291bf8829aabdc25c45fa19ade1cb29d98f1ad2ed11a"
+  },
+  {
+    "published_at": "2024-05-16T13:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20240516/default.htm",
+    "html_sha256": "7b71fdd4b7341291d1567ed844962b8df82e3fb67d715d7808c6a5a60dab7673"
+  },
+  {
+    "published_at": "2024-06-18T13:15:00Z",
+    "value": 0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20240618/default.htm",
+    "html_sha256": "4260852780e6021803a703a9c2eafe37a110380e0735f464d01c1f9dbc687339"
+  },
+  {
+    "published_at": "2024-07-17T13:15:00Z",
+    "value": 0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20240717/default.htm",
+    "html_sha256": "ae8bf60b075f2a604a3dd480ce40d422618dcb2e282b8ff98cbb04a14bee28f0"
+  },
+  {
+    "published_at": "2024-08-15T13:15:00Z",
+    "value": -0.6,
+    "url": "https://www.federalreserve.gov/releases/g17/20240815/default.htm",
+    "html_sha256": "1cb9417cfcc57b7efb546733fe8ef7f663cdd9de1e25a4882f82210a47ef9321"
+  },
+  {
+    "published_at": "2024-09-17T13:15:00Z",
+    "value": 0.8,
+    "url": "https://www.federalreserve.gov/releases/g17/20240917/default.htm",
+    "html_sha256": "1950a397c1159f0803155aed036d88eff8e3799889f3b00ffd3b6fa9f2485fe4"
+  },
+  {
+    "published_at": "2024-10-17T13:15:00Z",
+    "value": -0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20241017/default.htm",
+    "html_sha256": "1a893501bb2c00d25dee2c6e610976be1bbd6456de2949d70fd0289874224d1d"
+  },
+  {
+    "published_at": "2024-11-15T14:15:00Z",
+    "value": -0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20241115/default.htm",
+    "html_sha256": "987cacc58a0f329e7ce316af39fbbf4a08a96c361f19f5080be5f870727cfc0e"
+  },
+  {
+    "published_at": "2024-12-17T14:15:00Z",
+    "value": -0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20241217/default.htm",
+    "html_sha256": "4d2700876f011b963f00a7d9f930d5fd6e653a33e36bebe510af221e27f4c2e2"
+  },
+  {
+    "published_at": "2025-01-17T14:15:00Z",
+    "value": 0.9,
+    "url": "https://www.federalreserve.gov/releases/g17/20250117/",
+    "html_sha256": "f4974ad45d8e196a0746beadd93359b320a915d19be70d23e860a1e347b71361"
+  },
+  {
+    "published_at": "2025-02-14T14:15:00Z",
+    "value": 0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20250214/",
+    "html_sha256": "e54a5a7d204202a2a14949d56dd45cb2f9211d07bbf6ffe8fe13433f5d2d3172"
+  },
+  {
+    "published_at": "2025-03-18T13:15:00Z",
+    "value": 0.7,
+    "url": "https://www.federalreserve.gov/releases/g17/20250318/",
+    "html_sha256": "d484f7393fe2eea43a806f67ad83ec0c02c3bdb46071ac57452ad77347031eb4"
+  },
+  {
+    "published_at": "2025-04-16T13:15:00Z",
+    "value": -0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20250416/",
+    "html_sha256": "eb78bb0b76af3418190703dd2bcb97b68c85160ce437fa542ce0029e16210842"
+  },
+  {
+    "published_at": "2025-05-15T13:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20250515/",
+    "html_sha256": "0a6685a22f76ee01feac7e7ce2887dc4fdaea72d388f6761d63db0feee0c1bd2"
+  },
+  {
+    "published_at": "2025-06-17T13:15:00Z",
+    "value": -0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20250617/",
+    "html_sha256": "4281da2869312e3ff56d30a1983fcad38d58ce520c4ac2bf2248b8bc7017d256"
+  },
+  {
+    "published_at": "2025-07-16T13:15:00Z",
+    "value": 0.3,
+    "url": "https://www.federalreserve.gov/releases/g17/20250716/",
+    "html_sha256": "942267c3a5aa89336146943032efaa3f2bae4c100f3c671a8b6483ac4a706c55"
+  },
+  {
+    "published_at": "2025-08-15T13:15:00Z",
+    "value": -0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20250815/",
+    "html_sha256": "b8ea20fff40edf1d884af5e56f0f3e95539fee89733eb58b13f8b91546fc1823"
+  },
+  {
+    "published_at": "2025-09-16T13:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20250916/",
+    "html_sha256": "66f64aa4112fae86ef42f149ff4f0af6eb823d0a92c595c7220782ed2b722f00"
+  },
+  {
+    "published_at": "2025-12-03T14:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20251203",
+    "html_sha256": "1106d06ea5b17d50078ab60f30d335e1dd17394f6433d28562ab8af9c1ad0147"
+  },
+  {
+    "published_at": "2025-12-23T14:15:00Z",
+    "value": 0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20251223/",
+    "html_sha256": "f37de7314eb10b36f4588d4648628820c93c42d7d7843885962d047d3a33fea4"
+  },
+  {
+    "published_at": "2026-01-16T14:15:00Z",
+    "value": 0.4,
+    "url": "https://www.federalreserve.gov/releases/g17/20260116/",
+    "html_sha256": "3a03f5b76c3fbdb095cf9457b66e33b8dd2c703360ce25a6035b052bf9a95fe8"
+  },
+  {
+    "published_at": "2026-02-18T14:15:00Z",
+    "value": 0.7,
+    "url": "https://www.federalreserve.gov/releases/g17/20260218/",
+    "html_sha256": "1ab163084bf40a480a9274f61f0d61dd23c943594f688c4399e24c70b70f4d74"
+  },
+  {
+    "published_at": "2026-03-16T13:15:00Z",
+    "value": 0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20260316/",
+    "html_sha256": "54817d1850e0c356fe9ee01c20934f96c858728e64bf1beb56454b040b04ea29"
+  },
+  {
+    "published_at": "2026-04-16T13:15:00Z",
+    "value": -0.5,
+    "url": "https://www.federalreserve.gov/releases/g17/20260416/",
+    "html_sha256": "e3e83ca9fa2716f3265dd35bd9ec937ad89e42fd47eec4afed1b6068ca0420ae"
+  },
+  {
+    "published_at": "2026-05-15T13:15:00Z",
+    "value": 0.7,
+    "url": "https://www.federalreserve.gov/releases/g17/20260515/",
+    "html_sha256": "67db85585b22a68913b82fd407800973d77a7018844fcc6c4fc65adec67dd8e8"
+  },
+  {
+    "published_at": "2026-06-15T13:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20260615/",
+    "html_sha256": "d0a8829ed3ba92f025d92bf93a92e0981b1bdb9716297a4807d7e35f0fecffe1"
+  },
+  {
+    "published_at": "2026-07-17T13:15:00Z",
+    "value": 0.1,
+    "url": "https://www.federalreserve.gov/releases/g17/20260717/",
+    "html_sha256": "100ca0e556d58639d38c5fbbe5343f24327603a419cad122730fc25423b7d04c"
+  },
+  {
+    "published_at": "2026-08-18T13:15:00Z",
+    "value": 0.2,
+    "url": "https://www.federalreserve.gov/releases/g17/20260818/",
+    "html_sha256": "1f1d3b1199703d918941be3017288c46b9dbb2cd15036b8f8702e6bc2c9f5e44"
+  },
+  {
+    "published_at": "2026-09-18T13:15:00Z",
+    "value": 0.0,
+    "url": "https://www.federalreserve.gov/releases/g17/20260918/",
+    "html_sha256": "ef73f3f9379844f5adfeb041cedf96d3ba4ea899b898d7a554b0f561875d0d97"
+  }
+]

@@ -18,6 +18,7 @@ from app.prescience.world_ensemble import members, plan
 from app.prescience.world_simulation import WorldSimulation
 from scripts.attention_experiment import DEADLINE, FORECASTER, FORK_TICK, checked_prefix, sharing_jobs
 from scripts.compare_macro_attention import JUNE_EVENT_ID, MACRO, MEASUREMENTS, PCE_HISTORY, TRAINING, calibrations, compile_cohort
+from scripts.demo_investigation import register_investigation
 from scripts.export_forecast_replay import forecast_frame
 from scripts.world_future import execute_world_future, verified_world_frames
 
@@ -222,6 +223,7 @@ def compare_june_sharing(*, pairs=16, platform="oasis"):
 def create_demo_app():
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 1024
+    register_investigation(app)
     fixture = json.loads(FIXTURE.read_bytes())
     briefing = json.loads(BRIEFING.read_bytes())
     lock = Lock()

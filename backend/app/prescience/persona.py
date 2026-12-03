@@ -9,6 +9,21 @@ from zoneinfo import ZoneInfo
 from .persona_variants import PROFILE_VARIANTS
 from .round_journal import fingerprint
 
+TRAIT_PIN_LIMITS = {
+    "sharing_probability": (0, 1),
+    "exploration": (0, 1),
+    "reaction_intensity": (.7, 1.3),
+}
+
+
+def validate_trait_pins(pins):
+    if not isinstance(pins, dict) or pins.keys() - TRAIT_PIN_LIMITS.keys():
+        raise ValueError("Invalid persona trait pins")
+    for key, value in pins.items():
+        lo, hi = TRAIT_PIN_LIMITS[key]
+        if type(value) not in (int, float) or not lo <= value <= hi:
+            raise ValueError(f"Pin {key} between {lo:g} and {hi:g}")
+
 
 def future_traits(persona, seed, actor):
     """Use separate streams so an edit to one trait cannot reroll the others."""
@@ -20,6 +35,7 @@ def future_traits(persona, seed, actor):
         "exploration": draw("explore", 0, 1),
         "reaction_intensity": draw("reaction", .7, 1.3),
         "delay": persona["repost_delay"] if "repost_delay" in persona else 1 + int(draw("delay", 0, 1) < .22),
+        **persona.get("trait_pins", {}),
     }
 
 

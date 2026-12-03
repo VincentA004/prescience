@@ -89,6 +89,21 @@ class JointReleaseModel:
         ) / sqrt(np.pi)
         return max(0.0, binary_entropy(_tail(boundary, target_mean, target_variance)) - expected_entropy)
 
+    def portfolio_gain_bits(self, features, observed, boundary):
+        """Expected gain of jointly reading a set of reports at unknown values."""
+        if not features:
+            return 0.0
+        mean, covariance = self.conditional((TARGET, *features), observed)
+        cross = covariance[0, 1:]
+        explained = max(0.0, cross @ np.linalg.solve(covariance[1:, 1:], cross))
+        variance = covariance[0, 0]
+        remaining = max(np.finfo(float).tiny, variance - explained)
+        expected_entropy = fsum(
+            weight * binary_entropy(_tail(boundary, mean[0] + sqrt(2 * explained) * node, remaining))
+            for node, weight in QUADRATURE
+        ) / sqrt(np.pi)
+        return max(0.0, binary_entropy(_tail(boundary, mean[0], variance)) - expected_entropy)
+
 
 def _tail(boundary, mean, variance):
     return 0.5 * erfc((boundary - mean) / sqrt(2 * variance))
@@ -136,6 +151,12 @@ class InformationForecaster:
     def gain_bits(self, source_id, attended_source_ids, *, shift=0.0):
         feature, _ = self.observations.get(source_id, (None, None))
         return self.model.gain_bits(feature, self._observed(attended_source_ids), self.boundary, shift=shift)
+
+    def portfolio_gain_bits(self, source_ids, attended_source_ids):
+        observed = self._observed(attended_source_ids)
+        features = tuple(sorted({self.observations[key][0] for key in source_ids if key in self.observations}
+                                - observed.keys()))
+        return self.model.portfolio_gain_bits(features, observed, self.boundary)
 
     def subjective_shift(self, prior):
         """Align the actor's model with their elicited threshold probability."""

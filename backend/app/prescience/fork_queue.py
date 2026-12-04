@@ -5,8 +5,9 @@ import re
 import secrets
 import sqlite3
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
+from threading import Event, Thread
 
 from .round_journal import canonical, fingerprint
 
@@ -38,15 +39,25 @@ class ForkQueue:
         db.row_factory = sqlite3.Row
         return db
 
-    def submit(self, payload: dict, *, max_attempts: int = 3) -> str:
+    @contextmanager
+    def transaction(self, *, write=True):
+        with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            yield db
+
+    def submit(self, payload: dict, *, max_attempts: int = 3, connection=None) -> str:
         if not isinstance(payload, dict):
             raise ValueError("A fork job must be an object")
         if type(max_attempts) is not int or not 1 <= max_attempts <= 10:
             raise ValueError("max_attempts must be between 1 and 10")
         job_id = fingerprint(payload)
-        with closing(self._connect()) as db:
-            db.execute("INSERT OR IGNORE INTO fork_job (id,payload,state,max_attempts) VALUES (?,?,'ready',?)",
-                       (job_id, canonical(payload), max_attempts))
+        query = "INSERT OR IGNORE INTO fork_job (id,payload,state,max_attempts) VALUES (?,?,'ready',?)"
+        values = (job_id, canonical(payload), max_attempts)
+        if connection is None:
+            with closing(self._connect()) as db:
+                db.execute(query, values)
+        else:
+            connection.execute(query, values)
         return job_id
 
     def claim(self, worker: str, seconds: float, *, now: float | None = None) -> dict | None:
@@ -77,6 +88,23 @@ class ForkQueue:
                                    WHERE id=? AND token=? AND state='leased' AND lease_until > ?""",
                                 (now + seconds, job_id, token, now))
         return update.rowcount == 1
+
+    @contextmanager
+    def keep_lease(self, job: dict, seconds: float):
+        done = Event()
+
+        def heartbeat():
+            while not done.wait(seconds / 3):
+                if not self.renew(job["id"], job["token"], seconds):
+                    return
+
+        thread = Thread(target=heartbeat, daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            done.set()
+            thread.join()
 
     def finish(self, job_id: str, token: str, *, result: dict | None = None, error: str | None = None,
                now: float | None = None) -> bool:

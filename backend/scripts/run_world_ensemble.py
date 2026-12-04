@@ -12,7 +12,6 @@ import time
 from collections import Counter
 from contextlib import redirect_stdout
 from pathlib import Path
-from threading import Event, Thread
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.prescience.forecast_report import binary_brier, read_resolution
@@ -28,12 +27,6 @@ MANIFEST = "manifest.json"
 REPORT = "report.json"
 
 
-def _renew(queue, job, seconds, done):
-    while not done.wait(seconds / 3):
-        if not queue.renew(job["id"], job["token"], seconds):
-            return
-
-
 def _worker(database, lease, stop):
     queue = ForkQueue(database)
     parent = mp.parent_process()
@@ -44,18 +37,12 @@ def _worker(database, lease, stop):
             if job is None:
                 stop.poll(0.1)
                 continue
-            done = Event()
-            heartbeat = Thread(target=_renew, args=(queue, job, lease, done), daemon=True)
-            heartbeat.start()
-            try:
+            with queue.keep_lease(job, lease):
                 try:
                     result = {"result": execute_world_future(job["payload"])}
                 except Exception as error:
                     result = {"error": f"{type(error).__name__}: {error}"}
                 queue.finish(job["id"], job["token"], **result)
-            finally:
-                done.set()
-                heartbeat.join()
 
 
 def _status(queue, identifiers, *, include_results=False):

@@ -41,6 +41,10 @@ export function firstDifference(original, fork) {
 export async function investigation(path = '', options = {}) {
   const response = await fetch('/api/demo/investigation' + path, options)
   const data = await response.json().catch(() => null)
-  if (!response.ok || !data) throw new Error(data?.error ?? 'The investigation engine is unavailable.')
+  if (!response.ok || !data) {
+    const error = new Error(data?.error ?? 'The investigation engine is unavailable.')
+    error.status = response.status
+    throw error
+  }
   return data
 }

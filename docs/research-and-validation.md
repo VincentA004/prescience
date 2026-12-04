@@ -39,13 +39,24 @@ uv run python scripts/benchmark_macro_controls.py score --root "$RUN/controls" \
 
 The scorer audits both control traces and reruns Prescience with their shared starting ballots. It writes `$RUN/controls/comparison.json`. To make a local comparison, serve `qwen3.5:9b` in Ollama and run `prepare` with its default provider in a fresh output directory. The local result records its own model digest.
 
-## Refresh the browser bank replay
+## Reproduce the archived bank run
 
-After reproducing the [bank fork](../README.md#an-illustrative-bank-fork), export the verified frames from `backend`.
+The archived scenario models a fictional bank run with six depositors. From `backend`, run a smaller matched ensemble and export its verified frames. [Scenario](../backend/fixtures/world_simulation/liquidity-run.json)
 
 ```bash
+mkdir -p uploads
+RUN=$(mktemp -d "$PWD/uploads/liquidity-demo.XXXXXX")
+
+uv run python scripts/run_world_simulation.py run \
+  --scenario fixtures/world_simulation/liquidity-run.json \
+  --through 0 --output "$RUN/parent"
+
+uv run python scripts/run_world_ensemble.py run --from-run "$RUN/parent" \
+  --at 0 --through 4 --pairs 64 --intervene reserve-disclosure \
+  --audience contact-leads --workers 4 --output "$RUN/futures"
+
 uv run python -m scripts.export_liquidity_replay --ensemble "$RUN/futures" \
-  --output ../frontend/src/replays/liquidity-replay.json
+  --output "$RUN/liquidity-replay.json"
 ```
 
 The recorded capacity run verified 2,048 futures in about 73 seconds with four local workers. [Recorded results](results.json)

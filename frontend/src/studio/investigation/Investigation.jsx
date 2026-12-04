@@ -33,20 +33,30 @@ function ContractPicker({ catalog, selected, onSelect }) {
   </label>
 }
 
-function Workspace({ data, comparison, saved, onSave, rail, onMode }) {
+function Workspace({ data, comparison, rail, onMode }) {
   const [futureIndex, setFuture] = useState(Math.min(9, data.futures.length - 1))
   const [tick, setTick] = useState(3), [playing, setPlaying] = useState(false)
   const [rotation, setRotation] = useState(defaultRotation)
   const [tab, setTab] = useState('activity'), [actor, setActor] = useState(null), [source, setSource] = useState(null)
   const [side, setSide] = useState('original')
-  const [reopen, setReopen] = useState(false), [edits, setEdits] = useState(() => saved?.edits ?? [])
+  const [reopen, setReopen] = useState(false), [edits, setEdits] = useState([])
+  const [run, setRun] = useState(null), [saved, setSaved] = useState(null)
+  const [submitting, setSubmitting] = useState(false), [reconnecting, setReconnecting] = useState(false)
   const initial = data.futures[0]
   const defaultReport = initial.rounds[0].known.find(id => id in initial.schedule) ?? Object.keys(initial.schedule)[0]
   const [draftTarget, setTarget] = useState(['report', defaultReport])
-  const [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const [error, setError] = useState('')
   const inspector = useRef(null), pending = useRef(null), activeFuture = useRef(futureIndex)
   activeFuture.current = futureIndex
-  const editing = comparison && (reopen || !saved)
+  const forkPath = '/' + encodeURIComponent(data.contract.id) + '/fork'
+  const runId = run?.run_id
+  const restoring = comparison && run === null
+  const running = run?.state === 'queued' || run?.state === 'running'
+  const busy = restoring || running || submitting
+  const progress = reconnecting && busy ? 'Reconnecting to the saved fork…' :
+    restoring ? 'Checking for a saved fork…' : submitting ? 'Saving fork…' :
+    running ? `${run.completed} / ${run.total} futures verified` : ''
+  const editing = comparison && (reopen || !saved || busy)
   const baseline = data.futures[futureIndex]
   const fork = comparison && !editing ? saved?.futures[futureIndex] : null
   const before = atTick(baseline, tick, data.prior), after = fork ? atTick(fork, tick, data.prior) : null
@@ -55,6 +65,55 @@ function Workspace({ data, comparison, saved, onSave, rail, onMode }) {
   const report = editing && draftTarget[0] === 'report' ? draftTarget[1] : null
 
   useEffect(() => () => pending.current?.abort(), [])
+  useEffect(() => {
+    if (!restoring && !running) return undefined
+    const control = new AbortController()
+    let timer
+    const pollPath = runId ? forkPath + '/' + encodeURIComponent(runId) : forkPath
+
+    async function poll() {
+      try {
+        const result = await investigation(pollPath, { signal: control.signal, cache: 'no-store' })
+        if (control.signal.aborted) return
+        setReconnecting(false)
+        setRun(result)
+        if (!runId && result.edits) setEdits(result.edits)
+        if (runId && (result.state === 'queued' || result.state === 'running')) timer = setTimeout(poll, 400)
+      } catch (failure) {
+        if (control.signal.aborted) return
+        if (failure.status === 404) {
+          setRun({ state: 'empty' })
+          setReconnecting(false)
+          setError(failure.message)
+          return
+        }
+        setReconnecting(true)
+        timer = setTimeout(poll, 1200)
+      }
+    }
+
+    poll()
+    return () => { control.abort(); clearTimeout(timer) }
+  }, [forkPath, restoring, running, runId])
+
+  useEffect(() => {
+    if (run?.state === 'failed') {
+      setError(run.error)
+      return
+    }
+    if (run?.state !== 'done' || run.run_id === saved?.run_id) return
+    if (run.contract !== data.contract.id || run.policy !== policy || run.futures.length !== data.futures.length ||
+        run.futures.some((future, index) => future.seed !== data.futures[index].seed)) {
+      setError('The saved fork did not match the original run and seeds.')
+      return
+    }
+    setSaved(run); setReopen(false); setTab('activity')
+    if (comparison) {
+      setSide('fork')
+      setTick(firstDifference(data.futures[activeFuture.current], run.futures[activeFuture.current]))
+    }
+  }, [comparison, data, run, saved])
+
   useEffect(() => {
     if (!playing) return undefined
     const timer = setTimeout(() => {
@@ -117,28 +176,23 @@ function Workspace({ data, comparison, saved, onSave, rail, onMode }) {
   }
 
   async function runFork() {
-    if (!edits.length || pending.current) return
+    if (!edits.length || busy || pending.current) return
     const control = new AbortController()
     pending.current = control
-    setBusy(true); setError(''); setPlaying(false)
+    setSubmitting(true); setError(''); setPlaying(false)
     try {
-      const result = await investigation('/' + encodeURIComponent(data.contract.id) + '/fork', {
-        method: 'POST', signal: control.signal, headers: { 'Content-Type': 'application/json' },
+      const result = await investigation(forkPath, {
+        method: 'POST', signal: control.signal,
+        headers: { 'Content-Type': 'application/json', Prefer: 'respond-async' },
         body: JSON.stringify({ edits }),
       })
       if (control.signal.aborted) return
-      if (result.contract !== data.contract.id || result.policy !== policy || result.futures.length !== data.futures.length ||
-          result.futures.some((future, index) => future.seed !== data.futures[index].seed)) {
-        throw new Error('The fork did not match the original run and seeds.')
-      }
-      onSave(result)
-      setReopen(false); setSide('fork'); setTab('activity')
-      setTick(firstDifference(data.futures[activeFuture.current], result.futures[activeFuture.current]))
+      setRun(result)
     } catch (failure) {
       if (!control.signal.aborted) setError(failure.message)
     } finally {
       if (pending.current === control) pending.current = null
-      if (!control.signal.aborted) setBusy(false)
+      if (!control.signal.aborted) setSubmitting(false)
     }
   }
 
@@ -191,7 +245,8 @@ function Workspace({ data, comparison, saved, onSave, rail, onMode }) {
         {editing ? <DraftEditor actors={data.actors} schedule={baseline.schedule} defaultReport={defaultReport} target={draftTarget}
           originalTraits={(before.actors[draftTarget[1]] ?? baseline.rounds[0].actors[draftTarget[1]])?.traits}
           onTarget={setTarget} editValue={editValue} onChange={change} onMax={maximizeRoster} edits={edits} onUndo={undo} onRun={runFork}
-          busy={busy} error={error} onClose={() => { if (saved) setReopen(false); else chooseMode(false) }} /> : <>
+          busy={busy} progress={progress} error={error}
+          onClose={() => { if (saved && !busy) setReopen(false); else chooseMode(false) }} /> : <>
           <section className="in-forecast"><h2>Chance of Yes</h2>
             <div className="in-forecast-value in-mono">{percent(inspected.probability)}</div>
             {after && <div className="in-result"><div><span>Original</span><b>{percent(before.probability)}</b></div>
@@ -224,7 +279,6 @@ function Workspace({ data, comparison, saved, onSave, rail, onMode }) {
 
 export default function Investigation() {
   const [params, setParams] = useSearchParams()
-  const [saved, setSaved] = useState({})
   const catalog = useRequest('')
   const contracts = catalog.data?.contracts
   const requested = params.get('event')
@@ -242,8 +296,7 @@ export default function Investigation() {
   return <div className="in-console">
     <a className="in-skip" href="#investigation-main">Skip to investigation</a>
     <header className="in-top"><Link to="/" className="in-brand"><Workflow size={23} />Prescience</Link></header>
-    {result.data ? <Workspace key={id} data={result.data} comparison={compare} saved={saved[id]}
-      onSave={value => setSaved(previous => ({ ...previous, [id]: value }))} rail={picker}
+    {result.data ? <Workspace key={id} data={result.data} comparison={compare} rail={picker}
       onMode={enabled => update('tab', enabled ? 'compare' : null)} /> : <div className="in-loading">
       <aside className="in-rail">{picker}</aside><main id="investigation-main">
         {failure ? <><p role="alert">{failure}</p><button type="button" onClick={catalog.error ? catalog.retry : result.retry}>Retry</button></> :

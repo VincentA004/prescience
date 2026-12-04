@@ -38,7 +38,7 @@ function TraitSlider({ kind, value, original, busy, onChange }) {
   </label>
 }
 
-export function DraftEditor({ actors, schedule, defaultReport, target, onTarget, originalTraits, editValue, onChange, onMax, edits, onUndo, onRun, busy, error, onClose }) {
+export function DraftEditor({ actors, schedule, defaultReport, target, onTarget, originalTraits, editValue, onChange, onMax, edits, onUndo, onRun, busy, progress, error, onClose }) {
   const [group, selected] = target
   const entries = group === 'agent'
     ? [[allAgents, 'All agents'], ...Object.entries(actors).map(([key, actor]) => [key, actor.name])]
@@ -86,7 +86,7 @@ export function DraftEditor({ actors, schedule, defaultReport, target, onTarget,
       </div>)}
     </section>
     <footer className="in-run-footer">
-      <div role="status">{error || (busy ? 'Running matched futures…' : '')}</div>
+      <div role="status">{error || progress}</div>
       <button type="button" className="in-run" disabled={busy || !edits.length} onClick={onRun}>
         {busy ? 'Running…' : 'Run 16 matched futures'}</button>
     </footer>

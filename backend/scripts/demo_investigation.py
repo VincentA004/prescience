@@ -3,21 +3,25 @@
 import asyncio
 import gzip
 import json
+import os
+import time
 from copy import deepcopy
 from functools import cache, lru_cache
 from pathlib import Path
 from threading import Lock
 
-from flask import request
+from flask import request, url_for
 
 from app.prescience.persona import TRAIT_PIN_LIMITS
 from app.prescience.persona_interpretation import PROTOCOL, attach_readings
 from app.prescience.state_engine import EMOTIONS
 from scripts.attention_experiment import DEADLINE, checked_prefix
+from scripts.investigation_runs import InvestigationRuns
 from scripts.world_future import execute_world_future, verified_world_frames
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/macro_ensemble_validation/investigation.json.gz"
 READINGS = Path(__file__).resolve().parents[1] / "experiments/persona-layer/evidence-interpretations-qwen9b.json"
+RUNS_DB = Path(__file__).resolve().parents[1] / "uploads/investigation-runs.sqlite3"
 POLICY = "coordinated_gain"
 LIMITS = {"repost_delay": (1, 6), "reading_slots": (0, 8), "push_tick": (1, 4), **TRAIT_PIN_LIMITS}
 ALL_AGENTS = "all_agents"
@@ -110,7 +114,7 @@ def pack_round(frame):
                          "mental_state": row["mental_state"]}
                    for key, row in tick["actors"].items()},
         "events": [{"kind": event["kind"], "source": event["source_id"], "from": event["actor_id"],
-                    "to": event["audience"]} for event in tick["events"] if event["source_id"]],
+                    "to": list(event["audience"])} for event in tick["events"] if event["source_id"]],
         "requests": [{key: row[key] for key in ("actor_id", "source_id", "delivery_tick")}
                      for row in tick["archive_requests"]],
         "reposts": [{"actor_id": row["actor_id"], "source_id": row["offered_source"], "delivery_tick": row["delivery_tick"]}
@@ -118,8 +122,8 @@ def pack_round(frame):
     }
 
 
-async def run_futures(contract, edits=()):
-    runs = []
+async def build_jobs(contract, edits=()):
+    jobs = []
     for original in contract["futures"]:
         scenario = original["scenario"]
         checkpoint, = await checked_prefix(scenario, through=0, platform="memory")
@@ -131,22 +135,23 @@ async def run_futures(contract, edits=()):
             scenario = deepcopy(scenario)
             apply_edits(scenario, edits)
         checkpoint, = await checked_prefix(scenario, through=0, platform="memory")
-        job = {"kind": "world_future", "protocol": 1, "checkpoint": checkpoint, "seed": int(original["seed"]),
-               "through": DEADLINE, "platform": "memory", "intervention": {"search_policy": POLICY}}
-        result = await asyncio.to_thread(execute_world_future, job)
-        frames = await verified_world_frames(job, result)
-        runs.append({
-            "seed": original["seed"], "journal": result["journal_sha256"],
-            "rounds": [pack_round(frame) for frame in frames],
-        })
-    return runs
+        jobs.append({"kind": "world_future", "protocol": 1, "checkpoint": checkpoint, "seed": int(original["seed"]),
+                     "through": DEADLINE, "platform": "memory", "intervention": {"search_policy": POLICY}})
+    return jobs
+
+
+def run_future(job):
+    result = execute_world_future(job)
+    frames = asyncio.run(verified_world_frames(job, result))
+    return {"seed": str(job["seed"]), "journal": result["journal_sha256"],
+            "rounds": [pack_round(frame) for frame in frames]}
 
 
 @lru_cache(maxsize=8)
 def original_run(event_id):
     data = archive()
     contract = data["contracts"][event_id]
-    futures = asyncio.run(run_futures(contract))
+    futures = [run_future(job) for job in asyncio.run(build_jobs(contract))]
     first = contract["futures"][0]["scenario"]
     actors = {}
     for key, row in first["actors"].items():
@@ -170,8 +175,11 @@ async def prior_at_start(scenario):
     return checkpoint["payload"]["events"][0]["transition"]["probability_yes"]
 
 
-def register_investigation(app):
+def register_investigation(app, *, database=None, start_worker=True):
     lock = Lock()
+    path = Path(database or os.environ.get("PRESCIENCE_INVESTIGATION_DB") or RUNS_DB)
+    runs = InvestigationRuns(path, run_future, start_worker=start_worker)
+    app.extensions["investigation_runs"] = runs
 
     @app.get("/api/demo/investigation")
     def investigation_catalog():
@@ -199,10 +207,28 @@ def register_investigation(app):
             edits = validate_edits(request.get_json(silent=True), contract)
         except ValueError as error:
             return {"error": str(error)}, 400
-        if not lock.acquire(blocking=False):
-            return {"error": "Another investigation is running. Try again in a moment."}, 429
-        try:
-            return {"contract": event_id, "policy": POLICY, "edits": edits,
-                    "futures": asyncio.run(run_futures(contract, edits))}
-        finally:
-            lock.release()
+        jobs = asyncio.run(build_jobs(contract, edits))
+        run_id = runs.submit(event_id, POLICY, edits, jobs)
+        location = url_for("investigation_run", event_id=event_id, run_id=run_id)
+        run = runs.status(event_id, run_id)
+        if "respond-async" not in request.headers.get("Prefer", "").lower():
+            deadline = time.monotonic() + 15
+            while run["state"] in {"queued", "running"} and time.monotonic() < deadline:
+                time.sleep(.05)
+                run = runs.status(event_id, run_id)
+            if run["state"] == "done":
+                return run
+            if run["state"] == "failed":
+                return run, 500
+        return run, 202, {"Location": location}
+
+    @app.get("/api/demo/investigation/<event_id>/fork")
+    def investigation_latest(event_id):
+        if event_id not in archive()["contracts"]:
+            return {"error": "Choose a recorded contract."}, 404
+        return runs.status(event_id) or {"state": "empty"}
+
+    @app.get("/api/demo/investigation/<event_id>/fork/<run_id>")
+    def investigation_run(event_id, run_id):
+        run = runs.status(event_id, run_id)
+        return run if run is not None else ({"error": "Saved fork not found."}, 404)

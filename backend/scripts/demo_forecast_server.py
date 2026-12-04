@@ -220,10 +220,10 @@ def compare_june_sharing(*, pairs=16, platform="oasis"):
             "arms": {"current": summarize(arms["baseline"]), "actor_gain": summarize(arms["intervention"])}}
 
 
-def create_demo_app():
+def create_demo_app(*, investigation_db=None, start_investigation_worker=True):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 1024
-    register_investigation(app)
+    register_investigation(app, database=investigation_db, start_worker=start_investigation_worker)
     fixture = json.loads(FIXTURE.read_bytes())
     briefing = json.loads(BRIEFING.read_bytes())
     lock = Lock()
